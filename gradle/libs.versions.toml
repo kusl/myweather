@@ -9,18 +9,18 @@
 # ────────────────────────────────────────────────────────────────────────────
 [versions]
 # Build toolchain ----------------------------------------------------------------
-agp = "9.2.1"                  # Android Gradle Plugin
+agp = "9.5.3"                  # Android Gradle Plugin
 kotlin = "2.4.20"               # Kotlin (K2). Compose-compiler & serialization plugins track this exact version.
 ksp = "2.3.10"                  # KSP2 — decoupled versioning; 2.3.9 supports Kotlin 2.2+ (incl. 2.4.0)
 
 # AndroidX / Jetpack -------------------------------------------------------------
-coreKtx = "1.19.0"
+coreKtx = "1.19.1"
 lifecycle = "2.11.0"
 activityCompose = "1.13.0"
-composeBom = "2026.06.01"      # Pins all androidx.compose.* artifact versions together
-navigationCompose = "2.9.8"
+composeBom = "2026.09.00"      # Pins all androidx.compose.* artifact versions together
+navigationCompose = "2.10.2"
 datastore = "1.2.1"
-room = "2.8.4"                 # Room 2.x (maintenance line); Kotlin-codegen via KSP
+room = "2.8.5"                 # Room 2.x (maintenance line); Kotlin-codegen via KSP
 
 # Kotlinx ------------------------------------------------------------------------
 coroutines = "1.11.0"
@@ -28,7 +28,7 @@ serializationJson = "1.11.0"
 
 # Networking ---------------------------------------------------------------------
 retrofit = "3.0.0"             # Retrofit 3 (Kotlin-first; pulls OkHttp 4.12 transitively)
-okhttp = "5.4.0"
+okhttp = "5.5.0"
 
 # Testing ------------------------------------------------------------------------
 junit = "4.13.2"
