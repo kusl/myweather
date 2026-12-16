@@ -69,7 +69,12 @@ android {
     // Compile against API 37 — required by androidx.lifecycle 2.11.0, whose AAR
     // metadata mandates compileSdk >= 37 — while still targeting the requested
     // API 35 and supporting Android 14 (API 34) as the floor.
-    compileSdk = 37
+    compileSdk {
+        // Compose 1.13 needs the 37.1 minor SDK at compile time; targetSdk stays 37.
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         // Installable / store-facing application identity. Deliberately distinct
