@@ -4,7 +4,7 @@
 #
 # The versions below are a mid-2026 baseline. They are intentionally pinned so
 # the build is reproducible; bump them here (or via Renovate/Dependabot) and the
-# whole project updates in one place. CI (`.github/workflows`) is the source of
+# whole project updates in one place. CI (`.GitHub/workflows`) is the source of
 # truth for whether a given set actually builds.
 # ────────────────────────────────────────────────────────────────────────────
 [versions]
