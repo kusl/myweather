@@ -7,27 +7,27 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-07-15T20:19:18-04:00
+  Generated at   : 2026-12-18T19:11:43-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
-  OS             : Linux 7.1.3-101.fc43.x86_64 x86_64
+  OS             : Linux 7.3.9-300.fc45.x86_64 x86_64
 
 REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/kotlin/myweather
   Branch         : main
-  Commit (full)  : 14d28789832879a8ea5a7344d453dde9d4560152
-  Commit (short) : 14d2878
-  Commit date    : 2026-07-15 20:18:51 -0400
-  Commit message : run dump
+  Commit (full)  : f01bb4f28d8a6a44ce6cdd13e9078bc5c716b866
+  Commit (short) : f01bb4f
+  Commit date    : 2026-12-18 19:10:49 -0500
+  Commit message : fix spelling
   Remote origin  : git@github.com:kusl/myweather.git
   Files included : 90
   Excluded path  : docs/llm/
 
 GIT WORKING TREE STATUS (first 20 lines)
 ═════════════════════════════════════════════════════════════════════════════════
- M docs/llm/vendor/output.txt
+  (clean — no uncommitted changes)
 
 ################################################################################
 # FILE: export.sh  [THIS SCRIPT — included for full context]
@@ -555,15 +555,15 @@ mv -f "$TMP_FILE" "$OUTPUT_FILE"
   File name:             build.gradle.kts
   Relative path:         app/build.gradle.kts
   Absolute path:         /home/kushal/src/kotlin/myweather/app/build.gradle.kts
-  Size:                  7.7 KiB (7945 bytes)
-  Last modified:         2026-06-21 01:35:59.225685107 -0400
+  Size:                  7.9 KiB (8106 bytes)
+  Last modified:         2026-12-16 09:16:15.477200126 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
   Inode:                 16257498
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               e2d31872a22e52625db839e33034c8a4911c5b4a182c447657da9d723bfb1368
-  Last git commit:       e440a2e 2026-06-21 01:37:28 -0400 use per build versions with claude
+  SHA-256:               b2534c55353604218f9ffde8678112bc0437b24bc588e22b6246c753e34bcb6a
+  Last git commit:       65c2481 2026-12-16 09:16:33 -0500 use api version 37.1
 
 --- CONTENT ---
 import com.android.build.api.dsl.ApkSigningConfig
@@ -637,7 +637,12 @@ android {
     // Compile against API 37 — required by androidx.lifecycle 2.11.0, whose AAR
     // metadata mandates compileSdk >= 37 — while still targeting the requested
     // API 35 and supporting Android 14 (API 34) as the floor.
-    compileSdk = 37
+    compileSdk {
+        // Compose 1.13 needs the 37.1 minor SDK at compile time; targetSdk stays 37.
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         // Installable / store-facing application identity. Deliberately distinct
@@ -9227,14 +9232,14 @@ updates:
   Relative path:         .github/workflows/build_apk.yml
   Absolute path:         /home/kushal/src/kotlin/myweather/.github/workflows/build_apk.yml
   Size:                  5.5 KiB (5661 bytes)
-  Last modified:         2026-06-21 01:35:24.041809347 -0400
+  Last modified:         2026-12-18 18:52:58.473423750 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16460674
+  Inode:                 107609044
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               a929b222edd04d46b2e475b7f3adf4763a0dcdfc60debbd5b507f385b9f267ad
-  Last git commit:       e440a2e 2026-06-21 01:37:28 -0400 use per build versions with claude
+  SHA-256:               a10bf681cc8cd3d934d8a04f8037a5ecf6e257b893b550605fb4f80a7e1879b8
+  Last git commit:       0194e95 2026-08-29 20:52:25 +0000 Bump actions/setup-java from 5 to 6
 
 --- CONTENT ---
 # Builds a signed release APK on every push to main and publishes it as an
@@ -9297,7 +9302,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -9390,14 +9395,14 @@ jobs:
   Relative path:         .github/workflows/ci.yml
   Absolute path:         /home/kushal/src/kotlin/myweather/.github/workflows/ci.yml
   Size:                  1.0 KiB (1121 bytes)
-  Last modified:         2026-06-20 13:21:00.607676011 -0400
+  Last modified:         2026-12-18 18:52:58.473496407 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16460675
+  Inode:                 107609045
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               e6d2c40dfae62b326d9af54419aacc964dff231e8069db054f773ea147438bb9
-  Last git commit:       2e37e2d 2026-06-20 13:21:36 -0400 add claude response
+  SHA-256:               6b00b5ddbcca7be949bf191efde54476af19701b0bfd3313444d6b2d4ee1d7cf
+  Last git commit:       0194e95 2026-08-29 20:52:25 +0000 Bump actions/setup-java from 5 to 6
 
 --- CONTENT ---
 # Fast feedback on every push and pull request: compile, run JVM unit tests,
@@ -9426,7 +9431,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -9457,14 +9462,14 @@ jobs:
   Relative path:         .github/workflows/instrumented-tests.yml
   Absolute path:         /home/kushal/src/kotlin/myweather/.github/workflows/instrumented-tests.yml
   Size:                  1.3 KiB (1382 bytes)
-  Last modified:         2026-06-20 13:21:00.607874094 -0400
+  Last modified:         2026-12-18 18:52:58.473554967 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16460676
+  Inode:                 107609046
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               2a4da06dfaf506a61ce1de8a4203a2e989e45729282f4e325d2c1bde32d46387
-  Last git commit:       2e37e2d 2026-06-20 13:21:36 -0400 add claude response
+  SHA-256:               2cc5e3c5a40dc2b78178aa303e3cb914ec5fc10ae68138593be49bd80cb79881
+  Last git commit:       0194e95 2026-08-29 20:52:25 +0000 Bump actions/setup-java from 5 to 6
 
 --- CONTENT ---
 # Opt-in instrumented (device) tests on an emulator. Manually triggered because
@@ -9491,7 +9496,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -9611,15 +9616,15 @@ toolchainVersion=21
   File name:             libs.versions.toml
   Relative path:         gradle/libs.versions.toml
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle/libs.versions.toml
-  Size:                  5.8 KiB (6022 bytes)
-  Last modified:         2026-07-15 20:13:14.787456466 -0400
+  Size:                  5.8 KiB (6023 bytes)
+  Last modified:         2026-12-18 19:10:24.113000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16460673
+  Inode:                 107609047
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               f4d94019c4a0fc77973eb389ac9d8b2dbb703401064f95597ccdcdb39b37f62b
-  Last git commit:       4f9c3c2 2026-07-15 20:17:14 -0400 update dependencies
+  SHA-256:               a91a598212feb85f8bbb3ad35cd22385e8bd7e52569f54c3f6c322549c8d9abc
+  Last git commit:       f01bb4f 2026-12-18 19:10:49 -0500 fix spelling
 
 --- CONTENT ---
 # ────────────────────────────────────────────────────────────────────────────
@@ -9628,31 +9633,31 @@ toolchainVersion=21
 #
 # The versions below are a mid-2026 baseline. They are intentionally pinned so
 # the build is reproducible; bump them here (or via Renovate/Dependabot) and the
-# whole project updates in one place. CI (`.github/workflows`) is the source of
+# whole project updates in one place. CI (`.GitHub/workflows`) is the source of
 # truth for whether a given set actually builds.
 # ────────────────────────────────────────────────────────────────────────────
 [versions]
 # Build toolchain ----------------------------------------------------------------
-agp = "9.2.1"                  # Android Gradle Plugin
-kotlin = "2.4.0"               # Kotlin (K2). Compose-compiler & serialization plugins track this exact version.
-ksp = "2.3.10"                  # KSP2 — decoupled versioning; 2.3.9 supports Kotlin 2.2+ (incl. 2.4.0)
+agp = "9.5.3"                  # Android Gradle Plugin
+kotlin = "2.5.0"               # Kotlin (K2). Compose-compiler & serialization plugins track this exact version.
+ksp = "2.3.14"                  # KSP2 — decoupled versioning; 2.3.9 supports Kotlin 2.2+ (incl. 2.4.0)
 
 # AndroidX / Jetpack -------------------------------------------------------------
-coreKtx = "1.19.0"
-lifecycle = "2.11.0"
-activityCompose = "1.13.0"
-composeBom = "2026.06.01"      # Pins all androidx.compose.* artifact versions together
-navigationCompose = "2.9.8"
-datastore = "1.2.1"
-room = "2.8.4"                 # Room 2.x (maintenance line); Kotlin-codegen via KSP
+coreKtx = "1.20.0"
+lifecycle = "2.11.1"
+activityCompose = "1.13.1"
+composeBom = "2026.12.00"      # Pins all androidx.compose.* artifact versions together
+navigationCompose = "2.10.2"
+datastore = "1.3.0"
+room = "2.8.5"                 # Room 2.x (maintenance line); Kotlin-codegen via KSP
 
 # Kotlinx ------------------------------------------------------------------------
 coroutines = "1.11.0"
-serializationJson = "1.11.0"
+serializationJson = "1.13.0"
 
 # Networking ---------------------------------------------------------------------
 retrofit = "3.0.0"             # Retrofit 3 (Kotlin-first; pulls OkHttp 4.12 transitively)
-okhttp = "5.4.0"
+okhttp = "5.5.1"
 
 # Testing ------------------------------------------------------------------------
 junit = "4.13.2"
@@ -9722,15 +9727,15 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
   File name:             gradle.properties
   Relative path:         gradle.properties
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle.properties
-  Size:                  1018 B (1018 bytes)
-  Last modified:         2026-06-20 10:38:41.493726281 -0400
+  Size:                  1.0 KiB (1092 bytes)
+  Last modified:         2026-10-01 09:35:36.148773637 -0400
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
   Inode:                 16257608
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               4171c5d887cf27d2d4beb9a408d98df4c658003cea94e89046f6b64013218f19
-  Last git commit:       52402e9 2026-06-20 10:55:10 -0400 update gradle
+  SHA-256:               2dee07617d8365030699217bfbcee6a0eba059df8c750c4c9582e3ae10102dd9
+  Last git commit:       70a25ad 2026-10-01 09:36:44 -0400 make parallel
 
 --- CONTENT ---
 # Project-wide Gradle settings.
@@ -9762,6 +9767,9 @@ android.r8.optimizedResourceShrinking=false
 android.builtInKotlin=false
 android.newDsl=false
 
+# Enabled parallel sync for Gradle 9.4+
+org.gradle.tooling.parallel=true
+
 
 ################################################################################
 # FILE: gradlew
@@ -9771,15 +9779,15 @@ android.newDsl=false
   File name:             gradlew
   Relative path:         gradlew
   Absolute path:         /home/kushal/src/kotlin/myweather/gradlew
-  Size:                  8.4 KiB (8654 bytes)
-  Last modified:         2026-06-20 10:56:55.640433991 -0400
+  Size:                  8.4 KiB (8656 bytes)
+  Last modified:         2026-12-18 18:52:58.483515987 -0500
   Permissions:           -rwxr-xr-x
   Owner:                 kushal:kushal
-  Inode:                 16257490
+  Inode:                 107609050
   Hard links:            1
   MIME type:             text/x-shellscript
-  SHA-256:               ab5c0cad16305af2e619c159c1f58dd68d07fab9c11e36701e109c0277407f7a
-  Last git commit:       6bf7cab 2026-06-20 10:58:03 -0400 update with android studio
+  SHA-256:               a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59
+  Last git commit:       fc88924 2026-10-10 20:53:46 +0000 Bump gradle-wrapper from 9.6.1 to 9.8.1
 
 --- CONTENT ---
 #!/bin/sh
@@ -9804,7 +9812,7 @@ android.newDsl=false
 
 ##############################################################################
 #
-#   Gradle start up script for POSIX generated by Gradle.
+#   gradlew start up script for POSIX generated by Gradle.
 #
 #   Important for running:
 #
@@ -9813,7 +9821,7 @@ android.newDsl=false
 #       bash, then to run this script, type that shell name before the whole
 #       command line, like:
 #
-#           ksh Gradle
+#           ksh gradlew
 #
 #       Busybox and similar reduced shells will NOT work, because this script
 #       requires all of these POSIX shell features:
@@ -10040,15 +10048,15 @@ exec "$JAVACMD" "$@"
   File name:             gradlew.bat
   Relative path:         gradlew.bat
   Absolute path:         /home/kushal/src/kotlin/myweather/gradlew.bat
-  Size:                  2.7 KiB (2846 bytes)
-  Last modified:         2026-06-20 10:56:55.661434133 -0400
+  Size:                  4.7 KiB (4888 bytes)
+  Last modified:         2026-12-18 18:52:58.483615474 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16257614
+  Inode:                 107609051
   Hard links:            1
   MIME type:             text/x-msdos-batch
-  SHA-256:               475c4f08cd57cf2faa819e7f36d72aa93f0ad646ea23a8f7fa3ef54dee1cbc52
-  Last git commit:       6bf7cab 2026-06-20 10:58:03 -0400 update with android studio
+  SHA-256:               f17917f8dbe61182b149273ee78090fec1197442c3f38276af907bfa5190db16
+  Last git commit:       fc88924 2026-10-10 20:53:46 +0000 Bump gradle-wrapper from 9.6.1 to 9.8.1
 
 --- CONTENT ---
 @rem
@@ -10072,12 +10080,39 @@ exec "$JAVACMD" "$@"
 @if "%DEBUG%"=="" @echo off
 @rem ##########################################################################
 @rem
-@rem  Gradle startup script for Windows
+@rem  gradlew startup script for Windows
 @rem
 @rem ##########################################################################
 
 @rem Set local scope for the variables, and ensure extensions are enabled
 setlocal EnableExtensions
+
+@rem Catch executions from older scripts and ensure they exit cleanly.
+@rem This can be removed once we can be reasonably confident that few people
+@rem will be migrating directly to this new wrapper.
+goto afterSafetyNet
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+goto exitWithErrorLevel
+:afterSafetyNet
 
 set DIRNAME=%~dp0
 if "%DIRNAME%"=="" set DIRNAME=.
@@ -10098,13 +10133,14 @@ set JAVA_EXE=java.exe
 %JAVA_EXE% -version >NUL 2>&1
 if %ERRORLEVEL% equ 0 goto execute
 
-echo. 1>&2
-echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH. 1>&2
-echo. 1>&2
-echo Please set the JAVA_HOME variable in your environment to match the 1>&2
-echo location of your Java installation. 1>&2
+1>&2 echo.
+1>&2 echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
+1>&2 echo.
+1>&2 echo Please set the JAVA_HOME variable in your environment to match the
+1>&2 echo location of your Java installation.
 
 "%COMSPEC%" /c exit 1
+goto exitWithErrorLevel
 
 :findJavaFromJavaHome
 set JAVA_HOME=%JAVA_HOME:"=%
@@ -10112,24 +10148,26 @@ set JAVA_EXE=%JAVA_HOME%/bin/java.exe
 
 if exist "%JAVA_EXE%" goto execute
 
-echo. 1>&2
-echo ERROR: JAVA_HOME is set to an invalid directory: %JAVA_HOME% 1>&2
-echo. 1>&2
-echo Please set the JAVA_HOME variable in your environment to match the 1>&2
-echo location of your Java installation. 1>&2
+1>&2 echo.
+1>&2 echo ERROR: JAVA_HOME is set to an invalid directory: %JAVA_HOME%
+1>&2 echo.
+1>&2 echo Please set the JAVA_HOME variable in your environment to match the
+1>&2 echo location of your Java installation.
 
 "%COMSPEC%" /c exit 1
+goto exitWithErrorLevel
 
 :execute
 @rem Setup the command line
 
 
 
-@rem Execute Gradle
+@rem Execute gradlew
 @rem endlocal doesn't take effect until after the line is parsed and variables are expanded
 @rem which allows us to clear the local environment before executing the java command
-endlocal & "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -jar "%APP_HOME%\gradle\wrapper\gradle-wrapper.jar" %* & call :exitWithErrorLevel
+endlocal & "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -jar "%APP_HOME%\gradle\wrapper\gradle-wrapper.jar" %* & call :exitWithErrorLevel & goto exitWithErrorLevel
 
+@rem This label must not be changed. We rely on old scripts being able to jump to this point.
 :exitWithErrorLevel
 @rem Use "%COMSPEC%" /c exit to allow operators to work properly in scripts
 "%COMSPEC%" /c exit %ERRORLEVEL%
@@ -10143,18 +10181,18 @@ endlocal & "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.grad
   File name:             gradle-wrapper.jar
   Relative path:         gradle/wrapper/gradle-wrapper.jar
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle/wrapper/gradle-wrapper.jar
-  Size:                  47.3 KiB (48462 bytes)
-  Last modified:         2026-06-20 10:56:55.521375254 -0400
+  Size:                  47.6 KiB (48749 bytes)
+  Last modified:         2026-12-18 18:52:58.483326891 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16257611
+  Inode:                 107609048
   Hard links:            1
   MIME type:             application/zip
-  SHA-256:               497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7
-  Last git commit:       6bf7cab 2026-06-20 10:58:03 -0400 update with android studio
+  SHA-256:               3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98
+  Last git commit:       fc88924 2026-10-10 20:53:46 +0000 Bump gradle-wrapper from 9.6.1 to 9.8.1
 
 --- CONTENT ---
-[Binary file — content omitted. Size: 47.3 KiB, SHA-256: 497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7]
+[Binary file — content omitted. Size: 47.6 KiB, SHA-256: 3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98]
 
 ################################################################################
 # FILE: gradle/wrapper/gradle-wrapper.properties
@@ -10165,19 +10203,19 @@ endlocal & "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.grad
   Relative path:         gradle/wrapper/gradle-wrapper.properties
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle/wrapper/gradle-wrapper.properties
   Size:                  281 B (281 bytes)
-  Last modified:         2026-07-15 20:15:57.581666367 -0400
+  Last modified:         2026-12-18 18:52:58.483401181 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16257612
+  Inode:                 107609049
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               c94d41b634a5e0ff8a2f812023697b1337eebac18e9962610356a1793f72896d
-  Last git commit:       4f9c3c2 2026-07-15 20:17:14 -0400 update dependencies
+  SHA-256:               3cbe35d0020d8393c73f4cc2572838d1db338dd27885dd4d88c46b4d28f762e0
+  Last git commit:       fc88924 2026-10-10 20:53:46 +0000 Bump gradle-wrapper from 9.6.1 to 9.8.1
 
 --- CONTENT ---
 distributionBase=GRADLE_USER_HOME
 distributionPath=wrapper/dists
-distributionUrl=https\://services.gradle.org/distributions/gradle-9.6.1-bin.zip
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.1-bin.zip
 networkTimeout=10000
 retries=0
 retryBackOffMs=500
@@ -10488,9 +10526,9 @@ include(":app")
 # DUMP SUMMARY
 ################################################################################
   Files dumped   : 90
-  Total size     : 365.2 KiB (374008 bytes)
+  Total size     : 367.7 KiB (376575 bytes)
   Output file    : /home/kushal/src/kotlin/myweather/docs/llm/dump.txt
-  Completed at   : 2026-07-15T20:19:21-04:00
+  Completed at   : 2026-12-18T19:11:46-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
