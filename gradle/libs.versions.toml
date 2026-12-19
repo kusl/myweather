@@ -11,7 +11,7 @@
 # Build toolchain ----------------------------------------------------------------
 agp = "9.5.3"                  # Android Gradle Plugin
 kotlin = "2.5.0"               # Kotlin (K2). Compose-compiler & serialization plugins track this exact version.
-ksp = "2.3.14"                  # KSP2 — decoupled versioning; 2.3.9 supports Kotlin 2.2+ (incl. 2.4.0)
+ksp = "2.3.16"                  # KSP2 — decoupled versioning; 2.3.9 supports Kotlin 2.2+ (incl. 2.4.0)
 
 # AndroidX / Jetpack -------------------------------------------------------------
 coreKtx = "1.20.0"
