@@ -7,7 +7,7 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-24T03:40:37-05:00
+  Generated at   : 2026-12-24T03:58:08-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
@@ -17,9 +17,9 @@ REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/kotlin/myweather
   Branch         : sky-overhaul
-  Commit (full)  : 0b82088878427cba6bfeb8ef31b5bc814ea850b1
-  Commit (short) : 0b82088
-  Commit date    : 2026-12-24 03:33:48 -0500
+  Commit (full)  : 18ea61c00ea95a3df8f75d1a5d828869b5b92438
+  Commit (short) : 18ea61c
+  Commit date    : 2026-12-24 03:48:18 -0500
   Commit message : add prompt
   Remote origin  : git@github.com:kusl/myweather.git
   Files included : 163
@@ -27,14 +27,18 @@ REPOSITORY METADATA
 
 GIT WORKING TREE STATUS (first 20 lines)
 ═════════════════════════════════════════════════════════════════════════════════
- M README.md
+ M app/README.md
  M app/build.gradle.kts
- M app/src/main/java/com/kusl/myweather/data/remote/HttpCacheInterceptor.kt
- M app/src/main/java/com/kusl/myweather/domain/model/CurrentObservation.kt
- M app/src/main/java/com/kusl/myweather/ui/feedback/AndroidHaptics.kt
+ M app/src/main/AndroidManifest.xml
+D  app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+D  app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+ M build.gradle.kts
  M docs/llm/vendor/build.txt
  M docs/llm/vendor/claude/prompts/1.md
  M docs/llm/vendor/output.txt
+ M gradle.properties
+ M gradle/libs.versions.toml
+?? app/src/main/res/mipmap-anydpi/
 
 ################################################################################
 # FILE: export.sh  [THIS SCRIPT — included for full context]
@@ -552,7 +556,7 @@ mv -f "$TMP_FILE" "$OUTPUT_FILE"
 │       │   └── res
 │       │       ├── drawable
 │       │       │   └── ic_launcher_foreground.xml
-│       │       ├── mipmap-anydpi-v26
+│       │       ├── mipmap-anydpi
 │       │       │   ├── ic_launcher_round.xml
 │       │       │   └── ic_launcher.xml
 │       │       ├── values
@@ -648,15 +652,15 @@ mv -f "$TMP_FILE" "$OUTPUT_FILE"
   File name:             build.gradle.kts
   Relative path:         app/build.gradle.kts
   Absolute path:         /home/kushal/src/kotlin/myweather/app/build.gradle.kts
-  Size:                  5.1 KiB (5277 bytes)
-  Last modified:         2026-12-24 03:36:29.000000000 -0500
+  Size:                  5.3 KiB (5472 bytes)
+  Last modified:         2026-12-24 03:51:50.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122736806
+  Inode:                 122740540
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               7937e973487a97d1b086bed359bc23a2dfeed716c008e5a4011998431fb174b7
-  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
+  SHA-256:               3efb041fef5ccfc70a08d044b6be77c5b897d8060d2e9ddc29c086ddac5543b5
+  Last git commit:       d630b86 2026-12-24 03:41:53 -0500 add claude response
 
 --- CONTENT ---
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -664,7 +668,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
@@ -765,6 +768,9 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        jniLibs {
+            keepDebugSymbols += "**/*.so"
+        }
     }
 
     testOptions {
@@ -782,6 +788,10 @@ kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
         extraWarnings.set(true)
+        freeCompilerArgs.addAll(
+            "-Xwarning-level=REDUNDANT_VISIBILITY_MODIFIER:disabled",
+            "-Xwarning-level=CAN_BE_VAL:disabled",
+        )
     }
 }
 
@@ -889,14 +899,14 @@ dependencies {
   File name:             README.md
   Relative path:         app/README.md
   Absolute path:         /home/kushal/src/kotlin/myweather/app/README.md
-  Size:                  3.0 KiB (3073 bytes)
-  Last modified:         2026-12-23 22:58:51.000000000 -0500
+  Size:                  3.4 KiB (3487 bytes)
+  Last modified:         2026-12-24 03:52:12.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718985
+  Inode:                 122740539
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               681a3248600816e1f92f3291b3c757ebbd74c864e35a68db550b0a1a493a0281
+  SHA-256:               187bec42840ffc01c46f226c3c974febd65bb2974f57f8044be61e5a0fbcba9e
   Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
@@ -935,7 +945,13 @@ by package structure and interface seams rather than by module boundaries.
 
 - `compileSdk 37.1`, `minSdk 34`, `targetSdk 37`. Gradle runs on JDK 21; Java and
   Kotlin bytecode target 17.
-- Kotlin's `extraWarnings` is on.
+- Kotlin support is built into the Android Gradle plugin, so there is no
+  `org.jetbrains.kotlin.android` plugin to apply. The Compose and serialization
+  plugins set the Kotlin version for the whole build.
+- Kotlin's `extraWarnings` is on, except for two style checks
+  (`REDUNDANT_VISIBILITY_MODIFIER` and `CAN_BE_VAL`) that only fired on the code
+  Room generates.
+- Native libraries from AndroidX are packaged as they are, so no NDK is needed.
 - Application id `com.github.kusl.myweather` (`…debug` for debug builds). The
   Kotlin namespace is `com.kusl.myweather` and is intentionally separate from the
   application id.
@@ -2070,14 +2086,14 @@ class WeatherDaoTest {
   File name:             AndroidManifest.xml
   Relative path:         app/src/main/AndroidManifest.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/AndroidManifest.xml
-  Size:                  1.4 KiB (1436 bytes)
-  Last modified:         2026-12-23 22:42:08.000000000 -0500
+  Size:                  1.3 KiB (1391 bytes)
+  Last modified:         2026-12-24 03:51:50.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718991
+  Inode:                 122740541
   Hard links:            1
   MIME type:             text/xml
-  SHA-256:               dcbe9da6724e99746970021efd2c95e0f1c4229126a9ea7fd8593e661b2a92fa
+  SHA-256:               494392923685f5a9da6e5b9574fecf070e96d3a8dc9c03518a95c8612325cf5d
   Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
@@ -2108,7 +2124,6 @@ class WeatherDaoTest {
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:theme="@style/Theme.MyWeather">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -4524,7 +4539,7 @@ data class ObservationPropertiesDto(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               353a2668098e8294bc6e35aad39fd3b66ac0b4cf61653b30caf39685d350ea01
-  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
+  Last git commit:       d630b86 2026-12-24 03:41:53 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.remote
@@ -6067,7 +6082,7 @@ sealed interface ImportOutcome : BackupOutcome {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b822a9e5281af60b52bd52761d9d5f6ac4777c66bad810bff3183d3576731470
-  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
+  Last git commit:       d630b86 2026-12-24 03:41:53 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.domain.model
@@ -11163,7 +11178,7 @@ private fun floating(): State<Float> {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f9c4757a61ad8e7b763226b0371ce19464018fe33ed58139e7aae0a9873da2ee
-  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
+  Last git commit:       d630b86 2026-12-24 03:41:53 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.feedback
@@ -13316,22 +13331,22 @@ val MyWeatherTypography = Typography(
 
 
 ################################################################################
-# FILE: app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+# FILE: app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
 ################################################################################
 
 --- METADATA ---
   File name:             ic_launcher_round.xml
-  Relative path:         app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-  Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+  Relative path:         app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
+  Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
   Size:                  341 B (341 bytes)
-  Last modified:         2026-06-19 16:50:12.000000000 -0400
+  Last modified:         2026-12-23 21:57:28.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16257595
+  Inode:                 122740544
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               678da6560d837e905ba0c82a15a11918714729de283138721e85ccc1eb1ee9ff
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -13343,22 +13358,22 @@ val MyWeatherTypography = Typography(
 
 
 ################################################################################
-# FILE: app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+# FILE: app/src/main/res/mipmap-anydpi/ic_launcher.xml
 ################################################################################
 
 --- METADATA ---
   File name:             ic_launcher.xml
-  Relative path:         app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-  Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+  Relative path:         app/src/main/res/mipmap-anydpi/ic_launcher.xml
+  Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/mipmap-anydpi/ic_launcher.xml
   Size:                  341 B (341 bytes)
-  Last modified:         2026-06-19 16:50:12.000000000 -0400
+  Last modified:         2026-12-23 21:57:28.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16257596
+  Inode:                 122740543
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               678da6560d837e905ba0c82a15a11918714729de283138721e85ccc1eb1ee9ff
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -17329,23 +17344,19 @@ class LocationsViewModelTest {
   File name:             build.gradle.kts
   Relative path:         build.gradle.kts
   Absolute path:         /home/kushal/src/kotlin/myweather/build.gradle.kts
-  Size:                  486 B (486 bytes)
-  Last modified:         2026-06-19 16:49:01.000000000 -0400
+  Size:                  216 B (216 bytes)
+  Last modified:         2026-12-24 03:51:50.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16257488
+  Inode:                 122740545
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               ecd3661cc06a336b0311a5088e0dd6c03a2fe30928112414d7b96c56da6917b9
+  SHA-256:               b97199086be98dcd25de584c91daac2eee778048f66ad5d4cb4e7ccd645febe5
   Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
 
 --- CONTENT ---
-// Root build script. No plugins are applied here directly; we only declare them
-// (apply false) so the version is resolved once from the catalog and shared by
-// every module. Module scripts then apply them by alias.
 plugins {
     alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp) apply false
@@ -18519,64 +18530,48 @@ toolchainVersion=21
   File name:             libs.versions.toml
   Relative path:         gradle/libs.versions.toml
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle/libs.versions.toml
-  Size:                  5.8 KiB (6023 bytes)
-  Last modified:         2026-12-23 19:32:19.912349984 -0500
+  Size:                  3.9 KiB (4013 bytes)
+  Last modified:         2026-12-24 03:51:50.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122710786
+  Inode:                 122740547
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               e8ac314fa3d05bb94621890ce3a09a00e25308c5366344fae1b6abfcbf915c71
+  SHA-256:               383994ed5e52ff8d0bda44ae2033522cc27b203e22bc1963a06cd4f420ee579a
   Last git commit:       8fba7de 2026-12-19 20:53:03 +0000 Bump com.google.devtools.ksp from 2.3.14 to 2.3.16
 
 --- CONTENT ---
-# ────────────────────────────────────────────────────────────────────────────
-# Central version catalog. This is the single source of truth for dependency
-# and plugin versions; modules reference these aliases via `libs.*`.
-#
-# The versions below are a mid-2026 baseline. They are intentionally pinned so
-# the build is reproducible; bump them here (or via Renovate/Dependabot) and the
-# whole project updates in one place. CI (`.GitHub/workflows`) is the source of
-# truth for whether a given set actually builds.
-# ────────────────────────────────────────────────────────────────────────────
 [versions]
-# Build toolchain ----------------------------------------------------------------
-agp = "9.5.3"                  # Android Gradle Plugin
-kotlin = "2.5.0"               # Kotlin (K2). Compose-compiler & serialization plugins track this exact version.
-ksp = "2.3.16"                  # KSP2 — decoupled versioning; 2.3.9 supports Kotlin 2.2+ (incl. 2.4.0)
+agp = "9.5.3"
+kotlin = "2.5.0"
+ksp = "2.3.16"
 
-# AndroidX / Jetpack -------------------------------------------------------------
 coreKtx = "1.20.0"
 lifecycle = "2.11.1"
 activityCompose = "1.13.1"
-composeBom = "2026.12.00"      # Pins all androidx.compose.* artifact versions together
+composeBom = "2026.12.00"
 navigationCompose = "2.10.2"
 datastore = "1.3.0"
-room = "2.8.5"                 # Room 2.x (maintenance line); Kotlin-codegen via KSP
+room = "2.8.5"
 
-# Kotlinx ------------------------------------------------------------------------
 coroutines = "1.11.0"
 serializationJson = "1.13.0"
 
-# Networking ---------------------------------------------------------------------
-retrofit = "3.0.0"             # Retrofit 3 (Kotlin-first; pulls OkHttp 4.12 transitively)
+retrofit = "3.0.0"
 okhttp = "5.5.1"
 
-# Testing ------------------------------------------------------------------------
 junit = "4.13.2"
 androidxJunit = "1.3.0"
 espresso = "3.7.0"
 archCoreTesting = "2.2.0"
 
 [libraries]
-# Core / lifecycle
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 
-# Compose (versions come from the BOM)
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
@@ -18587,28 +18582,23 @@ androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 
-# Persistence / preferences
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 
-# Kotlinx
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serializationJson" }
 
-# Networking
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-converter-kotlinx-serialization = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 okhttp-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
 
-# Testing — JVM unit tests
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 
-# Testing — instrumented (device/emulator)
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 androidx-arch-core-testing = { group = "androidx.arch.core", name = "core-testing", version.ref = "archCoreTesting" }
@@ -18616,7 +18606,6 @@ androidx-room-testing = { group = "androidx.room", name = "room-testing", versio
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
@@ -18630,48 +18619,29 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
   File name:             gradle.properties
   Relative path:         gradle.properties
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle.properties
-  Size:                  1.0 KiB (1092 bytes)
-  Last modified:         2026-10-01 09:35:36.148773637 -0400
+  Size:                  333 B (333 bytes)
+  Last modified:         2026-12-24 03:51:50.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 16257608
+  Inode:                 122740546
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               2dee07617d8365030699217bfbcee6a0eba059df8c750c4c9582e3ae10102dd9
+  SHA-256:               59ca822067be8ddb81b9d010bdf5b5b32af51ba3eba8b8b7d348534e0e404699
   Last git commit:       70a25ad 2026-10-01 09:36:44 -0400 make parallel
 
 --- CONTENT ---
-# Project-wide Gradle settings.
-
-# JVM args for the Gradle daemon. 2 GB is comfortable for a single-module app.
 org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-
-# Performance: cache + parallel + configure-on-demand off (single module, no benefit).
 org.gradle.caching=true
 org.gradle.parallel=true
 org.gradle.configuration-cache=true
-
-# AndroidX is required for modern Jetpack/Compose libraries.
-android.useAndroidX=true
-
-# Kotlin code style for the Kotlin Gradle plugin tooling.
-kotlin.code.style=official
-
-# Only generate the resource symbols (R class) that are used — smaller, faster.
-android.nonTransitiveRClass=true
-android.defaults.buildfeatures.resvalues=true
-android.sdk.defaultTargetSdkToCompileSdkIfUnset=false
-android.enableAppCompileTimeRClass=false
-android.usesSdkInManifest.disallowed=false
-android.uniquePackageNames=false
-android.dependency.useConstraints=true
-android.r8.strictFullModeForKeepRules=false
-android.r8.optimizedResourceShrinking=false
-android.builtInKotlin=false
-android.newDsl=false
-
-# Enabled parallel sync for Gradle 9.4+
 org.gradle.tooling.parallel=true
+
+android.useAndroidX=true
+android.nonTransitiveRClass=true
+android.uniquePackageNames=false
+android.r8.strictFullModeForKeepRules=false
+
+kotlin.code.style=official
 
 
 ################################################################################
@@ -19143,7 +19113,7 @@ zipStorePath=wrapper/dists
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               89a3e0756971143eab6c0436ae79cc041ecc7f4a5826e8865da8fa58863569fd
-  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
+  Last git commit:       d630b86 2026-12-24 03:41:53 -0500 add claude response
 
 --- CONTENT ---
 # MyWeather
@@ -19468,9 +19438,9 @@ include(":app")
 # DUMP SUMMARY
 ################################################################################
   Files dumped   : 163
-  Total size     : 647.6 KiB (663152 bytes)
+  Total size     : 645.1 KiB (660677 bytes)
   Output file    : /home/kushal/src/kotlin/myweather/docs/llm/dump.txt
-  Completed at   : 2026-12-24T03:40:43-05:00
+  Completed at   : 2026-12-24T03:58:13-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################

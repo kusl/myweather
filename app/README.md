@@ -33,7 +33,13 @@ by package structure and interface seams rather than by module boundaries.
 
 - `compileSdk 37.1`, `minSdk 34`, `targetSdk 37`. Gradle runs on JDK 21; Java and
   Kotlin bytecode target 17.
-- Kotlin's `extraWarnings` is on.
+- Kotlin support is built into the Android Gradle plugin, so there is no
+  `org.jetbrains.kotlin.android` plugin to apply. The Compose and serialization
+  plugins set the Kotlin version for the whole build.
+- Kotlin's `extraWarnings` is on, except for two style checks
+  (`REDUNDANT_VISIBILITY_MODIFIER` and `CAN_BE_VAL`) that only fired on the code
+  Room generates.
+- Native libraries from AndroidX are packaged as they are, so no NDK is needed.
 - Application id `com.github.kusl.myweather` (`…debug` for debug builds). The
   Kotlin namespace is `com.kusl.myweather` and is intentionally separate from the
   application id.
