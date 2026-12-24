@@ -7,7 +7,7 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-24T03:29:26-05:00
+  Generated at   : 2026-12-24T03:32:42-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
@@ -17,36 +17,18 @@ REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/kotlin/myweather
   Branch         : sky-overhaul
-  Commit (full)  : 5b9164e4ba7ecf9dabb63598f1d828f7cf0c693b
-  Commit (short) : 5b9164e
-  Commit date    : 2026-12-24 03:26:58 -0500
-  Commit message : add claude response
+  Commit (full)  : 25079788f9e067f9e0026839d2534d9eb6b75396
+  Commit (short) : 2507978
+  Commit date    : 2026-12-24 03:32:27 -0500
+  Commit message : run scripts
   Remote origin  : git@github.com:kusl/myweather.git
   Files included : 163
   Excluded path  : docs/llm/
 
 GIT WORKING TREE STATUS (first 20 lines)
 ═════════════════════════════════════════════════════════════════════════════════
- M .github/workflows/build_apk.yml
- M .github/workflows/ci.yml
- M .github/workflows/instrumented-tests.yml
- M README.md
- M app/README.md
- M app/build.gradle.kts
- M app/schemas/com.kusl.myweather.data.local.WeatherDatabase/2.json
- M app/src/androidTest/java/com/kusl/myweather/data/local/WeatherDaoTest.kt
- M app/src/main/AndroidManifest.xml
- M app/src/main/java/com/kusl/myweather/MainActivity.kt
- M app/src/main/java/com/kusl/myweather/core/GeoPoint.kt
- M app/src/main/java/com/kusl/myweather/core/Telemetry.kt
- M app/src/main/java/com/kusl/myweather/data/SavedLocationRepository.kt
- M app/src/main/java/com/kusl/myweather/data/WeatherRepositoryImpl.kt
- M app/src/main/java/com/kusl/myweather/data/local/WeatherDatabase.kt
- M app/src/main/java/com/kusl/myweather/data/local/dao/Daos.kt
- M app/src/main/java/com/kusl/myweather/data/local/entity/Entities.kt
- M app/src/main/java/com/kusl/myweather/data/location/LocationProvider.kt
- M app/src/main/java/com/kusl/myweather/data/location/LocationResult.kt
- M app/src/main/java/com/kusl/myweather/data/location/LocationSource.kt
+ M docs/llm/vendor/build.txt
+ M docs/llm/vendor/output.txt
 
 ################################################################################
 # FILE: export.sh  [THIS SCRIPT — included for full context]
@@ -668,7 +650,7 @@ mv -f "$TMP_FILE" "$OUTPUT_FILE"
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               17dce17c100255e81a8c0ca8a0d79304ecd7254ad6114c482274987c95c7b9f0
-  Last git commit:       65c2481 2026-12-16 09:16:33 -0500 use api version 37.1
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -909,7 +891,7 @@ dependencies {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               681a3248600816e1f92f3291b3c757ebbd74c864e35a68db550b0a1a493a0281
-  Last git commit:       05a8ba5 2026-06-20 11:43:48 -0400 add claude changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 # `:app` module
@@ -1188,7 +1170,7 @@ by package structure and interface seams rather than by module boundaries.
   Hard links:            1
   MIME type:             application/json
   SHA-256:               fe4171133068a011f11ec45d4cf30988629bd5474d615c485fff0acce2655045
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 {
@@ -1467,7 +1449,7 @@ by package structure and interface seams rather than by module boundaries.
   Hard links:            1
   MIME type:             application/json
   SHA-256:               e0235d8bdafe6794349b269affb664fbbb3ddd2eb6fdb6dd431842283463e406
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 {
@@ -1768,7 +1750,7 @@ by package structure and interface seams rather than by module boundaries.
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               b5ba99c5cb99ae9c4038aaa1cee31e220dabcd2eab4253657e01ae9ca77d77c3
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.local
@@ -1901,7 +1883,7 @@ class MigrationTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               fa5e430dc49c8836903836437cf5894fe13fa691a9566dedf4d9c0022463cb03
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.local
@@ -2090,7 +2072,7 @@ class WeatherDaoTest {
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               dcbe9da6724e99746970021efd2c95e0f1c4229126a9ea7fd8593e661b2a92fa
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -2148,7 +2130,7 @@ class WeatherDaoTest {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4ae92f29e6a3e0e6655cedc8a7917c0b1c8fa738e54857d0bfdbbb1e5ed650ac
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -2181,7 +2163,7 @@ inline fun <T> attempt(block: () -> T): Result<T> =
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               700a6f655127667f4b0e4146fbd6e0bfefa3629be9be69d0f617044970837f13
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -2240,7 +2222,7 @@ class ChartGeometry(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               2c7af12be3c9d221d0aaa6179508f1aa625f21ea2f9594228672d32775261840
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -2302,7 +2284,7 @@ object Compass {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               87a8dba27dbe46779c578a2157fcaee9405ea63af9068b28eb49c1c17c572730
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -2499,7 +2481,7 @@ data class GridPoint(val gridId: String, val gridX: Int, val gridY: Int) {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               969b730790a4a20db7a7fc437df9df8a65d6cf305898f958d8ef3c1f219bdf8e
-  Last git commit:       afdcd8b 2026-06-21 04:43:34 -0400 add response by claude
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -2646,7 +2628,7 @@ object SystemTimeSource : TimeSource {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               74517dcb62113c6ab3e2c3c0b83216955d3def998eaab9c72f99ed566a2f8f49
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -2741,7 +2723,7 @@ class UnitFormatter(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7dc82d547f5a166d0cbde9273e0d8869cfa867b72c62e6458824aca23254bdea
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -2793,7 +2775,7 @@ object UtcTimestamp {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               de260950bf00bee2bd75584922714f40dcbae0a4dafe95e64337fb8f6aab4369
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -2885,7 +2867,7 @@ class Uuid7Generator(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               da654aba6f39e66442df31177ca9d55e47dda0c86d0fe0cb58e5c74f9c1ac5ad
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -3002,7 +2984,7 @@ object WeatherConditions {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               0e85dacf9a76f974f6f601a5fcab17abedd58a4ce4c298008318b0931d6ea1a5
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -3166,7 +3148,7 @@ class WeatherTimeFormatter(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               234d2cf1d2dd250ce0f21657bd9dd532e5182c0f52de3ab3bd38962373ac1276
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.backup
@@ -3238,7 +3220,7 @@ class BackupFileGateway(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               e87a580982cb9c80807f39c72c06dceb23b6810b4353146b20d40104cdd37b90
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.backup
@@ -3381,7 +3363,7 @@ class SavedLocationBackupService(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               a04eae5708c0303690d18f8e488c0f91f3a321e8d47b4dfad9a0e04e578f3e06
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.cache
@@ -3417,7 +3399,7 @@ class CacheManager(private val dao: CacheMaintenanceDao) {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               d4f1820de0a59a597dd6e394fac27911a4e24c464a0f2f15d06cef9a78bfd139
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.local.dao
@@ -3536,7 +3518,7 @@ interface SavedLocationDao {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               d1ac252f0972d68bfb13627b63c9fff3b9b5506d8ba1d78aa7a1f52e914b6f80
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.local.entity
@@ -3616,7 +3598,7 @@ data class CacheStats(val entries: Int = 0, val approxBytes: Long = 0L)
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               5a1aae03144eff438957a9acc9afccc367e1e1c18182845240c843026ccc6377
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.local
@@ -3719,7 +3701,7 @@ object Migrations {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4fe79d96685578eef0c952ace5dbc3c48034dc755a438f4e7109947dbb79335e
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.local
@@ -3775,7 +3757,7 @@ abstract class WeatherDatabase : RoomDatabase() {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7540159cfc2fe4a63a4e270f55e7f84c76ebcd4eae026f93fc479521cb01de77
-  Last git commit:       d9a1b28 2026-06-21 00:12:13 -0400 add claude changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.location
@@ -3909,7 +3891,7 @@ class LocationProvider(private val context: Context) : LocationSource {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               a1ea4b82bb4fe3a75246b67a1c61f384da477c7cac620ae3334bce4b350e3d0b
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.location
@@ -3951,7 +3933,7 @@ enum class LocationReadiness { Ready, NotAsked, Denied, ServicesOff, Unavailable
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               cd84f3ca18341c49605f1cae0f8325c7c378cebbe550a8a00f6858cd2a3a2504
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.location
@@ -3983,7 +3965,7 @@ interface LocationSource {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               36c2b468f0dc0a20e6246021dc69e99d11e4642b43b6868066b8da48ff922756
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.location
@@ -4037,7 +4019,7 @@ private suspend fun <P, T : Any> firstAnswer(providers: List<P>, attempt: suspen
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4890fd604ee2f0a2380416286aae200086547d168c35f4d66bc9e2aaa2eb12c4
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.mapper
@@ -4234,7 +4216,7 @@ object NwsMappers {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f3b176b97e89339425f5ba93a268a185f4b273c69aa3306e5e5b62a105a5cd05
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.network
@@ -4303,7 +4285,7 @@ class ConnectivityObserver(context: Context) {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               77001edc25dda177d407c5ec99634d37718efcc8ec44a5881d3b26a6d28157a2
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.remote
@@ -4536,7 +4518,7 @@ data class ObservationPropertiesDto(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               536d8925622109bb56e6fad532d7bb1c93f36574543b006014a8979c176d8104
-  Last git commit:       49ba1e8 2026-06-24 19:21:37 -0400 fix: move new Kotlin sources into app source set (was committed at repo root)
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.remote
@@ -4865,7 +4847,7 @@ object NetworkModule {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c23dcd189031acf12a72c56be997eee90c8a8e45733b623d277bea0e561f8f42
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.remote
@@ -4987,7 +4969,7 @@ class NwsHeaderInterceptor(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               8e1356823f4fe163d8739dd6b380532167857ac6e1630dcd0d6635cca726f593
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.remote
@@ -5090,7 +5072,7 @@ val WeatherJson: Json = Json {
   Hard links:            1
   MIME type:             text/x-c
   SHA-256:               67edd75f3e5a0c38701926ef130d231ee4e717aacd722d2de3ecd44541eec7e5
-  Last git commit:       afdcd8b 2026-06-21 04:43:34 -0400 add response by claude
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data
@@ -5176,7 +5158,7 @@ class SavedLocationRepository(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7713e36e6147e0d6b880b8ce05c605b33fd175829ea9825ea4779a802b34e291
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.settings
@@ -5214,7 +5196,7 @@ data class AppSettings(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f356d30c3ec78ddd50bf31d018a0fce7d951f56090398bcc89bdf3f7a7e1a365
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.settings
@@ -5349,7 +5331,7 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               bb4e5c8466bccee6a8584d1e9eb18246e3e5dfde2b03a8c0c461e78aa7533066
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.settings
@@ -5389,7 +5371,7 @@ interface SettingsRepository {
   Hard links:            1
   MIME type:             text/x-java
   SHA-256:               49ce713b61c099e8f9044f6f3c709fc6f7ad3db66204760cfde84189e4a264b2
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data
@@ -5815,7 +5797,7 @@ private fun ForecastCacheEntity.decode(): Forecast? =
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               8e1359d8660896f9e6a11cd5534d1e23c728f2fb8b3c55d3ea5e85c31a131883
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.di
@@ -5918,7 +5900,7 @@ class AppContainer(context: Context) {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               37ae8e67d3c962e61dc6e67019c50beaa7f7fab4fa2cca9661012f308fa17667
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.domain.model
@@ -6035,7 +6017,7 @@ val ForecastPeriod.sky: Sky
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b55d02a14614a22f99e5d60c425924f5809061126672e3ccd4c237993a10b615
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.domain.model
@@ -6071,7 +6053,7 @@ sealed interface ImportOutcome : BackupOutcome {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               e892086cd86548d3428afe0045c6e6decc31f5fc4f88145d05cddf3a5b888c2a
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.domain.model
@@ -6134,7 +6116,7 @@ data class CurrentObservation(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               9f0f22c76cff17266459897917bb1185dad90eea4b51228df83a48beb613c4aa
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.domain.model
@@ -6242,7 +6224,7 @@ data class WeatherTile(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4c8df2683e42c07efcdb11bf7ccafb42b6a1be572521af4bfeab135b04adefb0
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.domain.model
@@ -6279,7 +6261,7 @@ data class SavedLocation(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b6093c2180aa961d7a865cf538b4648384be548d0b809f1ee61731832b050387
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.domain.model
@@ -6357,7 +6339,7 @@ data class WeatherAlert(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               321aa8f336007ecb8be630a723b56bc2926c9716aa479c7c96ae294b080fbd2e
-  Last git commit:       d9a1b28 2026-06-21 00:12:13 -0400 add claude changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.domain
@@ -6406,7 +6388,7 @@ interface WeatherRepository {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               add481afd15a9401f7e62a4460fb73d48798ce4d1f46f89bd6126767c0f22d22
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather
@@ -6521,7 +6503,7 @@ class MyWeatherApp : Application() {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f75dcd54ebd6e365c7dc94b5bfa67f49d882db0285f001d72bfbf73fa0a948a6
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui
@@ -6629,7 +6611,7 @@ object AppIcons {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               6a8a1a13a82310f26dd26c59d1948f83caebaac2b2bd7856955341a1f786d028
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.backup
@@ -6689,7 +6671,7 @@ fun rememberBackupLaunchers(viewModel: BackupViewModel, toasts: SnackbarHostStat
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c8f3a50d3986d4d63a6b84fce0050f110259460fcbc783823c63c7b63592752b
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.backup
@@ -6757,7 +6739,7 @@ private fun places(count: Int) = if (count == 1) "1 location" else "$count locat
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               635c84c060320135a64865fdd662472786b0502b94cc78992e90852f5e1a579d
-  Last git commit:       49ba1e8 2026-06-24 19:21:37 -0400 fix: move new Kotlin sources into app source set (was committed at repo root)
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -7066,7 +7048,7 @@ private fun footer(alert: WeatherAlert, times: WeatherTimeFormatter): String = l
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               bcc43cc7532738eaadae652cf1bf5288054692ee8c362e8c83306efb1e288403
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -7343,7 +7325,7 @@ internal class AmbientSky(private val scene: SkyScene, private val isDaytime: Bo
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7a172d561e96d2f08539ba4e6a496d5974b14b519ae5b08cc174bd5106d0b63e
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -7390,7 +7372,7 @@ fun rememberNow(): Long {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               792081eaf1c90479f0ca94837bfb4d611ea764979843013b72cad113a179721d
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -7611,7 +7593,7 @@ private fun VisibilityTile(miles: Double, units: UnitFormatter, modifier: Modifi
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7cccb65f10537fb2294b9463c4008634cb4df2812562a4c6d9042991760f11d6
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -7674,7 +7656,7 @@ fun CoordinateField(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               bff7d6b7cf8ce117444cd9c8a8a8750efdd103043cc515017932775d18c4da1c
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -7900,7 +7882,7 @@ fun PeriodRow(title: String, period: ForecastPeriod, units: UnitFormatter, onCli
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               bad09d71ec539149f2e05ab0ad8f0db69955571961f8864b9ec14ce3c50ae36e
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -8020,7 +8002,7 @@ internal fun DrawScope.drawRangeBar(fraction: Float, track: Color, colors: List<
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b51e16f74de6a38c0eb8314934ad92de5f6d808742920b08fb976b8113065ffc
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -8161,7 +8143,7 @@ fun Pill(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               09250e557e7c92ff34493232d8368164887b4eee46a7835d52937e23515ceaf4
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -8518,7 +8500,7 @@ private fun describe(periods: List<ForecastPeriod>, times: WeatherTimeFormatter,
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               dfa7ef3ee83612c8b3a4cd99cfafcb2703a0359c062a32c16fa655eb189c1d0b
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -8627,7 +8609,7 @@ private fun sourceRows(sources: LocationSources): List<Pair<String, String>> = l
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               2be9df76fb3d17f597b20058eb9e7bab6604c1895cb1b5b26124344dbc06e000
-  Last git commit:       49ba1e8 2026-06-24 19:21:37 -0400 fix: move new Kotlin sources into app source set (was committed at repo root)
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -8833,7 +8815,7 @@ internal fun SourceLine(label: String, value: String) {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b3f81d8c36d72ba13e632d55d3688ebb0c1d56fdf70633b78816aba85da91113
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -8906,7 +8888,7 @@ private fun StatusPill(text: String, signal: Signal) {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f50656e7211ff70c8f53a145ee8794c3a990dfcc0daa3d7dbd9c6cd60aef54a5
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -9007,7 +8989,7 @@ private fun rememberSweep(): State<Float> {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               ea0b7df4b06fc50a301d9011c213ca85c4da74c21e9fc7e705c5561b4ab01f9c
-  Last git commit:       d9a1b28 2026-06-21 00:12:13 -0400 add claude changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -9266,7 +9248,7 @@ private fun directionFrom(center: GridPoint, cell: GridPoint): String {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               718d358ffb05bc21b88949ac6fe9bb9847db0d4c3b70e80026b7cd275e23ae4e
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -9407,7 +9389,7 @@ private const val LOOP_SECONDS = 3_600f
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               32c69d454da05b0be15c3ccb50c4f229bb7d15698ca782ce4983b0122f80f122
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -9639,7 +9621,7 @@ internal fun cloudPath(center: Offset, unit: Float): Path = Path().apply {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               1bb0e8aebc19272141a989e902b852bddeeea39ceb249ce219b50e0124f635dd
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -9690,7 +9672,7 @@ fun WeatherGlyph(sky: Sky, size: Dp, modifier: Modifier = Modifier, description:
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               262e5119917b83f7eb0a9968f4ef31b42a460afb303f85983d1621978576fe42
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -9771,7 +9753,7 @@ suspend fun SnackbarHostState.showToast(message: String, action: String? = null)
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               35f1a8692b66558b5788eba510bb2348809d513762608f380967a8533dc4a453
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.dashboard
@@ -9844,7 +9826,7 @@ fun CoordinateSheet(onDismiss: () -> Unit, onPicked: (GeoPoint) -> Unit) {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               d0e6cf5252b4d79fc372b500ec923edb8e55ef289058ec4bde657c294cf17329
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.dashboard
@@ -10047,7 +10029,7 @@ private fun Modifier.blurUnderHeader(active: Boolean, headerHeight: Dp): Modifie
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f8d2af865310b2db52f2f32a1fdbe1377d176448d96b6784caac2f32e5f2d97b
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.dashboard
@@ -10342,7 +10324,7 @@ private fun Context.shareAlert(alert: WeatherAlert) {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4ff6ba54c28526fb1406535bcc69a2010d36da263863b0e1d0411446bda58428
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.dashboard
@@ -10617,7 +10599,7 @@ internal fun DashboardUiState.titleOf(page: DashboardPage): String {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c90faaea679d1e8475bf90af763d4486ceb1fe2d0f7331b38251a4e83db52658
-  Last git commit:       d9a1b28 2026-06-21 00:12:13 -0400 add claude changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.dashboard
@@ -10677,7 +10659,7 @@ sealed interface DashboardEvent {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c5ee166c8bb90c757b1191e9b8850d867426f2605ebdb27010d42de2db2049a8
-  Last git commit:       afdcd8b 2026-06-21 04:43:34 -0400 add response by claude
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.dashboard
@@ -11035,7 +11017,7 @@ class DashboardViewModel(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               6aff5b890b2854c54bb2789e20cd61921e58e46e7cc108c0bdd023f2302c86ee
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.dashboard
@@ -11169,7 +11151,7 @@ private fun floating(): State<Float> {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               a4ec240f414fdd6a60febc8a4e7883f407889e025cc6d94210a5b06444c10ef7
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.feedback
@@ -11247,7 +11229,7 @@ class AndroidHaptics(context: Context) {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               be4364a4a536c88bc324c6a79c9a27fda714dfe7bb86b8b30ec4bf19fbcb9c4b
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.feedback
@@ -11372,7 +11354,7 @@ object ToneSynthesizer {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7e5c38a1c66c0a8c9222bb4e3c0ee72c6e3c1759809e9b230bae68792d76151c
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.feedback
@@ -11434,7 +11416,7 @@ class WeatherFeedbackController(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c5c3e2e12164c046292b339e11a17e262f6b277fafa4278930c329a51cb11ed2
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.feedback
@@ -11466,7 +11448,7 @@ val LocalWeatherFeedback = staticCompositionLocalOf { WeatherFeedback { } }
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               eb17ceacfd0bd1480a01aeb1e8bad2e62e0e2afbaa9a3e53b4e67a3c3b0e0774
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.feedback
@@ -11558,7 +11540,7 @@ class WeatherFeedbackPlayer(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               984ae50478b5215dd17d14ab73cac92d90426953f730cd5dd8d400a4092b82e7
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.locations
@@ -11917,7 +11899,7 @@ private fun AddLocationDialog(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               62de50e30b26b048e922767e0da6f1f2f040475260f943c148d4e7a6d18a78df
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.locations
@@ -12047,7 +12029,7 @@ class LocationsViewModel(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               cf2a0a63572f335ddee48b9dc5f574a03ad6358c6bbc259f2d03189e085f199a
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui
@@ -12194,7 +12176,7 @@ private fun NavHostController.switchTo(destination: Destination) = navigate(dest
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               61f226ea986484352d841bfeef4d0784442d314282bcd0f0e9c6927a37c56a74
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.settings
@@ -12324,7 +12306,7 @@ private fun LogRow(entry: LogEntry, localTime: DateTimeFormatter) {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4f0bee7f17bc92a0a60614cb535400b154b9a9d151cf6177ff0ea1bf1a875764
-  Last git commit:       afdcd8b 2026-06-21 04:43:34 -0400 add response by claude
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.settings
@@ -12683,7 +12665,7 @@ private fun size(bytes: Long): String = when {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               5d59747d2c5a86c3a2072b658b90a821f9891be6882b6f8dd9474ba055fde63f
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.settings
@@ -12767,7 +12749,7 @@ class SettingsViewModel(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               31191dd4e7e45ffeba939a08b774037b3ea607845f0f7dcb8dd483de7b185b0c
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.theme
@@ -12878,7 +12860,7 @@ val DarkSkyScheme: ColorScheme = darkColorScheme(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               2897dad58679c77f649b2c71eb2eea75274b4f2fb4546b3e5d61e408c55b1d5c
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.theme
@@ -12965,7 +12947,7 @@ object SkyPalettes {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               8532c9be91e9dfc46e15a2e8a1738b87ec9774a69fe311b77a351e58f8155902
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.theme
@@ -13097,7 +13079,7 @@ private fun animationsDisabledBySystem(context: Context): Boolean {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4d8000ad0d283893a9cf1ee05da0a8b91f78e6a4331f9c1ed35112b9d5a11f04
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.theme
@@ -13144,7 +13126,7 @@ object Thermal {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4a05dbb035973cf0c747424b8b700fa133ae6b07125ee65b63d9281c9e2b19da
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.theme
@@ -13247,7 +13229,7 @@ val LocalDarkSky = staticCompositionLocalOf { false }
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               9d4cc1ba1aa8fd3b3002dfa993a1cfdc2ef6ebcea24c7442e1472f45e95df2c7
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.theme
@@ -13391,7 +13373,7 @@ val MyWeatherTypography = Typography(
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               69eb0af5f69506788e78d0edd49b17fca6b26dc693d8e703d245d4e1669e5439
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -13441,7 +13423,7 @@ val MyWeatherTypography = Typography(
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               2e76c36928c630cb90bbf8b001a4b8a7460bb5af1e8c04caf0f435fb56d97260
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -13466,7 +13448,7 @@ val MyWeatherTypography = Typography(
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               dc88c5eca56ebb77c40f10049c5db90306b348eb62a02b31cd20793b892065cf
-  Last git commit:       05a8ba5 2026-06-20 11:43:48 -0400 add claude changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -13493,7 +13475,7 @@ val MyWeatherTypography = Typography(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               66316fd8c9ae9d1069b441108a64fb77b10f1ec463316ff7ab0996efc35e1f7e
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 <resources>
@@ -13541,7 +13523,7 @@ val MyWeatherTypography = Typography(
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               84c53e4eaad3b1ed9bbb274d1120da93961caac1f2d90009149913f6e0317a23
-  Last git commit:       05a8ba5 2026-06-20 11:43:48 -0400 add claude changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -13568,7 +13550,7 @@ val MyWeatherTypography = Typography(
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               0bc91cd06c3a2ee4405794ecb7aea9b0398a09b35368f3cfcbaee530a0807ccc
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -13595,7 +13577,7 @@ val MyWeatherTypography = Typography(
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               5c1410f8604c2caebd825ae27d7f8349285e805b4e42cc8196e71f532e290eba
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -13629,7 +13611,7 @@ val MyWeatherTypography = Typography(
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               5afc83ae9ec6b54e30d922b47f847b4402b1b930506f8d89e43fe404153006e9
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -13700,7 +13682,7 @@ class ChartGeometryTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               c6f7728365f6b99d8ac31f3a58a76f75b10eddf5a6cd4211a5948d96154390be
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -13753,7 +13735,7 @@ class ComfortTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               c8c70752bab611badeffd2ea785296175c0a3fa1e009e1a439f3bf9aa77f5ae8
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -13945,7 +13927,7 @@ class GridMathTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               c7dd1eb8011caf8c16c05bf1f86cc86333f2c6249cb4ae5f0676b1db16043e6a
-  Last git commit:       afdcd8b 2026-06-21 04:43:34 -0400 add response by claude
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -14041,7 +14023,7 @@ class TelemetryTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               671d9ca1a7dcbfd5986bc1c1fc1a28d0a8f650ece1a70bb9f4d218ceeadcaa64
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -14133,7 +14115,7 @@ class UnitFormatterTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               1d2f5125034f096e83752118846954d128dd151318cae4c2e11c8035fb32d6e4
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -14202,7 +14184,7 @@ class UtcTimestampTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               4b3c10b5d3635fdde0d2c7253b5b27d81579d66fed847f6a57d5854d09f79331
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -14292,7 +14274,7 @@ class Uuid7GeneratorTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               82d4fa7deccbc838d81a8b7cf7463332bc19f142ff76a8d03acaa9179b52d002
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -14408,7 +14390,7 @@ class WeatherConditionTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               36cf994b3847b1df5f63661ce79de40885f25f7edbb2191d26ab17bcd1f84a8a
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.core
@@ -14549,7 +14531,7 @@ class WeatherTimeFormatterTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               b2ab0f9127074031ad087eb7187f11fe978c36cf5a58748e87baa77bd8b480a4
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.backup
@@ -14777,7 +14759,7 @@ class CacheFreshnessTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               d4f4b75bb6db53f6da9b1838b032e4b9a4c0aad8733118b5ef497fd06506f3d2
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.location
@@ -14860,7 +14842,7 @@ class ProviderRaceTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               10f4a6e456624d455991ec913e70ce831a14f708db55efd35924aefd2cb100d0
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.mapper
@@ -15087,7 +15069,7 @@ class NwsMapperTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               a0ddd7f77aa788d9a67c7096adc8d5ba8330460085630bc2f259face86201dd5
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.remote
@@ -15340,7 +15322,7 @@ private class FakeHttpCacheDao : HttpCacheDao {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               11a7be61cdcce7ed07a157a5c0297376a48c37376cb10d7f9192b8f47ba58f6a
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data.remote
@@ -15400,7 +15382,7 @@ class UserAgentRulesTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               594571697e153911ba22161fd3ade82dab5455b3ae25a402d42e66651e1ad8a0
-  Last git commit:       afdcd8b 2026-06-21 04:43:34 -0400 add response by claude
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data
@@ -15590,7 +15572,7 @@ class UserAgentInterceptorTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               4439670610d15c0671aa89fe7c51b247115adef370a23b65b80d8a5e4f02ecfe
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.data
@@ -16069,7 +16051,7 @@ private class FakeForecastCacheDao : ForecastCacheDao {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               ae3a9151d2c1f8c51e0b0320cce20fc6986ffb14900936ecbd7dca7307326a41
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.domain
@@ -16213,7 +16195,7 @@ class AreaWeatherTest {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               0788370d942c1354affbf68c60ceca0364c7982d9b7975447a9516d2a5d8dcd4
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.testing
@@ -16246,7 +16228,7 @@ class FakeLocationSource(
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               3d2ea62ea01b97f9ce4da69f9628b5c37923dfa77a0b40cb2121dc1b02ce577f
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.testing
@@ -16298,7 +16280,7 @@ class FakeSavedLocationDao : SavedLocationDao {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c867ad2e8fbcd53fb5ec69ded99f8afbb812e68e13fd8f934c13111a19591dfc
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.testing
@@ -16342,7 +16324,7 @@ class FakeSettingsRepository(radius: Int = 1, settings: AppSettings = AppSetting
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               fb7e2013ccf9c97c00565c17cb6115defc53c85b1684c7e369b5eee2537423b0
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.testing
@@ -16407,7 +16389,7 @@ class FakeWeatherRepository(var result: AreaWeatherResult) : WeatherRepository {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               ffb914d9666f04142cc9d7350cab3e1cff3c7ceafa259f482f7dec64b8023f4f
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.testing
@@ -16439,7 +16421,7 @@ class MutableTimeSource(var now: Long) : TimeSource {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               076ba6fccc6cf63599b744b0ded9601c59a9c9b991e7ad8d03e0e0457d57f8fc
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.testing
@@ -16579,7 +16561,7 @@ object Samples {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               b720bd2ce2909b2b9dda43bcd12c28ff58086bfab0b76c28caf0f667c6c51f9f
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.backup
@@ -16631,7 +16613,7 @@ class BackupOutcomeTextTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               af3c64d50b8a96f86fd89992268cd20a983e7fc62faaf3cce82eafeac225870b
-  Last git commit:       afdcd8b 2026-06-21 04:43:34 -0400 add response by claude
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.dashboard
@@ -17093,7 +17075,7 @@ class DashboardViewModelTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               ca001e407a9ac75f6f1f244a0a853b24ef6104835367b8cd998aedadb1b22490
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.feedback
@@ -17191,7 +17173,7 @@ class ToneSynthesizerTest {
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               db0ec4e3818733d91fab6f2bf9489e441af7409bd8dc92a8ccada9a0e9524d84
-  Last git commit:       
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.locations
@@ -17374,7 +17356,7 @@ plugins {
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7c365bf9034e7395524336fee5d7def8ae157eb45a7c661a36933222613319e8
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 # Architecture
@@ -17532,7 +17514,7 @@ happens to be committed, so let the build write them.
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               e447a305d5b64293cd1d76cf3842011cbd32896df19b54758160b554067fb740
-  Last git commit:       84e5861 2026-06-24 18:57:44 -0400 add all changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 # Caching & freshness
@@ -17684,7 +17666,7 @@ and `MigrationTest` run on a device.
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4b54b5054cd649af0b639270f0f0e43ea93f3bc3d904df374c8d09ce21a05673
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 # Privacy
@@ -18181,7 +18163,7 @@ updates:
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f69c6c6eb6338a4b4ad58b55369d369fdabe1f8ffdf0083b8eb3dcb2cbd081e7
-  Last git commit:       0194e95 2026-08-29 20:52:25 +0000 Bump actions/setup-java from 5 to 6
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 name: Build APK
@@ -18301,7 +18283,7 @@ jobs:
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               d86a3ded25792c5baeaab79549be5b84ec04d57f2eda11a88caf292f20ce020e
-  Last git commit:       0194e95 2026-08-29 20:52:25 +0000 Bump actions/setup-java from 5 to 6
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 name: CI
@@ -18381,7 +18363,7 @@ jobs:
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               ecdee72c7883964ef3f66de3bb1621b1be90bc557cd1e4a37be354dfe1e0601c
-  Last git commit:       0194e95 2026-08-29 20:52:25 +0000 Bump actions/setup-java from 5 to 6
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 name: Instrumented tests
@@ -19149,7 +19131,7 @@ zipStorePath=wrapper/dists
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               3c67ece06cd6bcc0cb9cfab63a22173a71827290c360ceb666fd0c6a944e32e4
-  Last git commit:       05a8ba5 2026-06-20 11:43:48 -0400 add claude changes
+  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
 # MyWeather
@@ -19471,7 +19453,7 @@ include(":app")
   Files dumped   : 163
   Total size     : 647.2 KiB (662767 bytes)
   Output file    : /home/kushal/src/kotlin/myweather/docs/llm/dump.txt
-  Completed at   : 2026-12-24T03:29:32-05:00
+  Completed at   : 2026-12-24T03:32:47-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
