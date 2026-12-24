@@ -4,3 +4,17 @@ real	0m2.880s
 user	0m1.390s
 sys	0m1.875s
 kushal@fedora:~/src/kotlin/myweather$ 
+
+
+
+
+kushal@fedora:~/src/kotlin/terlingua-android$ cd /home/kushal/src/kotlin/myweather; time bash /home/kushal/src/kotlin/myweather/export.sh > /home/kushal/src/kotlin/myweather/docs/llm/vendor/output.txt 
+
+real	0m3.121s
+user	0m1.388s
+sys	0m2.095s
+kushal@fedora:~/src/kotlin/myweather$ 
+
+
+
+
