@@ -18,3 +18,13 @@ kushal@fedora:~/src/kotlin/myweather$
 
 
 
+kushal@fedora:~/src/kotlin/myweather$ cd /home/kushal/src/kotlin/myweather; time bash /home/kushal/src/kotlin/myweather/export.sh > /home/kushal/src/kotlin/myweather/docs/llm/vendor/output.txt 
+
+real	0m3.100s
+user	0m1.425s
+sys	0m2.018s
+kushal@fedora:~/src/kotlin/myweather$ 
+
+
+
+

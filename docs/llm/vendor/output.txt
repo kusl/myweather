@@ -7,7 +7,7 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-23T19:31:51-05:00
+  Generated at   : 2026-12-23T19:32:37-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
@@ -17,9 +17,9 @@ REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/kotlin/myweather
   Branch         : main
-  Commit (full)  : a8b5cdd7ea2a5d68aeeebccd3ed109ddac8ed42a
-  Commit (short) : a8b5cdd
-  Commit date    : 2026-12-18 19:13:15 -0500
+  Commit (full)  : 28cd06e043715ec2152c51a875f37e0c3da56f9d
+  Commit (short) : 28cd06e
+  Commit date    : 2026-12-23 19:32:19 -0500
   Commit message : run script
   Remote origin  : git@github.com:kusl/myweather.git
   Files included : 90
@@ -9617,14 +9617,14 @@ toolchainVersion=21
   Relative path:         gradle/libs.versions.toml
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle/libs.versions.toml
   Size:                  5.8 KiB (6023 bytes)
-  Last modified:         2026-12-18 19:10:24.113000000 -0500
+  Last modified:         2026-12-23 19:32:19.912349984 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 107609047
+  Inode:                 122710786
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               a91a598212feb85f8bbb3ad35cd22385e8bd7e52569f54c3f6c322549c8d9abc
-  Last git commit:       f01bb4f 2026-12-18 19:10:49 -0500 fix spelling
+  SHA-256:               e8ac314fa3d05bb94621890ce3a09a00e25308c5366344fae1b6abfcbf915c71
+  Last git commit:       8fba7de 2026-12-19 20:53:03 +0000 Bump com.google.devtools.ksp from 2.3.14 to 2.3.16
 
 --- CONTENT ---
 # ────────────────────────────────────────────────────────────────────────────
@@ -9640,7 +9640,7 @@ toolchainVersion=21
 # Build toolchain ----------------------------------------------------------------
 agp = "9.5.3"                  # Android Gradle Plugin
 kotlin = "2.5.0"               # Kotlin (K2). Compose-compiler & serialization plugins track this exact version.
-ksp = "2.3.14"                  # KSP2 — decoupled versioning; 2.3.9 supports Kotlin 2.2+ (incl. 2.4.0)
+ksp = "2.3.16"                  # KSP2 — decoupled versioning; 2.3.9 supports Kotlin 2.2+ (incl. 2.4.0)
 
 # AndroidX / Jetpack -------------------------------------------------------------
 coreKtx = "1.20.0"
@@ -10181,18 +10181,18 @@ endlocal & "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.grad
   File name:             gradle-wrapper.jar
   Relative path:         gradle/wrapper/gradle-wrapper.jar
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle/wrapper/gradle-wrapper.jar
-  Size:                  47.6 KiB (48749 bytes)
-  Last modified:         2026-12-18 18:52:58.483326891 -0500
+  Size:                  48.0 KiB (49154 bytes)
+  Last modified:         2026-12-23 19:32:19.912827504 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 107609048
+  Inode:                 122710787
   Hard links:            1
   MIME type:             application/zip
-  SHA-256:               3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98
-  Last git commit:       fc88924 2026-10-10 20:53:46 +0000 Bump gradle-wrapper from 9.6.1 to 9.8.1
+  SHA-256:               621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8
+  Last git commit:       8972b97 2026-12-19 20:52:41 +0000 Bump gradle-wrapper from 9.8.1 to 9.9.4
 
 --- CONTENT ---
-[Binary file — content omitted. Size: 47.6 KiB, SHA-256: 3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98]
+[Binary file — content omitted. Size: 48.0 KiB, SHA-256: 621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8]
 
 ################################################################################
 # FILE: gradle/wrapper/gradle-wrapper.properties
@@ -10203,19 +10203,19 @@ endlocal & "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.grad
   Relative path:         gradle/wrapper/gradle-wrapper.properties
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle/wrapper/gradle-wrapper.properties
   Size:                  281 B (281 bytes)
-  Last modified:         2026-12-18 18:52:58.483401181 -0500
+  Last modified:         2026-12-23 19:32:19.912902225 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 107609049
+  Inode:                 122710788
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               3cbe35d0020d8393c73f4cc2572838d1db338dd27885dd4d88c46b4d28f762e0
-  Last git commit:       fc88924 2026-10-10 20:53:46 +0000 Bump gradle-wrapper from 9.6.1 to 9.8.1
+  SHA-256:               7a22847ecfc6610a051ab36d1f0e94895f62309e7481c1a2d3c1796e0d3f244e
+  Last git commit:       8972b97 2026-12-19 20:52:41 +0000 Bump gradle-wrapper from 9.8.1 to 9.9.4
 
 --- CONTENT ---
 distributionBase=GRADLE_USER_HOME
 distributionPath=wrapper/dists
-distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.1-bin.zip
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
 networkTimeout=10000
 retries=0
 retryBackOffMs=500
@@ -10526,9 +10526,9 @@ include(":app")
 # DUMP SUMMARY
 ################################################################################
   Files dumped   : 90
-  Total size     : 367.7 KiB (376575 bytes)
+  Total size     : 368.1 KiB (376980 bytes)
   Output file    : /home/kushal/src/kotlin/myweather/docs/llm/dump.txt
-  Completed at   : 2026-12-23T19:31:55-05:00
+  Completed at   : 2026-12-23T19:32:40-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
