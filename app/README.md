@@ -4,7 +4,7 @@ The single application module for MyWeather. It contains everything: the Compose
 UI, ViewModels, the domain contracts, and the data layer (NWS networking + Room
 cache + framework location).
 
-There is intentionally only one Gradle module — the project is small enough that
+There is intentionally only one Gradle module. The project is small enough that
 splitting it would add ceremony without benefit. Internal boundaries are enforced
 by package structure and interface seams rather than by module boundaries.
 
@@ -12,31 +12,38 @@ by package structure and interface seams rather than by module boundaries.
 
 | Package | Responsibility |
 | --- | --- |
-| `core` | Pure Kotlin value types and geometry (no Android imports): `GeoPoint`, `GridPoint`, `GridMath`, `TimeSource`. |
+| `core` | Pure Kotlin: `GeoPoint`, `GridPoint`, `GridMath`, `TimeSource`, `Uuid7Generator`, `UtcTimestamp`, `WeatherTimeFormatter`, `UnitFormatter`, `WeatherConditions`, `ChartGeometry`, `Comfort`. `Telemetry` is the one type here that also writes to Logcat. |
 | `domain` | Domain models and the `WeatherRepository` contract + `AreaWeatherResult`. |
-| `data.remote` | Retrofit `NwsApi`, GeoJSON DTOs, the dynamic `UserAgentProvider`/interceptor, and `NetworkModule`. |
-| `data.local` | Room entities, DAOs, and `WeatherDatabase`. |
+| `data.remote` | Retrofit `NwsApi`, GeoJSON DTOs, `HttpCacheInterceptor`, `UserAgentProvider` + `UserAgentRules`, and `NetworkModule`. |
+| `data.local` | Room entities, DAOs, `Migrations`, and `WeatherDatabase`. |
 | `data.mapper` | Pure DTO → domain mapping. |
-| `data.location` | `LocationSource` seam and the framework-backed `LocationProvider`. |
+| `data.location` | `LocationSource` seam, `raceProviders`, and the framework-backed `LocationProvider`. |
+| `data.backup` | `SavedLocationBackupCodec`, `SavedLocationBackupService`, and `BackupFileGateway`. |
+| `data.cache` | `CacheManager`: how much is stored, and clearing it. |
+| `data.network` | `ConnectivityObserver` for the status card. |
 | `data.settings` | `SettingsRepository` seam and its DataStore implementation. |
 | `data` | `WeatherRepositoryImpl` (cache-aside orchestrator) and `SavedLocationRepository`. |
-| `di` | `AppContainer` — manual DI — and the shared `ViewModelProvider.Factory`. |
-| `ui` | Theme, dependency-free icons, navigation, the three screens, and reusable components. |
+| `di` | `AppContainer` (manual DI) and the shared `ViewModelProvider.Factory`. |
+| `ui.theme` | Color schemes, sky palettes, glass tokens, type with tabular numerals. |
+| `ui.components` | Sky, weather glyphs, chart, gauges, alert banner, cards. |
+| `ui.feedback` | `AndroidHaptics`, `ToneSynthesizer`, `WeatherFeedbackPlayer`. |
+| `ui` | Navigation, icons, and the dashboard, locations and settings screens. |
 
 ## Build specifics
 
-- `compileSdk 36`, `minSdk 34`, `targetSdk 35`, JDK 17.
+- `compileSdk 37.1`, `minSdk 34`, `targetSdk 37`. Gradle runs on JDK 21; Java and
+  Kotlin bytecode target 17.
+- Kotlin's `extraWarnings` is on.
 - Application id `com.github.kusl.myweather` (`…debug` for debug builds). The
   Kotlin namespace is `com.kusl.myweather` and is intentionally separate from the
-  application id — they are allowed to differ and serve different purposes.
+  application id.
 - Compose via the BOM; KSP only for Room.
+- KSP writes the Room schema to `app/schemas` on every build. Commit the result.
+  Never edit those files by hand.
 - `assembleRelease` reads signing material from env vars or `keystore.properties`,
   falling back to debug signing when neither is present (see the root README).
 - `testOptions.unitTests.isReturnDefaultValues = true` so JVM unit tests can
   touch `android.util.Log` stubs without throwing.
-- The XML window theme (`res/values/themes.xml` + `res/values-night/themes.xml`)
-  is a thin framework (`android:Theme.Material*`) base — there is no
-  AppCompat/Material-Components library on the classpath — and only sets the
-  pre-Compose window background and system-bar colors. All real theming is the
-  Compose `MaterialTheme`.
-  
+- The XML window theme (`res/values` + `res/values-night`) is a thin framework
+  (`android:Theme.Material*`) base. It only sets the window background shown
+  before Compose draws. All real theming is the Compose `MaterialTheme`.

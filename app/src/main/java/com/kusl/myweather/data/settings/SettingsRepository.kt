@@ -2,15 +2,14 @@ package com.kusl.myweather.data.settings
 
 import kotlinx.coroutines.flow.Flow
 
-/**
- * User settings seam. An interface so ViewModels can be unit-tested with a
- * trivial fake; the production implementation is [SettingsRepositoryImpl].
- */
 interface SettingsRepository {
     val userAgent: Flow<String>
     val neighborhoodRadius: Flow<Int>
+    val appSettings: Flow<AppSettings>
+
     suspend fun setUserAgent(value: String)
     suspend fun setNeighborhoodRadius(value: Int)
+    suspend fun update(transform: (AppSettings) -> AppSettings)
 
     companion object {
         const val DEFAULT_RADIUS = 1

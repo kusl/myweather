@@ -1,286 +1,274 @@
 package com.kusl.myweather.ui.dashboard
 
 import android.Manifest
-import android.widget.Toast
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kusl.myweather.R
+import com.kusl.myweather.core.TimeSource
+import com.kusl.myweather.core.WeatherTimeFormatter
 import com.kusl.myweather.domain.model.ForecastPeriod
-import com.kusl.myweather.ui.AppIcons
-import com.kusl.myweather.ui.components.AlertsBanner
-import com.kusl.myweather.ui.components.ForecastCard
-import com.kusl.myweather.ui.components.HourlyStrip
-import com.kusl.myweather.ui.components.LocationSourcesCard
-import com.kusl.myweather.ui.components.ObservationCard
+import com.kusl.myweather.domain.model.WeatherAlert
 import com.kusl.myweather.ui.components.PeriodDetailSheet
-import com.kusl.myweather.ui.components.TileGrid
-import com.kusl.myweather.ui.components.UpcomingPeriods
-import kotlinx.coroutines.flow.collect
+import com.kusl.myweather.ui.components.SceneState
+import com.kusl.myweather.ui.components.WeatherToastHost
+import com.kusl.myweather.ui.components.rememberNow
+import com.kusl.myweather.ui.components.showToast
+import com.kusl.myweather.ui.feedback.LocalWeatherFeedback
+import com.kusl.myweather.ui.theme.LocalMotion
+import java.time.ZoneId
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val HeaderHeight = 72.dp
+
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel,
-    presetLat: Double?,
-    presetLon: Double?,
+    fallbackDaytime: Boolean,
+    bottomPadding: PaddingValues,
+    onSceneChange: (SceneState) -> Unit,
+    onManageLocations: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var manualText by rememberSaveable { mutableStateOf("") }
-    // Which period (if any) is showing its detail sheet. Transient by design:
-    // it's an ephemeral overlay, so we don't preserve it across config changes.
+    val now = rememberNow()
+    val zoneId = state.area?.metadata?.timeZone
+    val zone = remember(zoneId) { WeatherTimeFormatter.zoneOrDefault(zoneId, ZoneId.systemDefault()) }
+    val times = remember(zone, now) { WeatherTimeFormatter(zone, TimeSource { now }) }
+    val toasts = remember { SnackbarHostState() }
     var selectedPeriod by remember { mutableStateOf<ForecastPeriod?>(null) }
+    var searching by remember { mutableStateOf(false) }
+    val useLocation = rememberLocationRequest(viewModel)
     val context = LocalContext.current
+    val padding = PaddingValues(
+        top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + HeaderHeight,
+        bottom = bottomPadding.calculateBottomPadding(),
+    )
 
-    // When navigated here with explicit coords (e.g. from a saved location), load them.
-    LaunchedEffect(presetLat, presetLon) {
-        if (presetLat != null && presetLon != null) {
-            viewModel.load(com.kusl.myweather.core.GeoPoint(presetLat, presetLon))
-        }
+    DashboardEvents(viewModel, toasts)
+    LifecycleResumeEffect(viewModel) {
+        viewModel.ensureFresh()
+        onPauseOrDispose { }
+    }
+    BackHandler(enabled = state.current.isRecentered) { viewModel.returnHome() }
+
+    val sky = state.area?.reading(now)?.sky
+    val reportScene by rememberUpdatedState(onSceneChange)
+    LaunchedEffect(sky) { if (sky != null) reportScene(SceneState(sky.condition.scene, sky.isDaytime)) }
+
+    val actions = remember(viewModel, context) {
+        DashboardActions(
+            onRefresh = viewModel::refresh,
+            onSearch = { searching = true },
+            onPeriodSelected = { selectedPeriod = it },
+            onTileSelected = { viewModel.recenterOnGrid(it.grid) },
+            onReturnHome = viewModel::returnHome,
+            onCopyAlert = { context.copyAlert(it) },
+            onShareAlert = { context.shareAlert(it) },
+        )
     }
 
-    // Surface transient one-shot signals (work started / succeeded / failed) as toasts.
-    LaunchedEffect(Unit) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is DashboardEvent.Message -> Toast.makeText(context, event.text, Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { grants ->
-        val granted = grants.values.any { it }
-        if (granted) viewModel.requestDeviceLocation() else viewModel.onPermissionDenied()
-    }
-
-    Column(Modifier.fillMaxWidth()) {
-        TopAppBar(
-            title = { Text(stringResource(R.string.dashboard_title)) },
-            actions = {
-                IconButton(onClick = { viewModel.refresh() }, enabled = state.hasData && !state.isLoading) {
-                    Icon(AppIcons.Refresh, contentDescription = stringResource(R.string.refresh))
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        Box(Modifier.fillMaxSize()) {
+            var isScrolled by remember { mutableStateOf(false) }
+            if (state.pages.isEmpty()) {
+                if (!state.isStarting) {
+                    WelcomeHero(
+                        isLocating = state.isRequestingLocation,
+                        isDaytime = fallbackDaytime,
+                        padding = PaddingValues(
+                            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                            bottom = padding.calculateBottomPadding(),
+                        ),
+                        onUseLocation = useLocation,
+                        onEnterCoordinates = { searching = true },
+                    )
                 }
+            } else {
+                ForecastPager(
+                    state = state,
+                    now = now,
+                    padding = padding,
+                    actions = actions,
+                    onSelect = viewModel::select,
+                    onScrolled = { isScrolled = it },
+                )
+                DashboardTopBar(
+                    state = state,
+                    title = headline(state),
+                    times = times,
+                    isScrolled = isScrolled,
+                    onUseLocation = useLocation,
+                    onSearch = { searching = true },
+                    onRefresh = viewModel::refresh,
+                    onSelectPage = viewModel::select,
+                    onManageLocations = onManageLocations,
+                )
+            }
+            WeatherToastHost(
+                state = toasts,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = padding.calculateBottomPadding()),
+            )
+        }
+    }
+
+    selectedPeriod?.let { period -> PeriodDetailSheet(period, times, onDismiss = { selectedPeriod = null }) }
+    if (searching) {
+        CoordinateSheet(
+            onDismiss = { searching = false },
+            onPicked = { point ->
+                searching = false
+                viewModel.load(point)
             },
         )
+    }
+}
 
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            // Life-and-safety first: any active watches/warnings sit above everything.
-            state.area?.alerts?.takeIf { it.isNotEmpty() }?.let { alerts ->
-                item(key = "alerts") { AlertsBanner(alerts) }
-            }
+private fun headline(state: DashboardUiState): String {
+    if (state.current.isRecentered) return state.area?.metadata?.displayName.orEmpty()
+    return state.selectedPage?.let(state::titleOf).orEmpty()
+}
 
-            item {
-                Button(
-                    onClick = {
-                        if (viewModel.hasLocationPermission()) {
-                            viewModel.requestDeviceLocation()
-                        } else {
-                            permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = state.locationStatus != LocationStatus.Requesting && !state.isLoading,
-                ) {
-                    Icon(AppIcons.LocationOn, contentDescription = null)
-                    Text(
-                        stringResource(R.string.use_my_location),
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                }
-            }
+@Composable
+private fun ForecastPager(
+    state: DashboardUiState,
+    now: Long,
+    padding: PaddingValues,
+    actions: DashboardActions,
+    onSelect: (String) -> Unit,
+    onScrolled: (Boolean) -> Unit,
+) {
+    val pages = state.pages
+    val pagerState = rememberPagerState(
+        initialPage = pages.indexOfFirst { it.key == state.selectedKey }.coerceAtLeast(0),
+    ) { pages.size }
+    FollowSelection(state, pagerState, onSelect)
 
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedTextField(
-                        value = manualText,
-                        onValueChange = { manualText = it },
-                        label = { Text("Latitude, longitude") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                        modifier = Modifier.weight(1f),
-                    )
-                    OutlinedButton(onClick = { viewModel.loadManual(manualText) }) { Text("Go") }
-                }
-            }
-
-            // Progress: getting a device fix can take a while on a cold start, so
-            // show feedback immediately rather than leaving the screen looking idle.
-            if (state.locationStatus == LocationStatus.Requesting) {
-                item { LoadingRow("Finding your location\u2026") }
-            }
-
-            // Status / banners
-            when (state.locationStatus) {
-                LocationStatus.PermissionDenied -> item {
-                    InfoBanner("Location permission was declined. Enter coordinates above to see a forecast.")
-                }
-                LocationStatus.Unavailable -> item {
-                    InfoBanner("Couldn't get a location fix. Make sure location is on, or enter coordinates above.")
-                }
-                else -> Unit
-            }
-
-            if (state.offline) {
-                item { WarningBanner(stringResource(R.string.stale_banner)) }
-            }
-
-            if (state.isLoading) {
-                item { LoadingRow("Loading forecast\u2026") }
-            }
-
-            state.message?.let { msg ->
-                item { InfoBanner(msg) }
-            }
-
-            val area = state.area
-            if (area != null) {
-                item {
-                    ForecastCard(
-                        metadata = area.metadata,
-                        forecast = area.primary,
-                        onPeriodSelected = { selectedPeriod = it },
-                    )
-                }
-                area.observation?.let { obs ->
-                    item { ObservationCard(observation = obs) }
-                }
-                item {
-                    TileGrid(
-                        tiles = area.tiles,
-                        onTileSelected = { viewModel.recenterOnGrid(it.grid) },
-                    )
-                }
-                item {
-                    UpcomingPeriods(
-                        periods = area.primary.periods,
-                        onPeriodSelected = { selectedPeriod = it },
-                    )
-                }
-                if (area.hourly.isNotEmpty()) {
-                    item {
-                        HourlyStrip(
-                            periods = area.hourly,
-                            onPeriodSelected = { selectedPeriod = it },
-                        )
-                    }
-                }
-                area.sources?.let { sources ->
-                    item { LocationSourcesCard(sources = sources) }
-                }
-            } else if (!state.isLoading &&
-                state.message == null &&
-                state.locationStatus != LocationStatus.Requesting
-            ) {
-                item {
-                    Text(
-                        "Use your location or enter coordinates to load a U.S. forecast.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
-            }
-
-            item { Column(Modifier.padding(bottom = 8.dp)) {} }
+    HorizontalPager(
+        state = pagerState,
+        key = { index -> pages.getOrNull(index)?.key ?: index },
+        beyondViewportPageCount = 0,
+        modifier = Modifier.fillMaxSize(),
+    ) { index ->
+        val page = pages.getOrNull(index) ?: return@HorizontalPager
+        val content = state.contents[page.key] ?: PageContent()
+        val zoneId = content.area?.metadata?.timeZone
+        val times = remember(zoneId, now) {
+            WeatherTimeFormatter(WeatherTimeFormatter.zoneOrDefault(zoneId), TimeSource { now })
         }
+        val listState = rememberLazyListState()
+        val scrolled by rememberScrolled(listState)
+        val report by rememberUpdatedState(onScrolled)
+        if (page.key == state.selectedKey) LaunchedEffect(scrolled) { report(scrolled) }
+        DashboardPageBody(content, times, now, listState, scrolled, padding, actions)
+    }
+}
 
-        // Detail overlay for a tapped forecast period. Rendered outside the list
-        // so it floats above the whole screen.
-        selectedPeriod?.let { period ->
-            PeriodDetailSheet(period = period, onDismiss = { selectedPeriod = null })
+@Composable
+private fun rememberScrolled(listState: LazyListState) = remember(listState) {
+    derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
+}
+
+@Composable
+private fun FollowSelection(state: DashboardUiState, pagerState: PagerState, onSelect: (String) -> Unit) {
+    val still = LocalMotion.current.reduced
+    val pages by rememberUpdatedState(state.pages)
+    val select by rememberUpdatedState(onSelect)
+    LaunchedEffect(state.selectedKey, state.pages) {
+        val target = state.pages.indexOfFirst { it.key == state.selectedKey }
+        if (target < 0 || target == pagerState.currentPage) return@LaunchedEffect
+        if (still) pagerState.scrollToPage(target) else pagerState.animateScrollToPage(target)
+    }
+    LaunchedEffect(pagerState) {
+        var settledKey: String? = pages.getOrNull(pagerState.currentPage)?.key
+        snapshotFlow { if (pagerState.isScrollInProgress) null else pagerState.settledPage }
+            .filterNotNull()
+            .collect { index ->
+                val key = pages.getOrNull(index)?.key
+                if (key != null && key != settledKey) {
+                    settledKey = key
+                    select(key)
+                }
+            }
+    }
+}
+
+@Composable
+private fun DashboardEvents(viewModel: DashboardViewModel, toasts: SnackbarHostState) {
+    val feedback = LocalWeatherFeedback.current
+    LaunchedEffect(viewModel, toasts, feedback) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is DashboardEvent.Cue -> feedback.perform(event.cue)
+                is DashboardEvent.Message -> launch { toasts.showToast(event.text) }
+            }
         }
     }
 }
 
 @Composable
-private fun LoadingRow(text: String) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CircularProgressIndicator()
-        Text(text, style = MaterialTheme.typography.bodyMedium)
+private fun rememberLocationRequest(viewModel: DashboardViewModel): () -> Unit {
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.requestDeviceLocation() else viewModel.onPermissionDenied()
     }
-}
-
-@Composable
-private fun InfoBanner(text: String) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(16.dp),
-        )
-    }
-}
-
-@Composable
-private fun WarningBanner(text: String) {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(
-                AppIcons.Warning,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onErrorContainer,
-            )
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-            )
+    return {
+        if (viewModel.hasLocationPermission()) {
+            viewModel.requestDeviceLocation()
+        } else {
+            viewModel.onLocationPermissionRequested()
+            launcher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
+    }
+}
+
+private fun Context.copyAlert(alert: WeatherAlert) {
+    getSystemService(ClipboardManager::class.java)
+        ?.setPrimaryClip(ClipData.newPlainText(alert.event, alert.verbatimText()))
+}
+
+private fun Context.shareAlert(alert: WeatherAlert) {
+    val intent = Intent(Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_SUBJECT, alert.event)
+        .putExtra(Intent.EXTRA_TEXT, alert.verbatimText())
+    try {
+        startActivity(Intent.createChooser(intent, alert.event))
+    } catch (_: ActivityNotFoundException) {
+        copyAlert(alert)
     }
 }

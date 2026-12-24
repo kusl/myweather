@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class GeoPointTest {
 
@@ -17,7 +18,6 @@ class GeoPointTest {
 
     @Test
     fun `api string is invariant and four dp`() {
-        // Must use a dot decimal separator regardless of default locale.
         assertEquals("37.0879,-76.4506", GeoPoint(37.0879, -76.4506).toApiString())
         assertEquals("9.5000,-1.2500", GeoPoint(9.5, -1.25).toApiString())
     }
@@ -43,6 +43,29 @@ class GeoPointTest {
     }
 
     @Test
+    fun `parse accepts what people paste from maps`() {
+        val norfolk = GeoPoint(36.85, -76.28)
+        assertEquals(norfolk, GeoPoint.parse("(36.85, -76.28)"))
+        assertEquals(norfolk, GeoPoint.parse("36.85\u00B0 N, 76.28\u00B0 W"))
+        assertEquals(norfolk, GeoPoint.parse("36.85N 76.28W"))
+        assertEquals(norfolk, GeoPoint.parse("36.85, \u221276.28"))
+        assertEquals(GeoPoint(-33.87, 151.21), GeoPoint.parse("33.87 S, 151.21 E"))
+        assertNull(GeoPoint.parse("-36.85 N, 76.28 W"))
+    }
+
+    @Test
+    fun `display text keeps dot decimals in every locale`() {
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.GERMANY)
+            assertEquals("36.8500, -76.2800", GeoPoint(36.85, -76.28).toDisplayString())
+            assertEquals("36.8500,-76.2800", GeoPoint(36.85, -76.28).toApiString())
+        } finally {
+            Locale.setDefault(previous)
+        }
+    }
+
+    @Test
     fun `isValid enforces bounds`() {
         assertTrue(GeoPoint.isValid(-90.0, 180.0))
         assertTrue(GeoPoint.isValid(90.0, -180.0))
@@ -58,10 +81,8 @@ class GeoPointTest {
 
     @Test
     fun `haversine distance is roughly correct`() {
-        // ~1 degree of latitude is ~111 km.
         val d = GeoPoint(40.0, -75.0).distanceMetersTo(GeoPoint(41.0, -75.0))
         assertTrue("expected ~111km but was $d", d in 110_000.0..112_500.0)
-        // Same point => zero.
         assertEquals(0.0, GeoPoint(40.0, -75.0).distanceMetersTo(GeoPoint(40.0, -75.0)), 1e-6)
     }
 }

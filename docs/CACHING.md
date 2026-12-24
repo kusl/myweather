@@ -1,155 +1,131 @@
 # Caching & freshness
 
-MyWeather caches at **two levels**: a transport-level HTTP cache that sits in
-front of *every* NWS request, and the repository's domain cache that knows the
-freshness policy for the specific calls a forecast lookup needs. The goal across
-both: be responsive and offline-capable while making as few NWS requests as
-possible — NWS is a free public service, so we aim to be a model citizen. This
-mirrors the policy of the sibling .NET dashboard.
+MyWeather caches at **two levels**: a transport cache in front of *every* NWS
+request, and the repository's domain cache, which knows the freshness policy for a
+forecast. The goals are to be responsive, to work offline, to make as few requests
+to a free public service as possible, and to **never pass off old data as new**.
 
-## Tier 0 — the transport cache (`HttpCacheInterceptor`)
+## Honest ages
 
-`HttpCacheInterceptor` is an OkHttp **application interceptor**, installed
-**outermost** (before the User-Agent interceptor and the debug logger). Because
-it wraps the whole stack, it shields **every** endpoint automatically — not just
-metadata and forecasts, but the supplementary calls too (`/alerts/active`,
-`/forecast/hourly`, `/stations`, `/observations/latest`). It is backed by the
-Room `http_cache` table, one row per request.
+Every row stores when its content was really retrieved, and that time travels with
+the data all the way to the screen.
 
-- **De-duplication key:** `"$METHOD $url"`, computed *after* Retrofit has built
-  the final URL. Any two calls that resolve to the same endpoint collapse onto a
-  single row. This is what makes near-identical inputs cheap end-to-end: two GPS
-  fixes a fraction of a degree apart round to the same 4-dp coordinate, produce
-  the same `/points` URL, and therefore hit the same cached row instead of
-  re-requesting.
-- **Everything is cached, including errors.** On a fresh hit the cached response
-  is replayed with no network call. On a miss (or once stale) the request goes
-  out; whatever comes back — success *or* error — is stored with a computed
-  expiry:
-  - **2xx / 304:** `Cache-Control: max-age`, clamped to **[15 s, 6 h]**; **30 min**
-    if absent.
-  - **404 / 410 (negative cache):** **24 h** — NWS returns `404` for off-grid
-    cells and out-of-coverage points, and that answer is stable, so we stop
-    asking.
-  - **408 / 425 / 429 / 5xx (transient backoff):** honour `Retry-After` (clamped
-    **[15 s, 10 min]**), else **60 s** — back off politely instead of hammering.
-  - **other 4xx:** **1 h**.
-- **Conditional revalidation.** If a stale row carries an `ETag` and the caller
-  didn't set its own `If-None-Match`, the interceptor adds one. A `304` then
-  renews the TTL and replays the stored body — the cheapest possible refresh. If
-  the caller *did* send `If-None-Match` (the repository's forecast path does),
-  the `304` is passed straight through so that layer's own logic handles it.
-- **Stale-on-error.** If the network throws and a cached row exists, the stale
-  body is served rather than failing.
-- **Guards & housekeeping.** Bodies over **2 MB** are streamed through without
-  caching; rows that expired **more than 7 days ago** are pruned opportunistically
-  (roughly every 50 calls). Each served response carries an `X-MyWeather-Cache`
-  header (`HIT` / `NETWORK` / `STALE` / `REVALIDATED`) for diagnostics.
+| On screen | Meaning |
+| --- | --- |
+| `Live · 2m ago` | Came from NWS, or NWS confirmed it hasn't changed, on this load |
+| `Cached · 18m ago` | A saved copy that is still within its lifetime |
+| `Offline · 3h ago` | NWS couldn't be reached. This is the last good copy |
 
-**Intentional divergence from RFC 9111.** A standards-compliant HTTP cache would
-refuse to store `no-store` responses or `404`s. We deliberately *do* cache them,
-because the overriding goal is to minimise requests to a free public API. This is
-safe here: every payload is public, re-fetchable, and short-lived, so a brief
-negative cache can't cause harm — and a version bump drops the whole cache DB
-anyway (see below).
+When a refresh fails, the forecast stays on screen, its label changes to
+`Offline`, and a short message appears and goes away by itself.
 
-**Out of scope:** true in-flight coalescing (collapsing genuinely simultaneous
-identical requests into one socket). The stated motivating case — repeated/nearby
-coordinates — is already handled by 4-dp rounding plus this TTL cache, and the
-neighbourhood ring is additionally bounded by a `Semaphore` of 4 (below).
+## Tier 0: the transport cache (`HttpCacheInterceptor`)
 
-## Tier 1 — the repository's domain cache
+An OkHttp **application interceptor**, installed **outermost**, so it covers every
+endpoint. It is backed by the Room `http_cache` table, one row per request.
 
-NWS splits a forecast lookup into two calls that change at very different rates,
-so `WeatherRepositoryImpl` caches them separately with policy it understands.
-(This sits *above* Tier 0; the transport cache can still short-circuit the actual
-socket traffic, but the repository remains the source of the freshness *policy*
-and the offline-first behaviour the UI sees.)
+- **Key:** `"$METHOD $url"`, computed after Retrofit has built the final URL.
+- **Lifetimes:**
 
-### `coordinate → grid` metadata (long-lived)
+  | Response | Kept for |
+  | --- | --- |
+  | 2xx / 304 | `Cache-Control: max-age`, clamped to **15 s – 6 h**; **30 min** if absent |
+  | 2xx / 304 from `/alerts/` | As above, but never more than **2 min** |
+  | 404 / 410 | **24 h** |
+  | 408 / 425 / 429 / 5xx | `Retry-After`, clamped to **15 s – 10 min**; else **60 s** |
+  | Other 4xx | **1 h** |
 
-`GET /points/{lat},{lon}` returns the forecast office and grid X/Y for a
-coordinate. This mapping is effectively immutable.
+- **Good copies are never replaced by errors.** If a request fails with an error
+  status and a good copy exists, the good copy is served as `STALE` and the row is
+  left alone. The interceptor then backs off for the time in the table before it
+  asks again.
+- **Network failure** also serves the good copy as `STALE`. With nothing saved,
+  the failure is passed on.
+- **Revalidation.** An expired row with an `ETag` is sent with `If-None-Match`. A
+  `304` renews the row and replays its body. If the caller set its own
+  `If-None-Match`, the `304` is passed through. A `304` that matches nothing is
+  never stored.
+- **Refresh.** Pulling to refresh adds an internal `X-MyWeather-Refresh` header,
+  which skips a fresh copy and is removed before the request leaves the phone. A
+  copy less than **15 s** old is still replayed, and so is a remembered error, so
+  repeated pulls don't hammer NWS.
+- **Response headers** tell the repository what happened:
+  `X-MyWeather-Cache` (`HIT`, `NETWORK`, `STALE`, `REVALIDATED`),
+  `X-MyWeather-Retrieved-At` and `X-MyWeather-Expires-At`.
+- **Housekeeping.** Bodies over **2 MB** are not stored. Rows that expired more
+  than **7 days** ago are pruned about every 50 calls. If the phone's clock moves
+  back, a row from "the future" counts as expired.
 
-- **Key:** the coordinate rounded to **4 decimal places**. Many physically-close
-  lookups collapse onto one row, so we rarely hit `/points` at all.
-- **TTL:** **30 days** (a fixed policy value, not derived from response headers).
-- **404 handling:** coverage doesn't change, so a `404` trusts an existing stale
-  row if present; otherwise it's reported as **no coverage**.
+**Intentional divergence from RFC 9111.** A standard HTTP cache would not store
+`no-store` responses. We do, because every payload is public and short-lived and
+the aim is to make fewer requests.
 
-### Grid forecast (short-lived, revalidated)
+## Tier 1: the repository's domain cache
 
-`GET /gridpoints/{office}/{x},{y}/forecast` returns the multi-day forecast.
+### `coordinate → grid` metadata
 
-- **Key:** `"office/x,y"`.
-- **TTL:** taken from the response's `Cache-Control: max-age`, then **clamped**:
-  - default **30 minutes** if the header is missing or zero,
-  - hard ceiling of **6 hours**.
-- **Stored alongside the forecast:** the `ETag` and the computed expiry.
+`GET /points/{lat},{lon}`, keyed by the coordinate rounded to 4 decimal places and
+kept for **30 days**. The row also stores `LocationSources` as JSON, so *Data
+sources* is available on a cache hit and offline. A `404` or a failure falls back
+to an existing row if there is one.
 
-## The request flow
+### Grid forecast
 
-For a forecast cell, on each request:
+`GET /gridpoints/{office}/{x},{y}/forecast`, keyed by `office/x,y`:
 
-1. **Fresh cache hit** (`now < expiresAt`) → return the cached forecast. No
-   network call.
-2. **Expired** → issue a **conditional GET** with `If-None-Match: <stored ETag>`:
-   - **`304 Not Modified`** → the server confirms nothing changed; we just extend
-     the TTL (and refresh the `ETag`). The cheapest refresh there is.
-   - **`200 OK`** → store the new forecast, `ETag`, and a fresh TTL.
-   - **`404` / `429` / `5xx` / network error** → **stale-on-error**: serve the
-     last cached copy (flagged stale) if we have one; otherwise report
-     *unavailable*. (For neighbor cells a `404` simply means "no such cell at the
-     office edge", so that tile is quietly dropped.)
+1. **Fresh** → return the saved forecast without a request, unless refreshing.
+2. **Expired or refreshing** → conditional GET with the stored `ETag`.
+   - **`304`** → extend the saved forecast's life.
+   - **`200`** → save the new forecast.
+   - **`STALE` from tier 0, an error, or no network** → return the saved forecast
+     marked `Stale` with its original time. **Nothing is written**, so an old copy
+     can't become "new" by being replayed.
 
-The same fresh/stale/conditional logic applies to metadata, except metadata uses
-its fixed 30-day TTL instead of `Cache-Control`.
+Refreshing applies to the place on screen. Its neighbors follow their normal
+lifetimes.
 
-## Supplementary data (primary location only)
+## Supplementary data
 
-Alongside the forecast, the **primary** location also gathers, best-effort: the
-active alerts, the hourly forecast (capped at 24 entries), the latest station
-observation, and the set of source endpoints/zones. These run concurrently and
-each is wrapped so a failure or absence never blocks the core forecast — they're
-extras. The grid-recenter path (an ephemeral peek at a neighbouring cell) skips
-them entirely. All of these calls still flow through Tier 0, so they're
-de-duplicated, negatively cached, and served stale-on-error like everything else.
+Alerts, the hourly forecast and the latest observation are gathered at the same
+time as the neighbors, and none of them can block the forecast.
 
-## Offline behaviour
+- **Alerts** report whether the check worked. If it fails, the last known alerts
+  stay up with a note saying how old they are and that newer ones may exist.
+- **Observations** older than 90 minutes are still listed with their age, but they
+  no longer supply the headline temperature.
+- Looking at a neighboring square skips these requests and keeps showing the
+  alerts for the original place.
 
-When NWS is unreachable, the repository returns the freshest cached data it has
-and sets `AreaWeather.fromCache = true`. The dashboard shows a banner so the user
-knows the data may be stale, but still sees a forecast.
+## Starting up
 
-## The neighborhood matrix
+`cachedArea` builds the whole screen from disk first, so a saved place appears at
+once while the network answers. `cachedSummary` supplies the small temperature
+badge on each saved location. Neither makes a request.
 
-For the surrounding cells (a Chebyshev ring of the configured radius — 1 ⇒ 3×3,
-2 ⇒ 5×5, 3 ⇒ 7×7), each cell goes through the **same cache-aside path**. The
-neighbor fetches run concurrently but are **bounded by a `Semaphore` of 4**, so
-even a completely cold area issues at most four simultaneous requests. Tiles are
-ordered by approximate distance from the user's cell.
+The dashboard refreshes quietly when it comes back to the foreground with data
+more than 10 minutes old.
 
-## Bounding cache growth without losing the safety net
+## The neighborhood grid
 
-Merely-expired rows are deliberately **kept** — they're the offline fallback.
-Only rows that expired **more than a week ago** are pruned (opportunistically, at
-the start of an area request for the domain cache, and periodically inside the
-transport cache), so the database stays small without sacrificing
-stale-on-error.
+Each surrounding cell (radius 1 ⇒ 3×3, 2 ⇒ 5×5, 3 ⇒ 7×7) goes through the same
+cache-aside path, with at most **four** requests at a time.
 
-## Schema note
+## Clearing and bounding
 
-Adding the transport cache introduced the `http_cache` table, taking the Room
-database to **version 2**. It's a pure cache DB opened with
-`fallbackToDestructiveMigration`, so a version bump simply drops and rebuilds it;
-the dropped rows are transparently re-fetched from NWS. The exported schema JSON
-is committed for review.
+Expired rows are kept on purpose, because they are the offline copy. Rows that
+expired more than a week ago are pruned. **Settings → Data on this phone** shows
+how much is stored and can clear it. Saved locations and settings are not touched.
+
+## Schema
+
+The cache shares a database with saved locations, so upgrades are real migrations.
+See [ARCHITECTURE.md](ARCHITECTURE.md#database).
 
 ## What's tested
 
-`CacheFreshnessTest` covers `max-age` parsing and TTL clamping; `WeatherRepositoryTest`
-covers fresh-hit (no network), cold fetch + tile assembly, stale-on-error,
-no-coverage, the conditional-GET header wiring, TTL defaulting/clamping, and the
-supplementary alerts being fetched for the primary location but skipped on
-recenter — all end-to-end with in-memory fakes. The transport interceptor's
-TTL-selection helper (`ttlMsForStatus`) is pure and unit-testable in isolation.
+`HttpCacheInterceptorTest` runs the interceptor inside a real OkHttp client with a
+fake server: replay, staleness, revalidation, refresh, back-off, the alert limit,
+clock changes and a broken database. `WeatherRepositoryTest` covers the domain
+flows, including that a replayed old copy is never saved as new.
+`CacheFreshnessTest` covers `max-age` parsing and the constants. `WeatherDaoTest`
+and `MigrationTest` run on a device.

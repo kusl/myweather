@@ -4,109 +4,92 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
-/**
- * Tiny, dependency-free, in-process telemetry. It does two things and only two:
- *
- *  1. Mirrors every event to Logcat via [android.util.Log] (so `adb logcat -s MyWeather`
- *     shows the app's breadcrumbs during development).
- *  2. Retains the most recent [CAPACITY] events in a ring buffer in memory and
- *     publishes them as a [StateFlow] so they can be shown in-app
- *     (Settings → Diagnostics).
- *
- * Crucially, this is **local-only telemetry**: there is no network sink, no
- * analytics SDK, no Google dependency, and nothing is ever written to disk or
- * sent off the device — in keeping with the project's privacy-first, serverless
- * ethos. It exists purely so the app (and its user) can answer "what just
- * happened?" when something like a slow location fix or a failed request occurs.
- *
- * Thread-safe: the buffer is guarded by a monitor and the public view is an
- * immutable snapshot republished on every change. The Logcat calls are safe in
- * JVM unit tests because the module enables
- * `testOptions.unitTests.isReturnDefaultValues`, so the android.jar stubs no-op
- * instead of throwing.
- */
-object Telemetry {
+enum class LogLevel { DEBUG, INFO, WARN, ERROR }
 
-    enum class Level { DEBUG, INFO, WARN, ERROR }
+enum class LogFilter(val label: String) {
+    All("All"),
+    Info("Info"),
+    Warn("Warn"),
+    Error("Error"),
+    ;
 
-    data class Entry(
-        val epochMs: Long,
-        val level: Level,
-        val tag: String,
-        val message: String,
-    )
+    fun accepts(level: LogLevel): Boolean = when (this) {
+        All -> true
+        Info -> level == LogLevel.INFO
+        Warn -> level == LogLevel.WARN
+        Error -> level == LogLevel.ERROR
+    }
+}
 
-    /** Most recent events first is computed at read sites; storage is oldest-first. */
-    private const val CAPACITY = 200
-    private const val LOG_TAG = "MyWeather"
+data class LogEntry(
+    val id: Uuid7,
+    val epochMs: Long,
+    val level: LogLevel,
+    val tag: String,
+    val message: String,
+) {
+    fun toExportLine(): String =
+        "${UtcTimestamp.format(epochMs)} $id ${level.name.first()} [$tag] $message"
+}
 
-    /** Timestamp format for [exportText]; local time, matching the on-screen list. */
-    private val EXPORT_TIME_FORMAT: DateTimeFormatter =
-        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault())
+object CoordinateRedactor {
+    private val PRECISE = Regex("""(-?\d{1,3}\.\d)\d{2,}""")
 
+    fun redact(message: String): String = PRECISE.replace(message) { "${it.groupValues[1]}x" }
+}
+
+class TelemetryLog(
+    private val clock: TimeSource = SystemTimeSource,
+    private val ids: Uuid7Generator = Uuid7Generator(clock),
+    private val capacity: Int = 200,
+) {
     private val lock = Any()
-    private val buffer = ArrayDeque<Entry>(CAPACITY)
+    private val buffer = ArrayDeque<LogEntry>(capacity)
+    private val _entries = MutableStateFlow<List<LogEntry>>(emptyList())
 
-    private val _entries = MutableStateFlow<List<Entry>>(emptyList())
+    val entries: StateFlow<List<LogEntry>> = _entries.asStateFlow()
 
-    /** Oldest-first snapshot of the retained events. */
-    val entries: StateFlow<List<Entry>> = _entries.asStateFlow()
-
-    fun d(tag: String, message: String) = record(Level.DEBUG, tag, message, null)
-    fun i(tag: String, message: String) = record(Level.INFO, tag, message, null)
-    fun w(tag: String, message: String) = record(Level.WARN, tag, message, null)
-    fun e(tag: String, message: String, throwable: Throwable? = null) =
-        record(Level.ERROR, tag, message, throwable)
-
-    /** Wipe the in-memory buffer (e.g. the Diagnostics "Clear" action). */
-    fun clear() {
-        synchronized(lock) {
-            buffer.clear()
-            _entries.value = emptyList()
-        }
+    fun record(level: LogLevel, tag: String, message: String): LogEntry = synchronized(lock) {
+        val entry = LogEntry(ids.next(), clock.nowMs(), level, tag, CoordinateRedactor.redact(message))
+        while (buffer.size >= capacity) buffer.removeFirst()
+        buffer.addLast(entry)
+        _entries.value = buffer.toList()
+        entry
     }
 
-    /**
-     * Render the retained events as a single multi-line string for sharing (the
-     * Diagnostics "Copy" action). Oldest-first — the natural reading order of a
-     * log file — with one event per line:
-     *
-     *     2026-06-21 14:23:01 I [Location] requesting fix via fused
-     *
-     * Timestamps use the device's local time zone, matching what the Diagnostics
-     * list shows on screen. This copies the *entire* buffer (up to [CAPACITY]),
-     * not just the subset rendered on screen. Returns an empty string when there
-     * is nothing to export. Like the rest of [Telemetry] this stays local-only:
-     * the caller hands the result to the clipboard, never to the network.
-     */
-    fun exportText(): String {
-        val snapshot = synchronized(lock) { buffer.toList() }
-        if (snapshot.isEmpty()) return ""
-        return snapshot.joinToString("\n") { entry ->
-            "${EXPORT_TIME_FORMAT.format(Instant.ofEpochMilli(entry.epochMs))} " +
-                "${entry.level.name.first()} [${entry.tag}] ${entry.message}"
-        }
+    fun clear() = synchronized(lock) {
+        buffer.clear()
+        _entries.value = emptyList()
     }
 
-    private fun record(level: Level, tag: String, message: String, throwable: Throwable?) {
-        val line = "[$tag] $message"
+    fun exportText(filter: LogFilter = LogFilter.All): String =
+        entries.value.filter { filter.accepts(it.level) }.joinToString("\n") { it.toExportLine() }
+}
+
+object Telemetry {
+    private const val LOG_TAG = "MyWeather"
+    private val log = TelemetryLog()
+
+    val entries: StateFlow<List<LogEntry>> = log.entries
+
+    fun d(tag: String, message: String) = write(LogLevel.DEBUG, tag, message, null)
+    fun i(tag: String, message: String) = write(LogLevel.INFO, tag, message, null)
+    fun w(tag: String, message: String) = write(LogLevel.WARN, tag, message, null)
+    fun e(tag: String, message: String, throwable: Throwable? = null) = write(LogLevel.ERROR, tag, message, throwable)
+
+    fun clear() = log.clear()
+
+    fun exportText(filter: LogFilter = LogFilter.All): String = log.exportText(filter)
+
+    private fun write(level: LogLevel, tag: String, message: String, throwable: Throwable?) {
+        val text = if (throwable != null) "$message \u2014 ${throwable.javaClass.simpleName}: ${throwable.message}" else message
+        val line = log.record(level, tag, text).let { "[${it.tag}] ${it.message}" }
         when (level) {
-            Level.DEBUG -> Log.d(LOG_TAG, line)
-            Level.INFO -> Log.i(LOG_TAG, line)
-            Level.WARN -> Log.w(LOG_TAG, line)
-            Level.ERROR -> if (throwable != null) Log.e(LOG_TAG, line, throwable) else Log.e(LOG_TAG, line)
-        }
-
-        val text = if (throwable != null) "$message — ${throwable.message}" else message
-        val entry = Entry(System.currentTimeMillis(), level, tag, text)
-        synchronized(lock) {
-            while (buffer.size >= CAPACITY) buffer.removeFirst()
-            buffer.addLast(entry)
-            _entries.value = buffer.toList()
+            LogLevel.DEBUG -> Log.d(LOG_TAG, line)
+            LogLevel.INFO -> Log.i(LOG_TAG, line)
+            LogLevel.WARN -> Log.w(LOG_TAG, line)
+            LogLevel.ERROR -> Log.e(LOG_TAG, line)
         }
     }
 }

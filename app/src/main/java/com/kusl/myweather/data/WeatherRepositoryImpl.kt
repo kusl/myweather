@@ -6,6 +6,7 @@ import com.kusl.myweather.core.GridPoint
 import com.kusl.myweather.core.SystemTimeSource
 import com.kusl.myweather.core.Telemetry
 import com.kusl.myweather.core.TimeSource
+import com.kusl.myweather.core.attempt
 import com.kusl.myweather.data.local.dao.ForecastCacheDao
 import com.kusl.myweather.data.local.dao.PointMetadataDao
 import com.kusl.myweather.data.local.entity.ForecastCacheEntity
@@ -13,46 +14,31 @@ import com.kusl.myweather.data.local.entity.PointMetadataEntity
 import com.kusl.myweather.data.mapper.NwsMappers
 import com.kusl.myweather.data.remote.NwsApi
 import com.kusl.myweather.data.remote.WeatherJson
-import com.kusl.myweather.data.remote.dto.PointPropertiesDto
+import com.kusl.myweather.data.remote.cacheMetadata
 import com.kusl.myweather.domain.AreaWeatherResult
 import com.kusl.myweather.domain.WeatherRepository
+import com.kusl.myweather.domain.model.AlertCheck
 import com.kusl.myweather.domain.model.AreaWeather
+import com.kusl.myweather.domain.model.CachedSummary
 import com.kusl.myweather.domain.model.CurrentObservation
+import com.kusl.myweather.domain.model.DataOrigin
 import com.kusl.myweather.domain.model.Forecast
 import com.kusl.myweather.domain.model.ForecastPeriod
+import com.kusl.myweather.domain.model.Freshness
 import com.kusl.myweather.domain.model.LocationSources
 import com.kusl.myweather.domain.model.PointMetadata
 import com.kusl.myweather.domain.model.WeatherAlert
 import com.kusl.myweather.domain.model.WeatherTile
+import com.kusl.myweather.domain.model.sky
+import com.kusl.myweather.domain.model.temperatureF
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.serialization.encodeToString
 import retrofit2.Response
+import kotlin.math.sqrt
 
-/**
- * The only type that knows the freshness policy:
- *  - long-TTL `coordinate -> grid` metadata (effectively immutable),
- *  - short-TTL grid forecasts honouring NWS `Cache-Control` (clamped),
- *  - conditional GETs (`If-None-Match` -> `304`) to refresh expiry cheaply, and
- *  - serving a stale-but-valid cached copy when NWS is unreachable (offline-first).
- *
- * Beyond the core forecast it also gathers the *supplementary* information for
- * the **primary** location — active alerts, the hourly forecast, the latest
- * observation, and the set of official source endpoints — so the dashboard can
- * surface as much as NWS offers. Those fetches are strictly best-effort: each is
- * wrapped so a failure leaves the headline forecast untouched. They run only for
- * the coordinate path, not the lightweight grid-recenter peek.
- *
- * Transport-level de-duplication, negative caching, and stale-on-error for
- * *every* call (including the supplementary ones) are handled one layer down by
- * `HttpCacheInterceptor`; this class keeps the higher-level, domain-aware Room
- * cache for metadata and forecasts.
- *
- * Ported from the .NET dashboard's `WeatherService`.
- */
 class WeatherRepositoryImpl(
     private val api: NwsApi,
     private val pointDao: PointMetadataDao,
@@ -60,23 +46,20 @@ class WeatherRepositoryImpl(
     private val time: TimeSource = SystemTimeSource,
 ) : WeatherRepository {
 
-    override suspend fun getAreaWeather(point: GeoPoint, radius: Int): AreaWeatherResult {
+    override suspend fun getAreaWeather(point: GeoPoint, radius: Int, forceRefresh: Boolean): AreaWeatherResult {
         val coord = point.rounded()
-        Telemetry.i("WeatherRepository", "area for ${coord.toApiString()} r=$radius")
-
-        return when (val meta = resolveMetadata(coord)) {
-            is MetaResult.NoCoverage -> AreaWeatherResult.NoCoverage
-            is MetaResult.Unavailable ->
+        Telemetry.i(TAG, "area for ${coord.toApiString()} r=$radius force=$forceRefresh")
+        return when (val resolved = resolveMetadata(coord)) {
+            MetadataResult.NoCoverage -> AreaWeatherResult.NoCoverage
+            MetadataResult.Unavailable ->
                 AreaWeatherResult.Unavailable("Couldn't reach the weather service. Check your connection and try again.")
-            is MetaResult.Ok -> buildArea(
-                center = meta.metadata.grid,
+            is MetadataResult.Resolved -> assemble(
+                center = resolved.metadata.grid,
                 radius = radius,
-                metadata = meta.metadata,
-                query = coord,
-                metaStale = meta.stale,
-                fetchSupplementary = true,
-                queryPoint = coord,
-                extras = meta.extras,
+                metadata = resolved.metadata,
+                forceRefresh = forceRefresh,
+                supplementary = { gatherSupplementary(resolved.metadata.grid, coord, forceRefresh) },
+                sources = resolved.sources,
             )
         }
     }
@@ -86,10 +69,9 @@ class WeatherRepositoryImpl(
         radius: Int,
         label: String?,
         timeZone: String?,
+        forceRefresh: Boolean,
     ): AreaWeatherResult {
-        Telemetry.i("WeatherRepository", "recenter on $center r=$radius")
-        // We already know the grid, so no /points lookup is needed. Synthesize
-        // metadata for this cell, reusing the office time-zone we resolved earlier.
+        Telemetry.i(TAG, "recenter on $center r=$radius")
         val metadata = PointMetadata(
             queryLatitude = 0.0,
             queryLongitude = 0.0,
@@ -100,310 +82,280 @@ class WeatherRepositoryImpl(
             state = null,
             timeZone = timeZone,
         )
-        // No metadata staleness applies here; freshness is governed entirely by
-        // the per-cell forecast cache. This is an ephemeral peek at a neighbouring
-        // cell, so we skip the supplementary (alerts/hourly/observation) fetches.
-        return buildArea(
+        return assemble(
             center = center,
             radius = radius,
             metadata = metadata,
-            query = metadata.query,
-            metaStale = false,
-            fetchSupplementary = false,
-            queryPoint = null,
-            extras = null,
+            forceRefresh = forceRefresh,
+            supplementary = { Supplementary() },
+            sources = null,
         )
     }
 
-    /**
-     * Fetch the [center] cell's forecast plus its surrounding [radius] ring
-     * (cache-aside, bounded concurrency) and assemble them into an [AreaWeather].
-     * Shared by the coordinate path ([getAreaWeather]) and the grid-recenter path
-     * ([getAreaWeatherForGrid]).
-     *
-     * When [fetchSupplementary] is true the primary location is enriched with
-     * alerts (for [queryPoint]), the hourly forecast, the latest observation, and
-     * the source endpoints (from [extras]); all best-effort.
-     */
-    private suspend fun buildArea(
+    override suspend fun cachedArea(point: GeoPoint, radius: Int): AreaWeather? {
+        val row = pointDao.getByKey(point.toCacheKey()) ?: return null
+        val metadata = row.toDomain()
+        val primary = forecastDao.getByKey(metadata.grid.toString()) ?: return null
+        val forecast = primary.decode() ?: return null
+        val neighbors = GridMath.surrounding(metadata.grid, radius).mapNotNull { grid ->
+            forecastDao.getByKey(grid.toString())?.decode()?.let { neighborTile(metadata.grid, grid, it) }
+        }
+        return AreaWeather(
+            query = metadata.query,
+            metadata = metadata,
+            primary = forecast,
+            tiles = listOf(primaryTile(metadata.grid, forecast)) + neighbors.sortedBy { it.distanceMeters },
+            fromCache = false,
+            sources = row.decodeSources(),
+            freshness = Freshness(DataOrigin.Cache, primary.retrievedAtEpochMs),
+        )
+    }
+
+    override suspend fun cachedSummary(point: GeoPoint): CachedSummary? {
+        val row = pointDao.getByKey(point.toCacheKey()) ?: return null
+        val cached = forecastDao.getByKey(row.toDomain().grid.toString()) ?: return null
+        val period = cached.decode()?.currentAt(time.nowMs()) ?: return null
+        return CachedSummary(period.temperatureF, period.sky, period.shortForecast, cached.retrievedAtEpochMs)
+    }
+
+    private suspend fun assemble(
         center: GridPoint,
         radius: Int,
         metadata: PointMetadata,
-        query: GeoPoint,
-        metaStale: Boolean,
-        fetchSupplementary: Boolean,
-        queryPoint: GeoPoint?,
-        extras: PointPropertiesDto?,
-    ): AreaWeatherResult {
-        val primary = when (val p = fetchForecast(center)) {
-            is ForecastResult.Ok -> p
-            ForecastResult.Unavailable ->
-                return AreaWeatherResult.Unavailable("The forecast didn't load. Check your connection and try again.")
+        forceRefresh: Boolean,
+        supplementary: suspend () -> Supplementary,
+        sources: LocationSources?,
+    ): AreaWeatherResult = coroutineScope {
+        val primary = when (val result = fetchForecast(center, forceRefresh)) {
+            is ForecastResult.Loaded -> result
+            ForecastResult.Unavailable -> return@coroutineScope AreaWeatherResult.Unavailable(
+                "The forecast didn't load. Check your connection and try again.",
+            )
         }
-
-        // Assemble the surrounding ring, cache-aside, with bounded concurrency so
-        // even a cold area can't stampede NWS.
-        val neighborGrids = GridMath.surrounding(center, radius)
-        val semaphore = Semaphore(NEIGHBOR_CONCURRENCY)
-        val neighborTiles = coroutineScope {
-            neighborGrids.map { grid ->
-                async {
-                    val r = semaphore.withPermit { fetchForecast(grid) }
-                    (r as? ForecastResult.Ok)?.let {
-                        WeatherTile(
-                            grid = grid,
-                            forecast = it.forecast,
-                            isPrimary = false,
-                            distanceMeters = approxMeters(center, grid),
-                        )
-                    }
-                }
-            }.awaitAll().filterNotNull()
-        }.sortedBy { it.distanceMeters ?: Double.MAX_VALUE }
-
-        val primaryTile = WeatherTile(
-            grid = center,
-            forecast = primary.forecast,
-            isPrimary = true,
-            distanceMeters = 0.0,
-        )
-
-        // The "as much information as we can get" extras, for the primary location only.
-        val supplementary = if (fetchSupplementary) {
-            gatherSupplementary(center, queryPoint, extras)
-        } else {
-            SupplementaryData()
+        val permits = Semaphore(NEIGHBOR_CONCURRENCY)
+        val neighbors = GridMath.surrounding(center, radius).map { grid ->
+            async {
+                val result = permits.withPermit { fetchForecast(grid, forceRefresh = false) }
+                (result as? ForecastResult.Loaded)?.let { neighborTile(center, grid, it.forecast) }
+            }
         }
+        val extras = supplementary()
+        val tiles = neighbors.awaitAll().filterNotNull().sortedBy { it.distanceMeters }
 
-        // Bound DB growth without discarding our offline fallback: only drop
-        // entries that expired more than a week ago.
-        runCatching { forecastDao.deleteExpiredBefore(time.nowMs() - STALE_RETENTION_MS) }
+        attempt { forecastDao.deleteExpiredBefore(time.nowMs() - STALE_RETENTION_MS) }
+            .onFailure { Telemetry.w(TAG, "prune failed: ${it.message}") }
 
-        val fromCache = metaStale || primary.stale
         Telemetry.i(
-            "WeatherRepository",
-            "assembled $center tiles=${neighborTiles.size + 1} cache=$fromCache " +
-                "alerts=${supplementary.alerts.size} hourly=${supplementary.hourly.size} " +
-                "obs=${supplementary.observation != null}",
+            TAG,
+            "assembled $center tiles=${tiles.size + 1} origin=${primary.freshness.origin} " +
+                "alerts=${extras.alerts.size} hourly=${extras.hourly.size} obs=${extras.observation != null}",
         )
-        return AreaWeatherResult.Success(
+        AreaWeatherResult.Success(
             AreaWeather(
-                query = query,
+                query = metadata.query,
                 metadata = metadata,
                 primary = primary.forecast,
-                tiles = listOf(primaryTile) + neighborTiles,
-                fromCache = fromCache,
-                alerts = supplementary.alerts,
-                hourly = supplementary.hourly,
-                observation = supplementary.observation,
-                sources = supplementary.sources,
+                tiles = listOf(primaryTile(center, primary.forecast)) + tiles,
+                fromCache = primary.freshness.isStale,
+                alerts = extras.alerts,
+                hourly = extras.hourly,
+                observation = extras.observation,
+                sources = sources,
+                freshness = primary.freshness,
+                alertCheck = extras.alertCheck,
             ),
         )
     }
 
-    // ── supplementary data (best-effort; never blocks the core forecast) ───────
+    private fun primaryTile(grid: GridPoint, forecast: Forecast) =
+        WeatherTile(grid = grid, forecast = forecast, isPrimary = true, distanceMeters = 0.0)
 
-    private class SupplementaryData(
+    private fun neighborTile(center: GridPoint, grid: GridPoint, forecast: Forecast) =
+        WeatherTile(grid = grid, forecast = forecast, isPrimary = false, distanceMeters = approxMeters(center, grid))
+
+    private data class Supplementary(
         val alerts: List<WeatherAlert> = emptyList(),
+        val alertCheck: AlertCheck = AlertCheck.NotChecked,
         val hourly: List<ForecastPeriod> = emptyList(),
         val observation: CurrentObservation? = null,
-        val sources: LocationSources? = null,
     )
 
-    /**
-     * Gather alerts, the hourly forecast, the latest observation, and the source
-     * endpoints concurrently. Every call is wrapped in `runCatching`, so any
-     * failure degrades to an empty/null field rather than failing the load. All
-     * of these requests still ride the transport cache, so repeated loads of the
-     * same place don't re-hit NWS.
-     */
     private suspend fun gatherSupplementary(
         center: GridPoint,
-        queryPoint: GeoPoint?,
-        extras: PointPropertiesDto?,
-    ): SupplementaryData = coroutineScope {
+        point: GeoPoint,
+        forceRefresh: Boolean,
+    ): Supplementary = coroutineScope {
         val coords = "${center.gridX},${center.gridY}"
-
-        val alertsDeferred = async {
-            val pt = queryPoint ?: return@async emptyList<WeatherAlert>()
-            runCatching {
-                val resp = api.getActiveAlerts(pt.toApiString())
-                if (resp.isSuccessful) NwsMappers.toAlerts(resp.body()) else emptyList()
-            }.getOrDefault(emptyList())
-        }
-
-        val hourlyDeferred = async {
-            runCatching {
-                val resp = api.getForecastHourly(center.gridId, coords)
-                if (resp.isSuccessful) {
-                    NwsMappers.toForecast(center, resp.body())?.periods?.take(HOURLY_LIMIT).orEmpty()
-                } else {
-                    emptyList()
-                }
-            }.getOrDefault(emptyList())
-        }
-
-        val observationDeferred = async {
-            runCatching {
-                val stationsResp = api.getObservationStations(center.gridId, coords)
-                val stationId =
-                    if (stationsResp.isSuccessful) NwsMappers.firstStationId(stationsResp.body()) else null
-                if (stationId == null) {
-                    null
-                } else {
-                    val obsResp = api.getLatestObservation(stationId)
-                    if (obsResp.isSuccessful) NwsMappers.toObservation(obsResp.body(), stationId) else null
-                }
-            }.getOrNull()
-        }
-
-        SupplementaryData(
-            alerts = alertsDeferred.await(),
-            hourly = hourlyDeferred.await(),
-            observation = observationDeferred.await(),
-            sources = extras?.let(::toSources),
-        )
+        val refresh = refreshFlag(forceRefresh)
+        val alerts = async { fetchAlerts(point, refresh) }
+        val hourly = async { fetchHourly(center, coords, refresh) }
+        val observation = async { fetchObservation(center, coords, refresh) }
+        val (activeAlerts, alertCheck) = alerts.await()
+        Supplementary(activeAlerts, alertCheck, hourly.await(), observation.await())
     }
 
-    private fun toSources(p: PointPropertiesDto) = LocationSources(
-        forecastOffice = p.forecastOffice,
-        radarStation = p.radarStation,
-        forecastZone = p.forecastZone,
-        county = p.county,
-        fireWeatherZone = p.fireWeatherZone,
-        forecastUrl = p.forecast,
-        hourlyForecastUrl = p.forecastHourly,
-        gridDataUrl = p.forecastGridData,
-        observationStationsUrl = p.observationStations,
-    )
+    private suspend fun fetchAlerts(point: GeoPoint, refresh: String?): Pair<List<WeatherAlert>, AlertCheck> =
+        attempt {
+            val response = api.getActiveAlerts(point.toApiString(), refresh)
+            if (response.isSuccessful) {
+                val freshness = response.cacheMetadata(time.nowMs()).freshness
+                NwsMappers.toAlerts(response.body()) to AlertCheck.Checked(freshness)
+            } else {
+                Telemetry.w(TAG, "alerts returned HTTP ${response.code()}")
+                emptyList<WeatherAlert>() to AlertCheck.Failed
+            }
+        }.getOrElse {
+            Telemetry.w(TAG, "alerts failed: ${it.message}")
+            emptyList<WeatherAlert>() to AlertCheck.Failed
+        }
 
-    // ── metadata (long-lived) ─────────────────────────────────────────────────
+    private suspend fun fetchHourly(center: GridPoint, coords: String, refresh: String?): List<ForecastPeriod> =
+        attempt {
+            val response = api.getForecastHourly(center.gridId, coords, refresh)
+            if (response.isSuccessful) {
+                NwsMappers.toForecast(center, response.body())?.periods?.take(HOURLY_LIMIT).orEmpty()
+            } else {
+                emptyList()
+            }
+        }.getOrElse {
+            Telemetry.w(TAG, "hourly failed: ${it.message}")
+            emptyList()
+        }
 
-    private sealed interface MetaResult {
-        data class Ok(
-            val metadata: PointMetadata,
-            val stale: Boolean,
-            /** Raw point properties, present only on a fresh resolution (for source endpoints). */
-            val extras: PointPropertiesDto? = null,
-        ) : MetaResult
+    private suspend fun fetchObservation(center: GridPoint, coords: String, refresh: String?): CurrentObservation? =
+        attempt {
+            val stations = api.getObservationStations(center.gridId, coords)
+            if (!stations.isSuccessful) return null
+            var partial: CurrentObservation? = null
+            for (station in NwsMappers.stationIds(stations.body()).take(STATIONS_TO_TRY)) {
+                val response = api.getLatestObservation(station, refresh)
+                val observation = if (response.isSuccessful) NwsMappers.toObservation(response.body(), station) else null
+                if (observation?.temperatureF != null) return observation
+                partial = partial ?: observation
+            }
+            partial
+        }.getOrElse {
+            Telemetry.w(TAG, "observation failed: ${it.message}")
+            null
+        }
 
-        data object NoCoverage : MetaResult
-        data object Unavailable : MetaResult
+    private sealed interface MetadataResult {
+        data class Resolved(val metadata: PointMetadata, val sources: LocationSources?) : MetadataResult
+        data object NoCoverage : MetadataResult
+        data object Unavailable : MetadataResult
     }
 
-    private suspend fun resolveMetadata(coord: GeoPoint): MetaResult {
+    private suspend fun resolveMetadata(coord: GeoPoint): MetadataResult {
         val key = coord.toCacheKey()
         val now = time.nowMs()
         val cached = pointDao.getByKey(key)
-        if (cached != null && now < cached.expiresAtEpochMs) {
-            return MetaResult.Ok(cached.toDomain(), stale = false)
+        val fallback = cached?.let { MetadataResult.Resolved(it.toDomain(), it.decodeSources()) }
+        if (fallback != null && now < cached.expiresAtEpochMs) return fallback
+
+        val response = attempt { api.getPoint(coord.toApiString()) }.getOrNull()
+            ?: return fallback ?: MetadataResult.Unavailable
+        if (response.code() == 404) return fallback ?: MetadataResult.NoCoverage
+        if (!response.isSuccessful) return fallback ?: MetadataResult.Unavailable
+
+        val properties = response.body()?.properties
+        val metadata = NwsMappers.toPointMetadata(coord, response.body())
+            ?: return fallback ?: MetadataResult.NoCoverage
+        val sources = properties?.let(NwsMappers::toSources)
+        val freshness = response.cacheMetadata(now).freshness
+        if (!freshness.isStale) {
+            pointDao.upsert(metadata.toEntity(key, sources, freshness.retrievedAtMs, now + METADATA_TTL_MS))
         }
-
-        val response = runCatching { api.getPoint(coord.toApiString()) }.getOrNull()
-            ?: return cached?.let { MetaResult.Ok(it.toDomain(), stale = true) } ?: MetaResult.Unavailable
-
-        if (response.code() == 404) {
-            // Coverage doesn't change; trust a stale row if we have one.
-            return cached?.let { MetaResult.Ok(it.toDomain(), stale = true) } ?: MetaResult.NoCoverage
-        }
-        if (!response.isSuccessful) {
-            return cached?.let { MetaResult.Ok(it.toDomain(), stale = true) } ?: MetaResult.Unavailable
-        }
-
-        val body = response.body()
-        val mapped = NwsMappers.toPointMetadata(coord, body)
-            ?: return cached?.let { MetaResult.Ok(it.toDomain(), stale = true) } ?: MetaResult.NoCoverage
-
-        pointDao.upsert(mapped.toEntity(key, retrievedAt = now, expiresAt = now + METADATA_TTL_MS))
-        return MetaResult.Ok(mapped, stale = false, extras = body?.properties)
+        return MetadataResult.Resolved(metadata, sources)
     }
 
-    // ── forecast (short-lived, conditional) ────────────────────────────────────
-
     private sealed interface ForecastResult {
-        data class Ok(val forecast: Forecast, val stale: Boolean) : ForecastResult
+        data class Loaded(val forecast: Forecast, val freshness: Freshness) : ForecastResult
         data object Unavailable : ForecastResult
     }
 
-    private suspend fun fetchForecast(grid: GridPoint): ForecastResult {
+    private suspend fun fetchForecast(grid: GridPoint, forceRefresh: Boolean): ForecastResult {
         val key = grid.toString()
         val now = time.nowMs()
         val cached = forecastDao.getByKey(key)
-        if (cached != null && now < cached.expiresAtEpochMs) {
-            return ForecastResult.Ok(cached.decodeForecast(), stale = false)
+        val cachedForecast = cached?.decode()
+        if (cached != null && cachedForecast != null && !forceRefresh && now < cached.expiresAtEpochMs) {
+            return ForecastResult.Loaded(cachedForecast, Freshness(DataOrigin.Cache, cached.retrievedAtEpochMs))
+        }
+        val fallback = if (cached != null && cachedForecast != null) {
+            ForecastResult.Loaded(cachedForecast, Freshness(DataOrigin.Stale, cached.retrievedAtEpochMs))
+        } else {
+            ForecastResult.Unavailable
         }
 
-        val response = runCatching {
-            api.getForecast(grid.gridId, "${grid.gridX},${grid.gridY}", ifNoneMatch = cached?.etag)
-        }.getOrNull()
-            ?: return cached?.let { ForecastResult.Ok(it.decodeForecast(), stale = true) } ?: ForecastResult.Unavailable
+        val response = attempt {
+            api.getForecast(
+                office = grid.gridId,
+                coords = "${grid.gridX},${grid.gridY}",
+                ifNoneMatch = cached?.etag?.takeIf { cachedForecast != null },
+                refresh = refreshFlag(forceRefresh),
+            )
+        }.getOrNull() ?: return fallback
 
-        return when {
-            // Cheapest path: unchanged on the server — just extend the TTL.
-            response.code() == 304 && cached != null -> {
-                val renewed = cached.copy(
-                    etag = response.etag() ?: cached.etag,
-                    retrievedAtEpochMs = now,
-                    expiresAtEpochMs = now + computeTtlMs(response),
-                )
-                forecastDao.upsert(renewed)
-                ForecastResult.Ok(cached.decodeForecast(), stale = false)
-            }
-
-            response.isSuccessful -> {
-                val forecast = NwsMappers.toForecast(grid, response.body())
-                if (forecast == null) {
-                    cached?.let { ForecastResult.Ok(it.decodeForecast(), stale = true) } ?: ForecastResult.Unavailable
-                } else {
-                    forecastDao.upsert(
-                        ForecastCacheEntity(
-                            gridKey = key,
-                            gridId = grid.gridId,
-                            gridX = grid.gridX,
-                            gridY = grid.gridY,
-                            payloadJson = WeatherJson.encodeToString(forecast),
-                            etag = response.etag(),
-                            retrievedAtEpochMs = now,
-                            expiresAtEpochMs = now + computeTtlMs(response),
-                        ),
-                    )
-                    ForecastResult.Ok(forecast, stale = false)
-                }
-            }
-
-            // 404 (no such cell — common at office edges), 429, 5xx, etc.:
-            // serve a stale copy if we have one, otherwise report unavailable.
-            else -> {
-                if (response.code() !in intArrayOf(404, 304)) {
-                    Telemetry.w("WeatherRepository", "NWS forecast for $grid returned HTTP ${response.code()}")
-                }
-                cached?.let { ForecastResult.Ok(it.decodeForecast(), stale = true) } ?: ForecastResult.Unavailable
-            }
+        val metadata = response.cacheMetadata(now)
+        if (metadata.freshness.isStale) {
+            return fallback as? ForecastResult.Loaded
+                ?: NwsMappers.toForecast(grid, response.body())?.let { ForecastResult.Loaded(it, metadata.freshness) }
+                ?: ForecastResult.Unavailable
         }
+        val expiresAt = metadata.expiresAtMs ?: (now + computeTtlMs(response))
+        val etag = response.headers()["ETag"]
+
+        if (response.code() == 304 && cached != null && cachedForecast != null) {
+            forecastDao.upsert(
+                cached.copy(
+                    etag = etag ?: cached.etag,
+                    retrievedAtEpochMs = metadata.freshness.retrievedAtMs,
+                    expiresAtEpochMs = expiresAt,
+                ),
+            )
+            return ForecastResult.Loaded(cachedForecast, metadata.freshness)
+        }
+        if (!response.isSuccessful) {
+            if (response.code() != 404) Telemetry.w(TAG, "forecast for $grid returned HTTP ${response.code()}")
+            return fallback
+        }
+        val forecast = NwsMappers.toForecast(grid, response.body()) ?: return fallback
+        forecastDao.upsert(
+            ForecastCacheEntity(
+                gridKey = key,
+                gridId = grid.gridId,
+                gridX = grid.gridX,
+                gridY = grid.gridY,
+                payloadJson = WeatherJson.encodeToString(Forecast.serializer(), forecast),
+                etag = etag,
+                retrievedAtEpochMs = metadata.freshness.retrievedAtMs,
+                expiresAtEpochMs = expiresAt,
+            ),
+        )
+        return ForecastResult.Loaded(forecast, metadata.freshness)
     }
-
-    // ── TTL policy (mirrors the .NET ComputeExpiry) ─────────────────────────────
 
     private fun computeTtlMs(response: Response<*>): Long {
-        val maxAge = parseMaxAgeSeconds(response.headers()["Cache-Control"])
-        var ttl = maxAge?.let { it * 1000L } ?: DEFAULT_FORECAST_TTL_MS
-        if (ttl <= 0L) ttl = DEFAULT_FORECAST_TTL_MS
-        if (ttl > MAX_FORECAST_TTL_MS) ttl = MAX_FORECAST_TTL_MS
-        return ttl
+        val maxAgeMs = parseMaxAgeSeconds(response.headers()["Cache-Control"])
+            ?.coerceAtMost(MAX_FORECAST_TTL_MS)
+            ?.times(1000L)
+            ?.takeIf { it > 0 }
+        return (maxAgeMs ?: DEFAULT_FORECAST_TTL_MS).coerceAtMost(MAX_FORECAST_TTL_MS)
     }
 
+    private fun refreshFlag(forceRefresh: Boolean): String? = if (forceRefresh) "1" else null
+
     companion object {
-        // Nominal NWS cell size (~2.5 km), used only to order/label neighbours.
+        private const val TAG = "WeatherRepository"
         private const val NOMINAL_CELL_METERS = 2_500.0
         private const val NEIGHBOR_CONCURRENCY = 4
+        private const val HOURLY_LIMIT = 48
+        private const val STATIONS_TO_TRY = 3
+        private const val STALE_RETENTION_MS = 7L * 24 * 60 * 60 * 1000
 
-        /** Cap on hourly periods surfaced (the API returns ~156; the next day is plenty). */
-        private const val HOURLY_LIMIT = 24
-
-        val METADATA_TTL_MS = 30L * 24 * 60 * 60 * 1000        // 30 days
-        val DEFAULT_FORECAST_TTL_MS = 30L * 60 * 1000          // 30 minutes
-        val MAX_FORECAST_TTL_MS = 6L * 60 * 60 * 1000          // 6 hours
-        private val STALE_RETENTION_MS = 7L * 24 * 60 * 60 * 1000 // keep stale rows a week
+        const val METADATA_TTL_MS = 30L * 24 * 60 * 60 * 1000
+        const val DEFAULT_FORECAST_TTL_MS = 30L * 60 * 1000
+        const val MAX_FORECAST_TTL_MS = 6L * 60 * 60 * 1000
 
         private val MAX_AGE_REGEX = Regex("""max-age\s*=\s*(\d+)""", RegexOption.IGNORE_CASE)
 
@@ -413,12 +365,10 @@ class WeatherRepositoryImpl(
         fun approxMeters(origin: GridPoint, cell: GridPoint): Double {
             val dx = (cell.gridX - origin.gridX).toDouble()
             val dy = (cell.gridY - origin.gridY).toDouble()
-            return Math.sqrt(dx * dx + dy * dy) * NOMINAL_CELL_METERS
+            return sqrt(dx * dx + dy * dy) * NOMINAL_CELL_METERS
         }
     }
 }
-
-// ── entity <-> domain helpers ───────────────────────────────────────────────────
 
 private fun PointMetadataEntity.toDomain() = PointMetadata(
     queryLatitude = queryLatitude,
@@ -431,21 +381,25 @@ private fun PointMetadataEntity.toDomain() = PointMetadata(
     timeZone = timeZone,
 )
 
-private fun PointMetadata.toEntity(key: String, retrievedAt: Long, expiresAt: Long) = PointMetadataEntity(
-    cacheKey = key,
-    queryLatitude = queryLatitude,
-    queryLongitude = queryLongitude,
-    gridId = gridId,
-    gridX = gridX,
-    gridY = gridY,
-    city = city,
-    state = state,
-    timeZone = timeZone,
-    retrievedAtEpochMs = retrievedAt,
-    expiresAtEpochMs = expiresAt,
-)
+private fun PointMetadata.toEntity(key: String, sources: LocationSources?, retrievedAt: Long, expiresAt: Long) =
+    PointMetadataEntity(
+        cacheKey = key,
+        queryLatitude = queryLatitude,
+        queryLongitude = queryLongitude,
+        gridId = gridId,
+        gridX = gridX,
+        gridY = gridY,
+        city = city,
+        state = state,
+        timeZone = timeZone,
+        retrievedAtEpochMs = retrievedAt,
+        expiresAtEpochMs = expiresAt,
+        sourcesJson = sources?.let { WeatherJson.encodeToString(LocationSources.serializer(), it) },
+    )
 
-private fun ForecastCacheEntity.decodeForecast(): Forecast =
-    WeatherJson.decodeFromString(Forecast.serializer(), payloadJson)
+private fun PointMetadataEntity.decodeSources(): LocationSources? = sourcesJson?.let { json ->
+    attempt { WeatherJson.decodeFromString(LocationSources.serializer(), json) }.getOrNull()
+}
 
-private fun Response<*>.etag(): String? = headers()["ETag"]
+private fun ForecastCacheEntity.decode(): Forecast? =
+    attempt { WeatherJson.decodeFromString(Forecast.serializer(), payloadJson) }.getOrNull()

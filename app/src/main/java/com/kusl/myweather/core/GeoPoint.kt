@@ -1,75 +1,72 @@
 package com.kusl.myweather.core
 
+import java.util.Locale
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.roundToInt
+import kotlin.math.pow
+import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/**
- * A validated WGS84 latitude/longitude pair.
- *
- * Ported from the sibling .NET dashboard's `GeoCoordinate`: the NWS API rounds
- * coordinates to four decimal places (~11 m), so we round to 4 dp for cache keys
- * — that collapses many physically-close inputs onto a single cached
- * `coordinate -> grid` mapping and sharply reduces calls to `/points`.
- */
 data class GeoPoint(val latitude: Double, val longitude: Double) {
 
     init {
-        require(!latitude.isNaN() && latitude in -90.0..90.0) {
+        require(!latitude.isNaN() && latitude in LATITUDES) {
             "Latitude must be between -90 and 90 degrees (was $latitude)."
         }
-        require(!longitude.isNaN() && longitude in -180.0..180.0) {
+        require(!longitude.isNaN() && longitude in LONGITUDES) {
             "Longitude must be between -180 and 180 degrees (was $longitude)."
         }
     }
 
-    /** Round to [decimals] decimal places — the cache-key normalisation step. */
-    fun rounded(decimals: Int = 4): GeoPoint {
-        val factor = Math.pow(10.0, decimals.toDouble())
-        fun r(v: Double) = Math.round(v * factor) / factor
-        return GeoPoint(r(latitude), r(longitude))
+    fun rounded(decimals: Int = API_DECIMALS): GeoPoint {
+        val factor = 10.0.pow(decimals)
+        fun round(value: Double) = (value * factor).roundToLong() / factor
+        return GeoPoint(round(latitude), round(longitude))
     }
 
-    /** Invariant `"lat,lon"` string in the exact shape NWS expects (max 4 dp). */
-    fun toApiString(): String = "%.4f,%.4f".format(java.util.Locale.US, latitude, longitude)
+    fun toApiString(): String = String.format(Locale.US, "%.4f,%.4f", latitude, longitude)
 
-    /** Stable cache key (identical to the API string). */
+    fun toDisplayString(): String = String.format(Locale.US, "%.4f, %.4f", latitude, longitude)
+
     fun toCacheKey(): String = rounded().toApiString()
 
-    /** Great-circle (haversine) distance in metres — used to order neighbour cells. */
     fun distanceMetersTo(other: GeoPoint): Double {
-        val earthRadiusMeters = 6_371_000.0
-        val degToRad = Math.PI / 180.0
-        val lat1 = latitude * degToRad
-        val lat2 = other.latitude * degToRad
-        val dLat = (other.latitude - latitude) * degToRad
-        val dLon = (other.longitude - longitude) * degToRad
-        val sinLat = sin(dLat / 2)
-        val sinLon = sin(dLon / 2)
+        val lat1 = Math.toRadians(latitude)
+        val lat2 = Math.toRadians(other.latitude)
+        val sinLat = sin(Math.toRadians(other.latitude - latitude) / 2)
+        val sinLon = sin(Math.toRadians(other.longitude - longitude) / 2)
         val a = sinLat * sinLat + cos(lat1) * cos(lat2) * sinLon * sinLon
-        val c = 2 * atan2(sqrt(a), sqrt(1 - a))
-        return earthRadiusMeters * c
+        return EARTH_RADIUS_METERS * 2 * atan2(sqrt(a), sqrt(1 - a))
     }
 
     override fun toString(): String = toApiString()
 
     companion object {
-        /** Validation that never throws — handy for guarding manual user input. */
-        fun isValid(latitude: Double, longitude: Double): Boolean =
-            !latitude.isNaN() && latitude in -90.0..90.0 &&
-                !longitude.isNaN() && longitude in -180.0..180.0
+        private const val API_DECIMALS = 4
+        private const val EARTH_RADIUS_METERS = 6_371_000.0
+        private val LATITUDES = -90.0..90.0
+        private val LONGITUDES = -180.0..180.0
+        private val PAIR = Regex(
+            """^\s*\(?\s*([+-]?\d*\.?\d+)\s*°?\s*([NSns])?[\s,;]+([+-]?\d*\.?\d+)\s*°?\s*([EWew])?\s*\)?\s*$""",
+        )
 
-        /** Parse a free-form `"lat, lon"` string; returns null if it isn't a valid pair. */
+        fun isValid(latitude: Double, longitude: Double): Boolean =
+            !latitude.isNaN() && latitude in LATITUDES && !longitude.isNaN() && longitude in LONGITUDES
+
         fun parse(text: String): GeoPoint? {
-            val parts = text.split(',', ' ').map { it.trim() }.filter { it.isNotEmpty() }
-            if (parts.size != 2) return null
-            val lat = parts[0].toDoubleOrNull() ?: return null
-            val lon = parts[1].toDoubleOrNull() ?: return null
+            val match = PAIR.matchEntire(text.replace('\u2212', '-')) ?: return null
+            val (latText, latHemisphere, lonText, lonHemisphere) = match.destructured
+            val lat = signed(latText, latHemisphere, "S") ?: return null
+            val lon = signed(lonText, lonHemisphere, "W") ?: return null
             return if (isValid(lat, lon)) GeoPoint(lat, lon) else null
+        }
+
+        private fun signed(number: String, hemisphere: String, negative: String): Double? {
+            val value = number.toDoubleOrNull() ?: return null
+            if (hemisphere.isEmpty()) return value
+            if (value < 0) return null
+            return if (hemisphere.equals(negative, ignoreCase = true)) -value else value
         }
     }
 }
-
-internal fun Double.roundToIntHalfUp(): Int = this.roundToInt()

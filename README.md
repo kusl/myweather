@@ -16,17 +16,27 @@ Kotlin + Jetpack Compose.
 
 ## What it does
 
-- Resolves a coordinate to its NWS forecast grid and shows the headline forecast
-  for your own cell, plus the upcoming periods.
-- Renders a **neighborhood matrix** — a north-up grid of the surrounding cells —
-  so you get a sense of conditions right across a grid boundary, not just in the
-  single cell you happen to fall in.
-- Works **offline**: forecasts are cached locally and a stale-but-valid copy is
-  shown whenever NWS is unreachable.
-- Lets you set a custom **NWS User-Agent** (the agency asks every client to
-  identify itself) and choose how large a neighborhood to fetch.
-- Optionally uses your **device location**, but is fully usable without it via
-  manual coordinate entry and saved locations.
+- Shows the weather **now** for a place: a measured temperature when a nearby
+  station has reported in the last 90 minutes, otherwise this hour's forecast.
+  The screen always says which one you are looking at and how old it is.
+- Paints a **living sky** behind the forecast that follows the condition and the
+  time of day. Every icon, gradient, raindrop and sound is made in code. No image
+  or audio files ship with the app.
+- Draws the next **24 hours** as a curve you can drag across, with a plain list
+  for anyone who prefers one or uses a screen reader.
+- Shows **feels like, wind, humidity, pressure and visibility** when the station
+  reports them, and leaves out what it doesn't.
+- Pins **severe weather alerts** above everything else. The official description
+  and instructions are always shown word for word, and can be copied or shared.
+- Renders a **neighborhood grid**, north up and tinted by temperature. Tap a
+  square to look at the weather there, then go back.
+- Keeps **saved locations**: swipe between them, star the one to open first, undo
+  a delete, and export or import them as a JSON file you control.
+- Works **offline**. The last forecast stays on screen with its real age, and a
+  short message says the service couldn't be reached. A failed alert check never
+  looks like "no alerts".
+- Lets you pick **units, theme, motion, haptics and sound**, see what is stored
+  on the phone, and set the **User-Agent** that NWS asks every client to send.
 
 ---
 
@@ -37,14 +47,14 @@ UI (Compose)            ViewModels              Domain                 Data
 ────────────────        ──────────────          ─────────────          ─────────────────────────
 DashboardScreen   ───>  DashboardViewModel ───> WeatherRepository ───> WeatherRepositoryImpl
 LocationsScreen   ───>  LocationsViewModel      (interface)            ├─ NwsApi (Retrofit/OkHttp)
-SettingsScreen    ───>  SettingsViewModel                             ├─ Room cache (SQLite)
-                                                                       └─ LocationProvider (framework)
+SettingsScreen    ───>  SettingsViewModel                              ├─ Room cache (SQLite)
+                        BackupViewModel    ───> BackupFileGateway      └─ LocationProvider (framework)
 ```
 
 - **Single source of freshness.** `WeatherRepositoryImpl` is the only type that
   knows the caching policy: long-lived `coordinate → grid` metadata, short-lived
   forecasts honouring `Cache-Control`, conditional `If-None-Match` revalidation,
-  and stale-on-error fallback. See [docs/CACHING.md](docs/CACHING.md).
+  and stale-on-error fallback. Every result carries where it came from and when. See [docs/CACHING.md](docs/CACHING.md).
 - **Manual dependency injection.** A small hand-wired `AppContainer` builds the
   graph — no DI framework, to keep the dependency surface (and APK) minimal. Room
   is the only annotation processor (via KSP).
@@ -62,12 +72,13 @@ location call **never throws**.
 
 | Situation | What MyWeather does |
 | --- | --- |
-| Permission granted, fix obtained | Loads the forecast for your position |
-| Permission granted, no fix yet | Falls back to last-known location; if none, prompts for manual entry |
-| Permission denied | Shows a note and keeps manual entry available |
-| Location services off / no provider | Shows a note and keeps manual entry available |
-| Coordinate outside the U.S. | Explains NWS only covers U.S. locations |
-| Offline | Serves the last cached forecast and flags it as stale |
+| Permission granted, fix obtained | Loads the forecast for your position and saves the place once |
+| Several providers enabled | Asks them all at once and takes the first real answer |
+| No answer within 10 seconds | Uses a last-known fix if it is under 10 minutes old, otherwise says so |
+| Permission denied | Shows a short message; coordinates and saved places keep working |
+| Location services off / no provider | Shows a short message; coordinates and saved places keep working |
+| Coordinate outside NWS coverage | Explains that NWS only covers the United States |
+| Offline | Keeps the last forecast, marked with its age |
 
 Only **coarse** location is requested (city-level accuracy is plenty for a
 forecast and is the more privacy-respecting choice). There is no background
@@ -79,16 +90,17 @@ location and no fine-location permission.
 
 MyWeather sends **no analytics or telemetry**, bundles **no** Google Play
 Services / Firebase / Google Sign-In, and talks to **only** `api.weather.gov`.
-The on-device cache is excluded from cloud backup and device-to-device transfer.
+The database, including saved locations, is excluded from cloud backup and
+device-to-device transfer. To move saved locations to another phone, export them.
 Details: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ---
 
 ## Build & run
 
-Requirements: **JDK 17** and the Android SDK (compileSdk 36). No local Android
-Studio is required — the Gradle wrapper is committed (including
-`gradle-wrapper.jar`), so the command line works out of the box.
+Requirements: **JDK 21** to run Gradle (the bytecode target stays at 17) and the
+Android SDK with **platform 37.1**. No local Android Studio is required: the
+Gradle wrapper is committed, so the command line works out of the box.
 
 ```bash
 # Debug build (installs on a device/emulator running Android 14+)
@@ -104,7 +116,7 @@ Studio is required — the Gradle wrapper is committed (including
 ./gradlew assembleRelease
 ```
 
-Minimum / target: **minSdk 34 (Android 14), targetSdk 35**.
+**minSdk 34 (Android 14), targetSdk 37, compileSdk 37.1**.
 
 ### Application ID
 
@@ -142,9 +154,21 @@ keyAlias=…
 keyPassword=…
 ```
 
-For the CI build, the same four values are supplied as repository secrets
-(`KEYSTORE_BASE64`, `MYWEATHER_KEYSTORE_PASSWORD`, `MYWEATHER_KEY_ALIAS`,
-`MYWEATHER_KEY_PASSWORD`); see `.github/workflows/build_apk.yml`.
+The CI build reads four repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `KEYSTORE_BASE64` | The `.jks` or `.keystore` file, base64-encoded |
+| `MYWEATHER_KEYSTORE_PASSWORD` | Keystore password |
+| `MYWEATHER_KEY_ALIAS` | Key alias |
+| `MYWEATHER_KEY_PASSWORD` | Key password |
+
+### Versioning of builds
+
+`MYWEATHER_VERSION_CODE` and `MYWEATHER_VERSION_NAME` set the version. CI derives
+both from the workflow run number, so every published APK has a strictly higher
+`versionCode` than the last and Android and Obtainium see a real upgrade. Local
+builds fall back to `1` and `1.0.0`.
 
 ---
 
@@ -152,14 +176,17 @@ For the CI build, the same four values are supplied as repository secrets
 
 Three workflows under `.github/workflows/`:
 
-- **`ci.yml`** — on every push and PR: `assembleDebug`, `testDebugUnitTest`,
-  `lintDebug`. Needs no secrets, runs on forks. Least-privilege permissions,
-  concurrency cancellation, and report artifacts.
-- **`build_apk.yml`** — on push to `main`: builds and signs a release APK,
-  uploads it, and publishes a rolling **pre-release**. Decodes the keystore from
-  a base64 secret when present; the publish step is skipped on forks/PRs.
-- **`instrumented-tests.yml`** — opt-in (manual): runs the Room instrumented
-  tests on an AOSP emulator (no Google Play image).
+- **`ci.yml`** runs on every push and pull request, or by hand: `assembleDebug`,
+  `testDebugUnitTest`, `lintDebug`. It needs no secrets and runs on forks. It also
+  uploads the Room schemas that KSP exported and warns when they differ from the
+  committed ones.
+- **`build_apk.yml`** runs on push to `main`: builds and signs a release APK and
+  publishes it as a full GitHub release tagged `v1.0.<run number>` and marked
+  **latest**. Publishing is skipped on forks.
+- **`instrumented-tests.yml`** is started by hand: runs the Room and migration
+  tests on an AOSP emulator with no Google Play image.
+
+All three use JDK 21, matching `gradle/gradle-daemon-jvm.properties`.
 
 Dependency and action updates are proposed weekly by Dependabot
 (`.github/dependabot.yml`).
@@ -168,14 +195,13 @@ Dependency and action updates are proposed weekly by Dependabot
 
 ## Testing
 
-- **JVM unit tests** (`app/src/test/…`) cover the pure logic and the repository
-  orchestration with in-memory fakes: coordinate math, the grid-neighborhood
-  geometry, NWS DTO→domain mapping, `Cache-Control` parsing and TTL clamping,
-  the User-Agent interceptor, the cache-aside flows (fresh hit, cold fetch + tile
-  assembly, stale-on-error, no-coverage, conditional-GET wiring), and the
-  dashboard ViewModel state transitions.
-- **Instrumented tests** (`app/src/androidTest/…`) exercise the real Room/SQLite
-  layer in an in-memory database. Run them with:
+- **JVM unit tests** (`app/src/test/…`) cover everything that can be decided
+  without a phone: UUIDv7 ids, UTC and human time formatting across daylight
+  saving changes, weather classification against real NWS phrases, units, chart
+  geometry, NWS mapping, both cache layers, the location race, backup import and
+  export, tone synthesis, and the dashboard and locations ViewModels.
+- **Instrumented tests** (`app/src/androidTest/…`) exercise the real SQLite
+  layer: every DAO, and upgrades from database versions 1 and 2 to 3.
 
   ```bash
   ./gradlew connectedDebugAndroidTest   # requires a device/emulator
@@ -187,17 +213,25 @@ Dependency and action updates are proposed weekly by Dependabot
 
 ```
 app/src/main/java/com/kusl/myweather/
-├─ core/            Pure Kotlin: GeoPoint, GridPoint, GridMath, TimeSource
+├─ core/            Pure Kotlin: coordinates, grid math, ids, time, units, conditions, diagnostics
 ├─ domain/          Models + the WeatherRepository contract
 ├─ data/
-│  ├─ remote/       Retrofit NwsApi, DTOs, User-Agent plumbing, NetworkModule
-│  ├─ local/        Room entities, DAOs, database
+│  ├─ remote/       Retrofit NwsApi, DTOs, transport cache, User-Agent, NetworkModule
+│  ├─ local/        Room entities, DAOs, migrations, database
 │  ├─ mapper/       DTO → domain mapping
-│  ├─ location/     LocationSource + framework LocationProvider
+│  ├─ location/     LocationSource, the provider race, framework LocationProvider
+│  ├─ backup/       Saved-location JSON format + file access
+│  ├─ cache/        Cache size and clearing
+│  ├─ network/      Online/offline status
 │  ├─ settings/     SettingsRepository (+ DataStore impl)
 │  └─ WeatherRepositoryImpl.kt   ← the cache-aside orchestrator
 ├─ di/              AppContainer (manual DI) + ViewModel factory
-└─ ui/              Theme, custom icons, navigation, screens, components
+└─ ui/
+   ├─ theme/        Colors, sky palettes, glass tokens, type
+   ├─ components/   Sky, glyphs, chart, gauges, cards
+   ├─ feedback/     Haptics and synthesized sound
+   ├─ backup/       Export/import launchers
+   └─ dashboard/ locations/ settings/
 ```
 
 (The `java/com/kusl/myweather/…` path is the source **namespace**, which is
@@ -209,8 +243,8 @@ A short module-level note lives in [app/README.md](app/README.md).
 
 ## Versioning note
 
-The dependency and toolchain versions in `gradle/libs.versions.toml` are a
-**mid-2026 baseline**, pinned for reproducibility. They are meant to be bumped
+The dependency and toolchain versions in `gradle/libs.versions.toml` are pinned
+for reproducibility. They are meant to be bumped
 over time (Dependabot does this), with CI verifying each change builds.
 
 The catalog is the single source of truth for the Android Gradle Plugin, Kotlin,
@@ -222,7 +256,7 @@ set actually builds.
 
 ## Attribution
 
-Forecast data and icons come from the U.S. National Weather Service, a public
-domain U.S. government service. Please review the
+Forecast data comes from the U.S. National Weather Service, a public domain U.S.
+government service. The weather icons are drawn by the app. Please review the
 [NWS API documentation](https://www.weather.gov/documentation/services-web-api)
 and set a descriptive User-Agent (MyWeather lets you do this in Settings).

@@ -2,28 +2,38 @@ package com.kusl.myweather.ui.dashboard
 
 import com.kusl.myweather.core.GeoPoint
 import com.kusl.myweather.domain.model.AreaWeather
+import com.kusl.myweather.ui.feedback.FeedbackCue
 
-/** How a device-location attempt is currently going (drives the fallback UI). */
-enum class LocationStatus { Idle, Requesting, PermissionDenied, Unavailable }
+enum class LocationStatus { Idle, Requesting, PermissionDenied, ServicesDisabled, TimedOut, Unavailable }
 
-data class DashboardUiState(
+data class DashboardPage(val key: String, val title: String, val point: GeoPoint, val savedUid: String?)
+
+data class PageContent(
     val isLoading: Boolean = false,
-    val query: GeoPoint? = null,
     val area: AreaWeather? = null,
-    /** True when the displayed forecast came from cache because NWS was unreachable. */
-    val offline: Boolean = false,
-    /** A user-facing message for the empty/error/no-coverage state. */
+    val home: AreaWeather? = null,
     val message: String? = null,
-    val locationStatus: LocationStatus = LocationStatus.Idle,
 ) {
-    val hasData: Boolean get() = area != null
+    val isRecentered: Boolean get() = home != null
 }
 
-/**
- * One-shot, transient signals from the ViewModel that should be shown as a Toast
- * (or similar) exactly once — as opposed to [DashboardUiState], which is the
- * durable screen state. Collected by the screen and never replayed.
- */
+data class DashboardUiState(
+    val pages: List<DashboardPage> = emptyList(),
+    val selectedKey: String? = null,
+    val contents: Map<String, PageContent> = emptyMap(),
+    val locationStatus: LocationStatus = LocationStatus.Idle,
+    val isStarting: Boolean = true,
+) {
+    val current: PageContent get() = contents[selectedKey] ?: PageContent()
+    val selectedPage: DashboardPage? get() = pages.firstOrNull { it.key == selectedKey }
+    val isLoading: Boolean get() = current.isLoading
+    val area: AreaWeather? get() = current.area
+    val message: String? get() = current.message
+    val offline: Boolean get() = area?.freshness?.isStale == true
+    val isRequestingLocation: Boolean get() = locationStatus == LocationStatus.Requesting
+}
+
 sealed interface DashboardEvent {
     data class Message(val text: String) : DashboardEvent
+    data class Cue(val cue: FeedbackCue) : DashboardEvent
 }

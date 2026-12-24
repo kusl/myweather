@@ -1,54 +1,65 @@
 package com.kusl.myweather.data
 
 import com.kusl.myweather.core.GeoPoint
+import com.kusl.myweather.core.SystemTimeSource
+import com.kusl.myweather.core.TimeSource
+import com.kusl.myweather.core.Uuid7Generator
 import com.kusl.myweather.data.local.dao.SavedLocationDao
 import com.kusl.myweather.data.local.entity.SavedLocationEntity
 import com.kusl.myweather.domain.model.SavedLocation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Thin repository over the saved-locations table, mapping entity <-> domain. */
-class SavedLocationRepository(private val dao: SavedLocationDao) {
+class SavedLocationRepository(
+    private val dao: SavedLocationDao,
+    private val clock: TimeSource = SystemTimeSource,
+    private val ids: Uuid7Generator = Uuid7Generator(clock),
+) {
+    fun observeAll(): Flow<List<SavedLocation>> = dao.observeAll().map { rows -> rows.mapNotNull { it.toDomain() } }
 
-    fun observeAll(): Flow<List<SavedLocation>> =
-        dao.observeAll().map { rows -> rows.map { it.toDomain() } }
+    suspend fun getAllOnce(): List<SavedLocation> = dao.getAllOnce().mapNotNull { it.toDomain() }
 
-    suspend fun getAllOnce(): List<SavedLocation> = dao.getAllOnce().map { it.toDomain() }
-
-    suspend fun add(label: String, latitude: Double, longitude: Double): Long =
-        dao.insert(
-            SavedLocationEntity(
-                label = label.ifBlank { "%.4f, %.4f".format(latitude, longitude) },
-                latitude = latitude,
-                longitude = longitude,
-                createdAtEpochMs = System.currentTimeMillis(),
-            ),
+    suspend fun add(label: String, point: GeoPoint): SavedLocation {
+        val entity = SavedLocationEntity(
+            uid = ids.next().toString(),
+            label = label.trim().ifBlank { point.toDisplayString() },
+            latitude = point.latitude,
+            longitude = point.longitude,
+            createdAtEpochMs = clock.nowMs(),
         )
-
-    /**
-     * Save [point] under [label] unless an entry already exists at the same
-     * coordinate (compared at the NWS 4-dp granularity, ~11 m). This lets the
-     * dashboard auto-capture a "use my location" fix without piling up
-     * duplicates when the user re-checks the same place. Returns the new row id,
-     * or null when a matching location was already saved.
-     */
-    suspend fun addCurrentIfAbsent(point: GeoPoint, label: String): Long? {
-        val key = point.toCacheKey()
-        val alreadySaved = dao.getAllOnce().any { row ->
-            GeoPoint.isValid(row.latitude, row.longitude) &&
-                GeoPoint(row.latitude, row.longitude).toCacheKey() == key
-        }
-        if (alreadySaved) return null
-        return add(label, point.latitude, point.longitude)
+        val id = dao.insert(entity)
+        return SavedLocation(id, entity.uid, entity.label, entity.latitude, entity.longitude, entity.createdAtEpochMs)
     }
+
+    suspend fun addCurrentIfAbsent(point: GeoPoint, label: String): SavedLocation? {
+        val key = point.toCacheKey()
+        if (getAllOnce().any { it.point.toCacheKey() == key }) return null
+        return add(label, point)
+    }
+
+    suspend fun restore(location: SavedLocation) {
+        dao.insert(location.toEntity())
+    }
+
+    suspend fun appendMissing(locations: List<SavedLocation>): Int =
+        dao.insertAllIfAbsent(locations.map { it.toEntity().copy(id = 0) }).count { it != REJECTED }
 
     suspend fun delete(id: Long) = dao.deleteById(id)
 
-    private fun SavedLocationEntity.toDomain() = SavedLocation(
+    private fun SavedLocation.toEntity() = SavedLocationEntity(
         id = id,
+        uid = uid,
         label = label,
         latitude = latitude,
         longitude = longitude,
-        createdAt = createdAtEpochMs,
+        createdAtEpochMs = createdAt,
     )
+
+    private fun SavedLocationEntity.toDomain(): SavedLocation? =
+        if (!GeoPoint.isValid(latitude, longitude)) null
+        else SavedLocation(id, uid, label, latitude, longitude, createdAtEpochMs)
+
+    private companion object {
+        const val REJECTED = -1L
+    }
 }

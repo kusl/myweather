@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "GENERATED_BY_KSP_AT_BUILD_TIME",
+    "identityHash": "91bec278b054fced7108fbf4bae758e4",
     "entities": [
       {
         "tableName": "point_metadata",
@@ -253,7 +253,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'GENERATED_BY_KSP_AT_BUILD_TIME')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '91bec278b054fced7108fbf4bae758e4')"
     ]
   }
 }

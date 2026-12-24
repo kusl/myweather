@@ -3,114 +3,111 @@ package com.kusl.myweather.data.location
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Location
 import android.location.LocationManager
 import android.os.CancellationSignal
 import androidx.core.content.ContextCompat
 import com.kusl.myweather.core.GeoPoint
 import com.kusl.myweather.core.Telemetry
+import com.kusl.myweather.core.attempt
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
-/**
- * Obtains a one-shot device fix using the Android framework [LocationManager]
- * only — deliberately NO Google Play Services / FusedLocationProvider, in
- * keeping with the zero-Google-dependency, privacy-first goal.
- *
- * Returns a typed [LocationResult]; it never throws for the "no permission" or
- * "no fix" cases, so callers always have a clean fallback to manual entry.
- *
- * A fresh fix is bounded by [FIX_TIMEOUT_MS]: if the provider can't deliver one
- * in time (common on a cold start or indoors), we fall back to the last known
- * location and finally to [LocationResult.Unavailable], rather than leaving the
- * caller — and the on-screen spinner — waiting indefinitely.
- */
 class LocationProvider(private val context: Context) : LocationSource {
 
-    private val locationManager: LocationManager?
-        get() = ContextCompat.getSystemService(context, LocationManager::class.java)
+    private val manager: LocationManager?
+        get() = context.getSystemService(LocationManager::class.java)
 
     override fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
 
-    @Suppress("MissingPermission") // hasPermission() is checked at the top.
+    override fun readiness(hasAskedBefore: Boolean): LocationReadiness {
+        val manager = manager ?: return LocationReadiness.Unavailable
+        return when {
+            !hasPermission() -> if (hasAskedBefore) LocationReadiness.Denied else LocationReadiness.NotAsked
+            !manager.isLocationEnabled -> LocationReadiness.ServicesOff
+            enabledProviders(manager).isEmpty() -> LocationReadiness.Unavailable
+            else -> LocationReadiness.Ready
+        }
+    }
+
     override suspend fun currentLocation(): LocationResult {
-        if (!hasPermission()) {
-            Telemetry.w("Location", "no permission")
-            return LocationResult.PermissionDenied
+        val result = capture()
+        when (result) {
+            is LocationResult.Available -> Telemetry.i(
+                TAG,
+                "fix ${result.point.toApiString()} via ${result.provider} lastKnown=${result.isLastKnown}",
+            )
+            else -> Telemetry.w(TAG, "no fix: $result")
         }
-        val manager = locationManager
-        if (manager == null) {
-            Telemetry.w("Location", "no LocationManager")
-            return LocationResult.Unavailable
-        }
-        if (!manager.isLocationEnabled) {
-            Telemetry.w("Location", "location services disabled")
-            return LocationResult.Unavailable
-        }
-
-        val provider = bestProvider(manager)
-        if (provider == null) {
-            Telemetry.w("Location", "no enabled provider")
-            return LocationResult.Unavailable
-        }
-        Telemetry.i("Location", "requesting fix via $provider")
-
-        // Try a fresh single fix first (API 30+), bounded by a timeout; then
-        // fall back to last-known so we don't hang on a cold/indoor start.
-        val fresh = withTimeoutOrNull(FIX_TIMEOUT_MS) { requestSingleFix(manager, provider) }
-        if (fresh != null) {
-            Telemetry.i("Location", "fresh fix ${fresh.toApiString()}")
-            return LocationResult.Available(fresh)
-        }
-        Telemetry.w("Location", "no fresh fix within ${FIX_TIMEOUT_MS}ms; trying last-known")
-
-        val last = runCatching { manager.getLastKnownLocation(provider) }.getOrNull()
-        return if (last != null && GeoPoint.isValid(last.latitude, last.longitude)) {
-            val point = GeoPoint(last.latitude, last.longitude)
-            Telemetry.i("Location", "last-known ${point.toApiString()}")
-            LocationResult.Available(point)
-        } else {
-            Telemetry.w("Location", "no location available")
-            LocationResult.Unavailable
-        }
+        return result
     }
 
-    private fun bestProvider(manager: LocationManager): String? = when {
-        manager.isProviderEnabled(LocationManager.FUSED_PROVIDER) -> LocationManager.FUSED_PROVIDER
-        manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
-        manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
-        else -> null
-    }
-
-    @Suppress("MissingPermission") // hasPermission() is checked before we get here.
-    private suspend fun requestSingleFix(
-        manager: LocationManager,
-        provider: String,
-    ): GeoPoint? = suspendCancellableCoroutine { cont ->
-        val signal = CancellationSignal()
-        cont.invokeOnCancellation { runCatching { signal.cancel() } }
-        runCatching {
-            manager.getCurrentLocation(
-                provider,
-                signal,
-                context.mainExecutor,
-            ) { location ->
-                val point = location
-                    ?.takeIf { GeoPoint.isValid(it.latitude, it.longitude) }
-                    ?.let { GeoPoint(it.latitude, it.longitude) }
-                if (cont.isActive) cont.resume(point)
+    private suspend fun capture(): LocationResult {
+        if (!hasPermission()) return LocationResult.PermissionDenied
+        val manager = manager ?: return LocationResult.Unavailable
+        if (!manager.isLocationEnabled) return LocationResult.ServicesDisabled
+        val providers = enabledProviders(manager)
+        if (providers.isEmpty()) return LocationResult.Unavailable
+        Telemetry.i(TAG, "racing $providers")
+        return attempt {
+            when (val race = raceProviders(providers, FIX_TIMEOUT_MS) { requestFix(manager, it) }) {
+                is RaceResult.Won -> race.value
+                RaceResult.NobodyFinished -> recentLastKnown(manager, providers) ?: LocationResult.Unavailable
+                RaceResult.TimedOut -> recentLastKnown(manager, providers) ?: LocationResult.Timeout
             }
-        }.onFailure {
-            if (cont.isActive) cont.resume(null)
+        }.getOrElse { failure ->
+            if (failure is SecurityException) LocationResult.PermissionDenied
+            else LocationResult.Error(failure.message ?: failure.javaClass.simpleName)
         }
+    }
+
+    private fun enabledProviders(manager: LocationManager): List<String> =
+        PROVIDERS.filter { provider -> attempt { manager.isProviderEnabled(provider) }.getOrDefault(false) }
+
+    @Suppress("MissingPermission")
+    private suspend fun requestFix(manager: LocationManager, provider: String): LocationResult.Available? =
+        suspendCancellableCoroutine { continuation ->
+            val signal = CancellationSignal()
+            continuation.invokeOnCancellation { signal.cancel() }
+            attempt {
+                manager.getCurrentLocation(provider, signal, context.mainExecutor) { location ->
+                    if (continuation.isActive) continuation.resume(location?.toResult(isLastKnown = false))
+                }
+            }.onFailure {
+                Telemetry.w(TAG, "$provider refused: ${it.message}")
+                if (continuation.isActive) continuation.resume(null)
+            }
+        }
+
+    @Suppress("MissingPermission")
+    private fun recentLastKnown(manager: LocationManager, providers: List<String>): LocationResult.Available? =
+        providers
+            .mapNotNull { provider -> attempt { manager.getLastKnownLocation(provider) }.getOrNull() }
+            .filter { it.elapsedRealtimeAgeMillis < LAST_KNOWN_MAX_AGE_MS }
+            .minByOrNull { it.elapsedRealtimeAgeMillis }
+            ?.toResult(isLastKnown = true)
+
+    private fun Location.toResult(isLastKnown: Boolean): LocationResult.Available? {
+        if (!GeoPoint.isValid(latitude, longitude)) return null
+        return LocationResult.Available(
+            point = GeoPoint(latitude, longitude),
+            accuracyMeters = if (hasAccuracy()) accuracy else null,
+            fixTimeMs = time,
+            provider = provider,
+            isLastKnown = isLastKnown,
+        )
     }
 
     private companion object {
-        /** Upper bound on how long we wait for a fresh single fix before falling back. */
+        const val TAG = "Location"
         const val FIX_TIMEOUT_MS = 10_000L
+        const val LAST_KNOWN_MAX_AGE_MS = 10L * 60 * 1000
+        val PROVIDERS = listOf(
+            LocationManager.FUSED_PROVIDER,
+            LocationManager.NETWORK_PROVIDER,
+            LocationManager.GPS_PROVIDER,
+        )
     }
 }

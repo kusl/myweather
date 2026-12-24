@@ -3,22 +3,27 @@ package com.kusl.myweather.ui.dashboard
 import com.kusl.myweather.core.GeoPoint
 import com.kusl.myweather.core.GridPoint
 import com.kusl.myweather.data.SavedLocationRepository
-import com.kusl.myweather.data.local.dao.SavedLocationDao
-import com.kusl.myweather.data.local.entity.SavedLocationEntity
 import com.kusl.myweather.data.location.LocationResult
 import com.kusl.myweather.data.location.LocationSource
-import com.kusl.myweather.data.settings.SettingsRepository
+import com.kusl.myweather.data.settings.AppSettings
 import com.kusl.myweather.domain.AreaWeatherResult
 import com.kusl.myweather.domain.WeatherRepository
-import com.kusl.myweather.domain.model.AreaWeather
-import com.kusl.myweather.domain.model.Forecast
-import com.kusl.myweather.domain.model.ForecastPeriod
-import com.kusl.myweather.domain.model.PointMetadata
-import com.kusl.myweather.domain.model.WeatherTile
+import com.kusl.myweather.domain.model.AlertCheck
+import com.kusl.myweather.domain.model.DataOrigin
+import com.kusl.myweather.testing.FakeLocationSource
+import com.kusl.myweather.testing.FakeSavedLocationDao
+import com.kusl.myweather.testing.FakeSettingsRepository
+import com.kusl.myweather.testing.FakeWeatherRepository
+import com.kusl.myweather.testing.MutableTimeSource
+import com.kusl.myweather.testing.Samples
+import com.kusl.myweather.ui.feedback.FeedbackCue
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -32,26 +37,52 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
+    private val clock = MutableTimeSource(1_781_889_300_000L)
+    private val saved = SavedLocationRepository(FakeSavedLocationDao(), clock)
+    private val settings = FakeSettingsRepository()
+    private val neighbor = GridPoint("AKQ", 84, 61)
+    private val boston = GeoPoint(42.36, -71.06)
 
-    @Before fun setUp() = Dispatchers.setMain(dispatcher)
-    @After fun tearDown() = Dispatchers.resetMain()
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
 
-    private fun viewModel(
-        repo: WeatherRepository,
-        location: LocationSource = FakeLocationSource(),
-        radius: Int = 1,
-        saved: SavedLocationRepository = SavedLocationRepository(FakeSavedLocationDao()),
-    ) = DashboardViewModel(repo, location, FakeSettings(radius), saved)
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun success(origin: DataOrigin = DataOrigin.Network, ageMs: Long = 0) =
+        AreaWeatherResult.Success(Samples.area(origin = origin, retrievedAtMs = clock.now - ageMs))
+
+    private fun viewModel(repo: WeatherRepository, location: LocationSource = FakeLocationSource()) =
+        DashboardViewModel(repo, location, settings, saved, clock)
+
+    private fun TestScope.eventsOf(vm: DashboardViewModel): List<DashboardEvent> {
+        val seen = mutableListOf<DashboardEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.collect { seen += it } }
+        return seen
+    }
+
+    private fun List<DashboardEvent>.messages() = filterIsInstance<DashboardEvent.Message>().map { it.text }
+    private fun List<DashboardEvent>.cues() = filterIsInstance<DashboardEvent.Cue>().map { it.cue }
+
+    @Test
+    fun `starts on the welcome screen when nothing is saved`() = runTest(dispatcher) {
+        val repo = FakeWeatherRepository(success())
+        val vm = viewModel(repo)
+        assertTrue(vm.uiState.value.isStarting)
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.isStarting)
+        assertTrue(vm.uiState.value.pages.isEmpty())
+        assertEquals(0, repo.callCount)
+    }
 
     @Test
     fun `successful load exposes area and clears message`() = runTest(dispatcher) {
-        val vm = viewModel(FakeWeatherRepository(AreaWeatherResult.Success(sampleArea(fromCache = false))))
-
-        vm.load(GeoPoint(36.85, -76.28))
+        val vm = viewModel(FakeWeatherRepository(success()))
+        vm.load(Samples.norfolk)
         advanceUntilIdle()
 
         val state = vm.uiState.value
@@ -62,11 +93,16 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `offline flag follows fromCache`() = runTest(dispatcher) {
-        val vm = viewModel(FakeWeatherRepository(AreaWeatherResult.Success(sampleArea(fromCache = true))))
-        vm.load(GeoPoint(36.85, -76.28))
+    fun `a stale result is flagged and says how old it is`() = runTest(dispatcher) {
+        val vm = viewModel(FakeWeatherRepository(success(DataOrigin.Stale, ageMs = 3 * HOUR)))
+        val events = eventsOf(vm)
+        vm.load(Samples.norfolk)
         advanceUntilIdle()
         assertTrue(vm.uiState.value.offline)
+        assertEquals(
+            listOf("Couldn't reach the weather service. Showing the forecast from 3 hours ago."),
+            events.messages(),
+        )
     }
 
     @Test
@@ -81,42 +117,137 @@ class DashboardViewModelTest {
     @Test
     fun `unavailable surfaces the repository message`() = runTest(dispatcher) {
         val vm = viewModel(FakeWeatherRepository(AreaWeatherResult.Unavailable("boom")))
-        vm.load(GeoPoint(36.85, -76.28))
+        vm.load(Samples.norfolk)
         advanceUntilIdle()
         assertEquals("boom", vm.uiState.value.message)
     }
 
     @Test
-    fun `invalid manual entry sets a validation message without calling the repo`() = runTest(dispatcher) {
-        val repo = FakeWeatherRepository(AreaWeatherResult.Success(sampleArea(false)))
+    fun `a failed refresh keeps the forecast on screen and only shows a toast`() = runTest(dispatcher) {
+        val repo = FakeWeatherRepository(success())
         val vm = viewModel(repo)
-        vm.loadManual("not coordinates")
+        val events = eventsOf(vm)
+        vm.load(Samples.norfolk)
         advanceUntilIdle()
-        assertNotNull(vm.uiState.value.message)
-        assertEquals(0, repo.callCount)
+
+        repo.result = AreaWeatherResult.Unavailable("boom")
+        vm.refresh()
+        advanceUntilIdle()
+
+        assertNotNull(vm.uiState.value.area)
+        assertNull(vm.uiState.value.message)
+        assertEquals("boom", events.messages().last())
     }
 
     @Test
-    fun `denied location permission updates status`() = runTest(dispatcher) {
-        val vm = viewModel(
-            FakeWeatherRepository(AreaWeatherResult.Success(sampleArea(false))),
-            location = FakeLocationSource(permission = true, result = LocationResult.PermissionDenied),
-        )
-        vm.requestDeviceLocation()
+    fun `refresh bypasses the cache and confirms`() = runTest(dispatcher) {
+        val repo = FakeWeatherRepository(success())
+        val vm = viewModel(repo)
+        val events = eventsOf(vm)
+        vm.load(Samples.norfolk)
         advanceUntilIdle()
-        assertEquals(LocationStatus.PermissionDenied, vm.uiState.value.locationStatus)
+        assertFalse(repo.lastForced)
+
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(repo.lastForced)
+        assertEquals(listOf("Updated just now."), events.messages())
+        assertEquals(listOf(FeedbackCue.RefreshSuccess), events.cues())
+    }
+
+    @Test
+    fun `events raised before the screen listens are not lost`() = runTest(dispatcher) {
+        val vm = viewModel(FakeWeatherRepository(success(DataOrigin.Stale, ageMs = HOUR)))
+        vm.load(Samples.norfolk)
+        advanceUntilIdle()
+        val events = eventsOf(vm)
+        advanceUntilIdle()
+        assertEquals(1, events.messages().size)
+    }
+
+    @Test
+    fun `alerts survive a failed alert check and are marked old`() = runTest(dispatcher) {
+        val alert = Samples.alert()
+        val repo = FakeWeatherRepository(
+            AreaWeatherResult.Success(Samples.area(alerts = listOf(alert), retrievedAtMs = clock.now)),
+        )
+        val vm = viewModel(repo)
+        val events = eventsOf(vm)
+        vm.load(Samples.norfolk)
+        advanceUntilIdle()
+        val checkedAt = clock.now
+
+        clock.advanceBy(HOUR)
+        repo.result = AreaWeatherResult.Success(Samples.area(retrievedAtMs = clock.now, alertCheck = AlertCheck.Failed))
+        vm.refresh()
+        advanceUntilIdle()
+
+        val area = vm.uiState.value.area!!
+        assertEquals(listOf(alert), area.alerts)
+        val check = area.alertCheck as AlertCheck.Checked
+        assertTrue(check.freshness.isStale)
+        assertEquals(checkedAt, check.freshness.retrievedAtMs)
+        assertFalse(events.messages().isEmpty())
+    }
+
+    @Test
+    fun `alerts that NWS has withdrawn go away`() = runTest(dispatcher) {
+        val repo = FakeWeatherRepository(AreaWeatherResult.Success(Samples.area(alerts = listOf(Samples.alert()))))
+        val vm = viewModel(repo)
+        vm.load(Samples.norfolk)
+        advanceUntilIdle()
+        repo.result = AreaWeatherResult.Success(Samples.area())
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.area!!.alerts.isEmpty())
+    }
+
+    @Test
+    fun `a severe alert warns once, not on every refresh`() = runTest(dispatcher) {
+        val vm = viewModel(
+            FakeWeatherRepository(AreaWeatherResult.Success(Samples.area(alerts = listOf(Samples.alert())))),
+        )
+        val events = eventsOf(vm)
+        vm.load(Samples.norfolk)
+        advanceUntilIdle()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(1, events.cues().count { it == FeedbackCue.Warning })
+    }
+
+    @Test
+    fun `text that is not a coordinate is refused without calling the repo`() = runTest(dispatcher) {
+        val repo = FakeWeatherRepository(success())
+        val vm = viewModel(repo)
+        assertFalse(vm.loadManual("not coordinates"))
+        advanceUntilIdle()
+        assertEquals(0, repo.callCount)
+        assertTrue(vm.loadManual("36.85, -76.28"))
+        advanceUntilIdle()
+        assertEquals(Samples.norfolk, repo.lastPoint)
+    }
+
+    @Test
+    fun `each location failure has its own status`() = runTest(dispatcher) {
+        val expected = mapOf(
+            LocationResult.PermissionDenied to LocationStatus.PermissionDenied,
+            LocationResult.ServicesDisabled to LocationStatus.ServicesDisabled,
+            LocationResult.Timeout to LocationStatus.TimedOut,
+            LocationResult.Unavailable to LocationStatus.Unavailable,
+            LocationResult.Error("x") to LocationStatus.Unavailable,
+        )
+        expected.forEach { (result, status) ->
+            val vm = viewModel(FakeWeatherRepository(success()), FakeLocationSource(true, result))
+            vm.requestDeviceLocation()
+            advanceUntilIdle()
+            assertEquals(status, vm.uiState.value.locationStatus)
+        }
     }
 
     @Test
     fun `available location triggers a load`() = runTest(dispatcher) {
-        val repo = FakeWeatherRepository(AreaWeatherResult.Success(sampleArea(false)))
-        val vm = viewModel(
-            repo,
-            location = FakeLocationSource(
-                permission = true,
-                result = LocationResult.Available(GeoPoint(36.85, -76.28)),
-            ),
-        )
+        val repo = FakeWeatherRepository(success())
+        val vm = viewModel(repo, FakeLocationSource(true, LocationResult.Available(Samples.norfolk)))
         vm.requestDeviceLocation()
         advanceUntilIdle()
         assertEquals(1, repo.callCount)
@@ -125,144 +256,186 @@ class DashboardViewModelTest {
 
     @Test
     fun `device location is auto-saved exactly once`() = runTest(dispatcher) {
-        val saved = SavedLocationRepository(FakeSavedLocationDao())
-        val repo = FakeWeatherRepository(AreaWeatherResult.Success(sampleArea(false)))
         val vm = viewModel(
-            repo,
-            location = FakeLocationSource(
-                permission = true,
-                result = LocationResult.Available(GeoPoint(36.85, -76.28)),
-            ),
-            saved = saved,
+            FakeWeatherRepository(success()),
+            FakeLocationSource(true, LocationResult.Available(Samples.norfolk)),
         )
-
-        // Two "use my location" taps for the same coordinate.
-        vm.requestDeviceLocation()
-        advanceUntilIdle()
-        vm.requestDeviceLocation()
-        advanceUntilIdle()
-
-        // Saved once (deduped on the 4-dp cache key), labelled with the NWS place name.
-        val rows = saved.getAllOnce()
-        assertEquals(1, rows.size)
-        assertEquals("Norfolk, VA", rows.first().label)
+        repeat(2) {
+            vm.requestDeviceLocation()
+            advanceUntilIdle()
+        }
+        assertEquals(listOf("Norfolk, VA"), saved.getAllOnce().map { it.label })
+        assertEquals(1, vm.uiState.value.pages.size)
     }
 
     @Test
     fun `manual load does not auto-save`() = runTest(dispatcher) {
-        val saved = SavedLocationRepository(FakeSavedLocationDao())
-        val repo = FakeWeatherRepository(AreaWeatherResult.Success(sampleArea(false)))
-        val vm = viewModel(repo, saved = saved)
-
-        vm.load(GeoPoint(36.85, -76.28)) // manual path: saveToList defaults to false
+        val vm = viewModel(FakeWeatherRepository(success()))
+        vm.load(Samples.norfolk)
         advanceUntilIdle()
-
         assertTrue(saved.getAllOnce().isEmpty())
+        assertEquals(1, vm.uiState.value.pages.size)
     }
 
     @Test
-    fun `recenter on a neighbour grid loads that cell`() = runTest(dispatcher) {
-        val repo = FakeWeatherRepository(AreaWeatherResult.Success(sampleArea(false)))
+    fun `opens on the starred location`() = runTest(dispatcher) {
+        saved.add("Norfolk", Samples.norfolk)
+        val star = saved.add("Boston", boston)
+        settings.update { it.copy(defaultLocationUid = star.uid) }
+        val repo = FakeWeatherRepository(success())
         val vm = viewModel(repo)
-
-        vm.load(GeoPoint(36.85, -76.28))
         advanceUntilIdle()
+        assertEquals(boston.toCacheKey(), vm.uiState.value.selectedKey)
+        assertEquals(boston, repo.lastPoint)
+        assertEquals(1, repo.callCount)
+        assertEquals(2, vm.uiState.value.pages.size)
+    }
 
-        // sampleArea's primary cell is AKQ 83,61 — recenter on a neighbour.
-        vm.recenterOnGrid(GridPoint("AKQ", 84, 61))
+    @Test
+    fun `falls back to the first saved location when the star is gone`() = runTest(dispatcher) {
+        settings.appSettings.value = AppSettings(defaultLocationUid = "deleted")
+        saved.add("Norfolk", Samples.norfolk)
+        val vm = viewModel(FakeWeatherRepository(success()))
         advanceUntilIdle()
+        assertEquals(Samples.norfolk.toCacheKey(), vm.uiState.value.selectedKey)
+    }
 
-        assertEquals(1, repo.gridCallCount)
-        assertEquals(GridPoint("AKQ", 84, 61), repo.lastGrid)
+    @Test
+    fun `swiping to another place loads it once`() = runTest(dispatcher) {
+        saved.add("Norfolk", Samples.norfolk)
+        saved.add("Boston", boston)
+        val repo = FakeWeatherRepository(success())
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        vm.select(boston.toCacheKey())
+        advanceUntilIdle()
+        assertEquals(boston, repo.lastPoint)
+        assertEquals(2, repo.callCount)
+        vm.select(Samples.norfolk.toCacheKey())
+        advanceUntilIdle()
+        assertEquals(2, repo.callCount)
+    }
+
+    @Test
+    fun `returning after a while refreshes quietly`() = runTest(dispatcher) {
+        saved.add("Norfolk", Samples.norfolk)
+        val repo = FakeWeatherRepository(success())
+        val vm = viewModel(repo)
+        val events = eventsOf(vm)
+        advanceUntilIdle()
+        vm.ensureFresh()
+        advanceUntilIdle()
+        assertEquals(1, repo.callCount)
+
+        clock.advanceBy(HOUR)
+        repo.result = success()
+        vm.ensureFresh()
+        advanceUntilIdle()
+        assertEquals(2, repo.callCount)
+        assertTrue(events.messages().isEmpty())
+    }
+
+    @Test
+    fun `deleting the place on screen moves to the next one`() = runTest(dispatcher) {
+        val norfolk = saved.add("Norfolk", Samples.norfolk)
+        saved.add("Boston", boston)
+        val repo = FakeWeatherRepository(success())
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        saved.delete(norfolk.id)
+        advanceUntilIdle()
+        assertEquals(boston.toCacheKey(), vm.uiState.value.selectedKey)
         assertNotNull(vm.uiState.value.area)
-        assertFalse(vm.uiState.value.isLoading)
+    }
+
+    @Test
+    fun `the saved copy shows while the network answers`() = runTest(dispatcher) {
+        val repo = FakeWeatherRepository(success())
+        repo.cached = Samples.area(origin = DataOrigin.Cache, retrievedAtMs = clock.now - HOUR)
+        repo.respond = {
+            delay(5_000)
+            repo.result
+        }
+        val vm = viewModel(repo)
+        vm.load(Samples.norfolk)
+        dispatcher.scheduler.advanceTimeBy(1_000)
+        assertTrue(vm.uiState.value.isLoading)
+        assertEquals(DataOrigin.Cache, vm.uiState.value.area!!.freshness.origin)
+        advanceUntilIdle()
+        assertEquals(DataOrigin.Network, vm.uiState.value.area!!.freshness.origin)
+    }
+
+    @Test
+    fun `a slow early answer cannot overwrite a newer one`() = runTest(dispatcher) {
+        val repo = FakeWeatherRepository(success())
+        val old = Samples.area(periods = listOf(Samples.period(temperature = 10)))
+        val new = Samples.area(periods = listOf(Samples.period(temperature = 90)))
+        var call = 0
+        repo.respond = {
+            if (call++ == 0) {
+                delay(10_000)
+                AreaWeatherResult.Success(old)
+            } else {
+                AreaWeatherResult.Success(new)
+            }
+        }
+        val vm = viewModel(repo)
+        vm.load(Samples.norfolk)
+        dispatcher.scheduler.advanceTimeBy(1_000)
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(90, vm.uiState.value.area!!.primary.current!!.temperature)
+    }
+
+    @Test
+    fun `recenter on a neighbour grid loads that cell and can go back`() = runTest(dispatcher) {
+        val repo = FakeWeatherRepository(
+            AreaWeatherResult.Success(Samples.area(alerts = listOf(Samples.alert()), retrievedAtMs = clock.now)),
+        )
+        val vm = viewModel(repo)
+        vm.load(Samples.norfolk)
+        advanceUntilIdle()
+        val home = vm.uiState.value.area
+
+        vm.recenterOnGrid(neighbor)
+        advanceUntilIdle()
+        assertEquals(1, repo.gridCallCount)
+        assertEquals(neighbor, repo.lastGrid)
+        assertTrue(vm.uiState.value.current.isRecentered)
+        assertEquals(neighbor, vm.uiState.value.area!!.metadata.grid)
+        assertEquals(home!!.alerts, vm.uiState.value.area!!.alerts)
+
+        vm.returnHome()
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.current.isRecentered)
+        assertEquals(home, vm.uiState.value.area)
+    }
+
+    @Test
+    fun `refresh while recentered stays on that square`() = runTest(dispatcher) {
+        val repo = FakeWeatherRepository(success())
+        val vm = viewModel(repo)
+        vm.load(Samples.norfolk)
+        advanceUntilIdle()
+        vm.recenterOnGrid(neighbor)
+        advanceUntilIdle()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(2, repo.gridCallCount)
+        assertTrue(repo.lastForced)
+        assertEquals(neighbor, vm.uiState.value.area!!.metadata.grid)
     }
 
     @Test
     fun `recenter is ignored before any area is loaded`() = runTest(dispatcher) {
-        val repo = FakeWeatherRepository(AreaWeatherResult.Success(sampleArea(false)))
+        val repo = FakeWeatherRepository(success())
         val vm = viewModel(repo)
-
-        vm.recenterOnGrid(GridPoint("AKQ", 84, 61)) // no load() yet
+        vm.recenterOnGrid(neighbor)
         advanceUntilIdle()
-
         assertEquals(0, repo.gridCallCount)
     }
-}
 
-private fun sampleArea(fromCache: Boolean): AreaWeather {
-    val grid = GridPoint("AKQ", 83, 61)
-    val period = ForecastPeriod(
-        number = 1, name = "This Afternoon", startTime = "", endTime = "", isDaytime = true,
-        temperature = 81, temperatureUnit = "F", probabilityOfPrecipitation = 20,
-        windSpeed = "7 mph", windDirection = "SW", shortForecast = "Sunny",
-        detailedForecast = "Sunny.", icon = "",
-    )
-    val forecast = Forecast("AKQ", 83, 61, null, null, listOf(period))
-    val meta = PointMetadata(36.85, -76.28, "AKQ", 83, 61, "Norfolk", "VA", "America/New_York")
-    val tile = WeatherTile(grid, forecast, isPrimary = true, distanceMeters = 0.0)
-    return AreaWeather(GeoPoint(36.85, -76.28), meta, forecast, listOf(tile), fromCache)
-}
-
-private class FakeWeatherRepository(private val result: AreaWeatherResult) : WeatherRepository {
-    var callCount = 0
-    var gridCallCount = 0
-    var lastGrid: GridPoint? = null
-
-    override suspend fun getAreaWeather(point: GeoPoint, radius: Int): AreaWeatherResult {
-        callCount++
-        return result
-    }
-
-    override suspend fun getAreaWeatherForGrid(
-        center: GridPoint,
-        radius: Int,
-        label: String?,
-        timeZone: String?,
-    ): AreaWeatherResult {
-        gridCallCount++
-        lastGrid = center
-        return result
-    }
-}
-
-private class FakeLocationSource(
-    private val permission: Boolean = false,
-    private val result: LocationResult = LocationResult.Unavailable,
-) : LocationSource {
-    override fun hasPermission(): Boolean = permission
-    override suspend fun currentLocation(): LocationResult = result
-}
-
-private class FakeSettings(private val radius: Int) : SettingsRepository {
-    override val userAgent: Flow<String> = flowOf("MyWeather/test")
-    override val neighborhoodRadius: Flow<Int> = flowOf(radius)
-    override suspend fun setUserAgent(value: String) = Unit
-    override suspend fun setNeighborhoodRadius(value: Int) = Unit
-}
-
-/** In-memory [SavedLocationDao] with an auto-incrementing id, like Room's. */
-private class FakeSavedLocationDao : SavedLocationDao {
-    private val store = linkedMapOf<Long, SavedLocationEntity>()
-    private var nextId = 1L
-
-    override fun observeAll(): Flow<List<SavedLocationEntity>> =
-        flowOf(store.values.sortedBy { it.createdAtEpochMs })
-
-    override suspend fun getAllOnce(): List<SavedLocationEntity> =
-        store.values.sortedBy { it.createdAtEpochMs }
-
-    override suspend fun insert(entity: SavedLocationEntity): Long {
-        val id = if (entity.id == 0L) nextId++ else entity.id
-        store[id] = entity.copy(id = id)
-        return id
-    }
-
-    override suspend fun delete(entity: SavedLocationEntity) {
-        store.remove(entity.id)
-    }
-
-    override suspend fun deleteById(id: Long) {
-        store.remove(id)
+    private companion object {
+        const val HOUR = 3_600_000L
     }
 }

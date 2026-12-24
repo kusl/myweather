@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Android 12+ backup/transfer rules. The on-device forecast cache is excluded
-  from both cloud backup and device-to-device transfer (it's just re-fetchable
-  NWS data); settings are allowed.
--->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="database" path="myweather.db" />

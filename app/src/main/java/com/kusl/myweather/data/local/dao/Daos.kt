@@ -1,10 +1,11 @@
 package com.kusl.myweather.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
+import com.kusl.myweather.data.local.entity.CacheStats
 import com.kusl.myweather.data.local.entity.ForecastCacheEntity
 import com.kusl.myweather.data.local.entity.HttpCacheEntity
 import com.kusl.myweather.data.local.entity.PointMetadataEntity
@@ -32,15 +33,6 @@ interface ForecastCacheDao {
     suspend fun deleteExpiredBefore(cutoffEpochMs: Long)
 }
 
-/**
- * DAO for the universal transport cache.
- *
- * These methods are intentionally **blocking** (not `suspend`): they are called
- * from inside [com.kusl.myweather.data.remote.HttpCacheInterceptor], which runs
- * on OkHttp's background dispatcher, never the main thread. Keeping them
- * synchronous lets the interceptor read/write the cache inline without launching
- * a coroutine mid-chain.
- */
 @Dao
 interface HttpCacheDao {
     @Query("SELECT * FROM http_cache WHERE cacheKey = :key LIMIT 1")
@@ -57,18 +49,49 @@ interface HttpCacheDao {
 }
 
 @Dao
+interface CacheMaintenanceDao {
+    @Query(
+        """
+        SELECT
+            (SELECT COUNT(*) FROM point_metadata) +
+            (SELECT COUNT(*) FROM forecast_cache) +
+            (SELECT COUNT(*) FROM http_cache) AS entries,
+            (SELECT COALESCE(SUM(LENGTH(payloadJson)), 0) FROM forecast_cache) +
+            (SELECT COALESCE(SUM(LENGTH(body)), 0) FROM http_cache) AS approxBytes
+        """,
+    )
+    fun observeStats(): Flow<CacheStats>
+
+    @Query("DELETE FROM point_metadata")
+    suspend fun clearPointMetadata()
+
+    @Query("DELETE FROM forecast_cache")
+    suspend fun clearForecasts()
+
+    @Query("DELETE FROM http_cache")
+    suspend fun clearHttp()
+
+    @Transaction
+    suspend fun clearAll() {
+        clearPointMetadata()
+        clearForecasts()
+        clearHttp()
+    }
+}
+
+@Dao
 interface SavedLocationDao {
-    @Query("SELECT * FROM saved_location ORDER BY createdAtEpochMs ASC")
+    @Query("SELECT * FROM saved_location ORDER BY createdAtEpochMs ASC, id ASC")
     fun observeAll(): Flow<List<SavedLocationEntity>>
 
-    @Query("SELECT * FROM saved_location ORDER BY createdAtEpochMs ASC")
+    @Query("SELECT * FROM saved_location ORDER BY createdAtEpochMs ASC, id ASC")
     suspend fun getAllOnce(): List<SavedLocationEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: SavedLocationEntity): Long
 
-    @Delete
-    suspend fun delete(entity: SavedLocationEntity)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAllIfAbsent(entities: List<SavedLocationEntity>): List<Long>
 
     @Query("DELETE FROM saved_location WHERE id = :id")
     suspend fun deleteById(id: Long)

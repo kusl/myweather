@@ -2,17 +2,20 @@ package com.kusl.myweather.data.location
 
 import com.kusl.myweather.core.GeoPoint
 
-/**
- * The outcome of a device-location request. Like the .NET dashboard's browser
- * bridge, the location call NEVER throws — every failure mode is a typed result
- * that maps to a distinct UI state, and manual entry is always available.
- */
 sealed interface LocationResult {
-    data class Available(val point: GeoPoint) : LocationResult
+    data class Available(
+        val point: GeoPoint,
+        val accuracyMeters: Float? = null,
+        val fixTimeMs: Long? = null,
+        val provider: String? = null,
+        val isLastKnown: Boolean = false,
+    ) : LocationResult
 
-    /** The user declined the runtime permission. */
     data object PermissionDenied : LocationResult
-
-    /** Location services are off, no provider, or no fix could be obtained. */
+    data object ServicesDisabled : LocationResult
+    data object Timeout : LocationResult
     data object Unavailable : LocationResult
+    data class Error(val reason: String) : LocationResult
 }
+
+enum class LocationReadiness { Ready, NotAsked, Denied, ServicesOff, Unavailable }

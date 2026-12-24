@@ -1,7 +1,14 @@
 package com.kusl.myweather.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,68 +16,124 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
+import com.kusl.myweather.core.GridPoint
+import com.kusl.myweather.domain.model.ForecastPeriod
 import com.kusl.myweather.domain.model.WeatherTile
+import com.kusl.myweather.domain.model.sky
+import com.kusl.myweather.domain.model.temperatureF
+import com.kusl.myweather.ui.AppIcons
+import com.kusl.myweather.ui.theme.LocalMotion
+import com.kusl.myweather.ui.theme.LocalUnits
+import com.kusl.myweather.ui.theme.Thermal
+import kotlin.math.abs
+import kotlin.math.max
 
-/**
- * Renders the neighborhood as a spatial matrix. Tiles are positioned by their
- * NWS grid X/Y (north-up), so the layout mirrors real geography; the user's own
- * cell is highlighted. Cells with no fetched forecast render as muted blanks so
- * the grid stays aligned.
- *
- * Tapping a neighbouring cell invokes [onTileSelected] — the dashboard uses this
- * to re-centre the matrix on that cell. The primary (centre) cell and empty
- * cells are not interactive.
- */
+private const val CELL_MILES = 1.55
+
 @Composable
 fun TileGrid(
     tiles: List<WeatherTile>,
+    nowMs: Long,
+    isRecentered: Boolean,
+    onTileSelected: (WeatherTile) -> Unit,
+    onReturn: () -> Unit,
     modifier: Modifier = Modifier,
-    onTileSelected: (WeatherTile) -> Unit = {},
 ) {
-    if (tiles.isEmpty()) return
-
-    val minX = tiles.minOf { it.grid.gridX }
-    val maxX = tiles.maxOf { it.grid.gridX }
-    val minY = tiles.minOf { it.grid.gridY }
-    val maxY = tiles.maxOf { it.grid.gridY }
-    val byCoord = tiles.associateBy { it.grid.gridX to it.grid.gridY }
-
-    Column(modifier.fillMaxWidth()) {
+    if (tiles.none { it.isPrimary }) return
+    val still = LocalMotion.current.reduced
+    GlassCard(modifier.fillMaxWidth()) {
+        SectionTitle("Around you")
         Text(
-            "Neighborhood",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
-        )
-        Text(
-            "Tap a surrounding cell to centre on it.",
+            text = "Each square is about ${LocalUnits.current.distance(CELL_MILES)} across. Tap one to see the weather there.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 4.dp, bottom = 12.dp),
         )
-        // Rows from north (max Y) down to south (min Y).
-        for (y in maxY downTo minY) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                for (x in minX..maxX) {
-                    val tile = byCoord[x to y]
-                    // Only filled, non-primary cells are tappable.
-                    val onClick: (() -> Unit)? =
-                        tile?.takeIf { it.forecast?.current != null && !it.isPrimary }
-                            ?.let { t -> { onTileSelected(t) } }
-                    TileCell(tile = tile, onClick = onClick, modifier = Modifier.weight(1f))
+        AnimatedVisibility(visible = isRecentered) {
+            AssistChip(
+                onClick = onReturn,
+                label = { Text("Back to original location") },
+                leadingIcon = { Icon(AppIcons.LocationOn, contentDescription = null) },
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+        CompassLabel("N")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CompassLabel("W", Modifier.padding(end = 6.dp))
+            Crossfade(
+                targetState = tiles,
+                animationSpec = tween(if (still) 120 else 350),
+                modifier = Modifier.weight(1f),
+                label = "neighborhood",
+            ) { shown -> Matrix(shown, nowMs, onTileSelected) }
+            CompassLabel("E", Modifier.padding(start = 6.dp))
+        }
+        CompassLabel("S")
+    }
+}
+
+@Composable
+private fun CompassLabel(text: String, modifier: Modifier = Modifier) {
+    val placement = if (text == "N" || text == "S") modifier.fillMaxWidth().padding(vertical = 4.dp) else modifier
+    Box(placement, contentAlignment = Alignment.Center) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun Matrix(
+    tiles: List<WeatherTile>,
+    nowMs: Long,
+    onTileSelected: (WeatherTile) -> Unit,
+) {
+    val center = tiles.first { it.isPrimary }.grid
+    val reach = tiles.maxOf { max(abs(it.grid.gridX - center.gridX), abs(it.grid.gridY - center.gridY)) }.coerceAtLeast(1)
+    val columns = center.gridX - reach..center.gridX + reach
+    val rows = center.gridY + reach downTo center.gridY - reach
+    val byCell = remember(tiles) { tiles.associateBy { it.grid.gridX to it.grid.gridY } }
+    val density = columns.count()
+    val gap = if (density > 5) 4.dp else 8.dp
+    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+        for (y in rows) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                for (x in columns) {
+                    val tile = byCell[x to y]
+                    val period = tile?.forecast?.currentAt(nowMs)
+                    if (tile == null || period == null) {
+                        EmptyCell(Modifier.weight(1f))
+                    } else {
+                        TileCell(
+                            tile = tile,
+                            period = period,
+                            direction = directionFrom(center, tile.grid),
+                            density = density,
+                            onSelected = { onTileSelected(tile) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }
@@ -78,75 +141,98 @@ fun TileGrid(
 }
 
 @Composable
+private fun EmptyCell(modifier: Modifier) {
+    Box(
+        modifier
+            .aspectRatio(1f)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)),
+    )
+}
+
+@Composable
 private fun TileCell(
-    tile: WeatherTile?,
-    onClick: (() -> Unit)?,
-    modifier: Modifier = Modifier,
+    tile: WeatherTile,
+    period: ForecastPeriod,
+    direction: String,
+    density: Int,
+    onSelected: () -> Unit,
+    modifier: Modifier,
 ) {
-    val period = tile?.forecast?.current
-    val isPrimary = tile?.isPrimary == true
-
-    if (tile == null || period == null) {
-        Surface(
-            modifier = modifier.aspectRatio(1f),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            shape = MaterialTheme.shapes.medium,
-        ) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(
-                    "\u2014",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        return
+    val units = LocalUnits.current
+    val interactions = remember { MutableInteractionSource() }
+    val shape = if (density > 5) MaterialTheme.shapes.small else MaterialTheme.shapes.medium
+    val heat = Thermal.color(period.temperatureF)
+    val tint by animateColorAsState(heat.copy(alpha = if (tile.isPrimary) 0.46f else 0.30f), label = "tile tint")
+    val accent = MaterialTheme.colorScheme.primary
+    val chance = period.probabilityOfPrecipitation?.takeIf { it > 0 }
+    val spoken = buildString {
+        append(if (tile.isPrimary) "Center" else direction)
+        append(", ").append(units.temperature(period.temperatureF)).append(", ").append(period.shortForecast)
+        if (chance != null) append(", $chance percent chance of precipitation")
     }
-
-    val container =
-        if (isPrimary) MaterialTheme.colorScheme.tertiaryContainer
-        else MaterialTheme.colorScheme.secondaryContainer
-    val onContainer =
-        if (isPrimary) MaterialTheme.colorScheme.onTertiaryContainer
-        else MaterialTheme.colorScheme.onSecondaryContainer
-
-    val cellModifier =
-        if (onClick != null) {
-            modifier.aspectRatio(1f).clickable(onClickLabel = "Center on this cell") { onClick() }
-        } else {
-            modifier.aspectRatio(1f)
-        }
-
-    Card(
-        modifier = cellModifier,
-        colors = CardDefaults.cardColors(containerColor = container),
-        border = if (isPrimary) BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary) else null,
+    val outline = if (tile.isPrimary) {
+        Modifier
+            .shadow(10.dp, shape, ambientColor = accent, spotColor = accent)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .border(BorderStroke(2.dp, accent), shape)
+    } else {
+        Modifier.clip(shape).border(1.dp, heat.copy(alpha = 0.55f), shape)
+    }
+    Column(
+        modifier = modifier
+            .aspectRatio(1f)
+            .springyPress(interactions)
+            .then(outline)
+            .background(tint)
+            .clickable(
+                interactionSource = interactions,
+                indication = ripple(),
+                enabled = !tile.isPrimary,
+                onClick = onSelected,
+            )
+            .clearAndSetSemantics {
+                contentDescription = spoken
+                selected = tile.isPrimary
+                if (!tile.isPrimary) {
+                    role = Role.Button
+                    onClick(label = "Center on this square") {
+                        onSelected()
+                        true
+                    }
+                }
+            }
+            .padding(2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
+        if (density <= 5) WeatherGlyph(period.sky, if (density <= 3) 32.dp else 20.dp)
+        Text(
+            text = units.degrees(period.temperatureF),
+            style = if (density <= 3) MaterialTheme.typography.titleLarge else MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+        )
+        if (density <= 3 && chance != null) {
             Text(
-                text = "${period.temperature}\u00B0",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = onContainer,
-            )
-            Text(
-                text = period.shortForecast,
+                text = "$chance%",
                 style = MaterialTheme.typography.labelSmall,
-                color = onContainer,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            period.probabilityOfPrecipitation?.takeIf { it > 0 }?.let {
-                Text(
-                    "$it%",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = onContainer,
-                )
-            }
         }
     }
+}
+
+private fun directionFrom(center: GridPoint, cell: GridPoint): String {
+    val vertical = when {
+        cell.gridY > center.gridY -> "North"
+        cell.gridY < center.gridY -> "South"
+        else -> ""
+    }
+    val horizontal = when {
+        cell.gridX > center.gridX -> "east"
+        cell.gridX < center.gridX -> "west"
+        else -> ""
+    }
+    return (vertical + horizontal).replaceFirstChar(Char::uppercase)
 }
