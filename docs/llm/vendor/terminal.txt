@@ -259,4 +259,456 @@ D  app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 real	0m5.629s
 user	0m2.587s
 sys	0m3.785s
+kushal@fedora:~/src/kotlin/myweather$ time git pull --rebase origin sky-overhaul
+From github.com:kusl/myweather
+ * branch            sky-overhaul -> FETCH_HEAD
+Updating 5b9164e..d9867d5
+Fast-forward
+ .github/workflows/build_apk.yml                                                    |    47 +-
+ .github/workflows/ci.yml                                                           |    21 +-
+ .github/workflows/instrumented-tests.yml                                           |     9 +-
+ README.md                                                                          |   145 +-
+ app/README.md                                                                      |    43 +-
+ app/build.gradle.kts                                                               |    62 +-
+ app/schemas/com.kusl.myweather.data.local.WeatherDatabase/2.json                   |     6 +-
+ app/schemas/com.kusl.myweather.data.local.WeatherDatabase/3.json                   |   281 ++
+ app/src/androidTest/java/com/kusl/myweather/data/local/MigrationTest.kt            |   112 +
+ app/src/androidTest/java/com/kusl/myweather/data/local/WeatherDaoTest.kt           |   155 +-
+ app/src/main/AndroidManifest.xml                                                   |    16 +-
+ app/src/main/java/com/kusl/myweather/MainActivity.kt                               |    38 +-
+ app/src/main/java/com/kusl/myweather/core/Attempt.kt                               |    12 +
+ app/src/main/java/com/kusl/myweather/core/ChartGeometry.kt                         |    38 +
+ app/src/main/java/com/kusl/myweather/core/Comfort.kt                               |    41 +
+ app/src/main/java/com/kusl/myweather/core/GeoPoint.kt                              |    77 +-
+ app/src/main/java/com/kusl/myweather/core/Telemetry.kt                             |   161 +-
+ app/src/main/java/com/kusl/myweather/core/Units.kt                                 |    74 +
+ app/src/main/java/com/kusl/myweather/core/UtcTimestamp.kt                          |    31 +
+ app/src/main/java/com/kusl/myweather/core/Uuid7.kt                                 |    71 +
+ app/src/main/java/com/kusl/myweather/core/WeatherCondition.kt                      |    96 +
+ app/src/main/java/com/kusl/myweather/core/WeatherTimeFormatter.kt                  |   143 +
+ app/src/main/java/com/kusl/myweather/data/SavedLocationRepository.kt               |    71 +-
+ app/src/main/java/com/kusl/myweather/data/WeatherRepositoryImpl.kt                 |   546 ++-
+ app/src/main/java/com/kusl/myweather/data/backup/BackupFileGateway.kt              |    51 +
+ app/src/main/java/com/kusl/myweather/data/backup/SavedLocationBackupService.kt     |   122 +
+ app/src/main/java/com/kusl/myweather/data/cache/CacheManager.kt                    |    15 +
+ app/src/main/java/com/kusl/myweather/data/local/Migrations.kt                      |    82 +
+ app/src/main/java/com/kusl/myweather/data/local/WeatherDatabase.kt                 |    14 +-
+ app/src/main/java/com/kusl/myweather/data/local/dao/Daos.kt                        |    51 +-
+ app/src/main/java/com/kusl/myweather/data/local/entity/Entities.kt                 |    30 +-
+ app/src/main/java/com/kusl/myweather/data/location/LocationProvider.kt             |   157 +-
+ app/src/main/java/com/kusl/myweather/data/location/LocationResult.kt               |    21 +-
+ app/src/main/java/com/kusl/myweather/data/location/LocationSource.kt               |     9 +-
+ app/src/main/java/com/kusl/myweather/data/location/ProviderRace.kt                 |    33 +
+ app/src/main/java/com/kusl/myweather/data/mapper/NwsMappers.kt                     |   131 +-
+ app/src/main/java/com/kusl/myweather/data/network/ConnectivityObserver.kt          |    48 +
+ app/src/main/java/com/kusl/myweather/data/remote/CacheMetadata.kt                  |    20 +
+ app/src/main/java/com/kusl/myweather/data/remote/HttpCacheInterceptor.kt           |   273 +-
+ app/src/main/java/com/kusl/myweather/data/remote/NwsApi.kt                         |    30 +-
+ app/src/main/java/com/kusl/myweather/data/remote/UserAgentProvider.kt              |    50 +-
+ app/src/main/java/com/kusl/myweather/data/settings/AppSettings.kt                  |    17 +
+ app/src/main/java/com/kusl/myweather/data/settings/SettingsRepository.kt           |     7 +-
+ app/src/main/java/com/kusl/myweather/data/settings/SettingsRepositoryImpl.kt       |    99 +-
+ app/src/main/java/com/kusl/myweather/di/AppContainer.kt                            |    61 +-
+ app/src/main/java/com/kusl/myweather/domain/WeatherRepository.kt                   |    28 +-
+ app/src/main/java/com/kusl/myweather/domain/model/AreaWeather.kt                   |    96 +
+ app/src/main/java/com/kusl/myweather/domain/model/BackupOutcome.kt                 |    15 +
+ app/src/main/java/com/kusl/myweather/domain/model/CurrentObservation.kt            |    40 +
+ app/src/main/java/com/kusl/myweather/domain/model/Forecast.kt                      |   149 +-
+ app/src/main/java/com/kusl/myweather/domain/model/SavedLocation.kt                 |     4 +-
+ app/src/main/java/com/kusl/myweather/domain/model/WeatherAlert.kt                  |    57 +
+ app/src/main/java/com/kusl/myweather/ui/AppIcons.kt                                |    38 +-
+ app/src/main/java/com/kusl/myweather/ui/MyWeatherRoot.kt                           |   154 +-
+ app/src/main/java/com/kusl/myweather/ui/backup/BackupLaunchers.kt                  |    39 +
+ app/src/main/java/com/kusl/myweather/ui/backup/BackupViewModel.kt                  |    47 +
+ app/src/main/java/com/kusl/myweather/ui/components/AlertsBanner.kt                 |   307 +-
+ app/src/main/java/com/kusl/myweather/ui/components/AmbientSky.kt                   |   256 ++
+ app/src/main/java/com/kusl/myweather/ui/components/Clock.kt                        |    26 +
+ app/src/main/java/com/kusl/myweather/ui/components/ConditionsGrid.kt               |   200 ++
+ app/src/main/java/com/kusl/myweather/ui/components/CoordinateField.kt              |    42 +
+ app/src/main/java/com/kusl/myweather/ui/components/ForecastCard.kt                 |   264 +-
+ app/src/main/java/com/kusl/myweather/ui/components/Gauges.kt                       |    99 +
+ app/src/main/java/com/kusl/myweather/ui/components/Glass.kt                        |   120 +
+ app/src/main/java/com/kusl/myweather/ui/components/HourlyChart.kt                  |   336 ++
+ app/src/main/java/com/kusl/myweather/ui/components/LocationSourcesCard.kt          |    88 +
+ app/src/main/java/com/kusl/myweather/ui/components/PeriodDetailSheet.kt            |   202 +-
+ app/src/main/java/com/kusl/myweather/ui/components/ReadinessChips.kt               |    52 +
+ app/src/main/java/com/kusl/myweather/ui/components/ShimmerPlaceholder.kt           |    80 +
+ app/src/main/java/com/kusl/myweather/ui/components/TileGrid.kt                     |   298 +-
+ app/src/main/java/com/kusl/myweather/ui/components/WeatherAtmosphere.kt            |   120 +
+ app/src/main/java/com/kusl/myweather/ui/components/WeatherExtras.kt                |   208 --
+ app/src/main/java/com/kusl/myweather/ui/components/WeatherGlyphs.kt                |   211 ++
+ app/src/main/java/com/kusl/myweather/ui/components/WeatherIcons.kt                 |    30 +
+ app/src/main/java/com/kusl/myweather/ui/components/WeatherToast.kt                 |    60 +
+ app/src/main/java/com/kusl/myweather/ui/dashboard/CoordinateSheet.kt               |    52 +
+ app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardContent.kt              |   182 +
+ app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardScreen.kt               |   444 ++-
+ app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardTopBar.kt               |   254 ++
+ app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardUiState.kt              |    36 +-
+ app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardViewModel.kt            |   399 ++-
+ app/src/main/java/com/kusl/myweather/ui/dashboard/WelcomeHero.kt                   |   113 +
+ app/src/main/java/com/kusl/myweather/ui/feedback/AndroidHaptics.kt                 |    57 +
+ app/src/main/java/com/kusl/myweather/ui/feedback/ToneSynthesizer.kt                |   104 +
+ app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedback.kt                |    11 +
+ app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedbackController.kt      |    41 +
+ app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedbackPlayer.kt          |    71 +
+ app/src/main/java/com/kusl/myweather/ui/locations/LocationsScreen.kt               |   342 +-
+ app/src/main/java/com/kusl/myweather/ui/locations/LocationsViewModel.kt            |    99 +-
+ app/src/main/java/com/kusl/myweather/ui/settings/DiagnosticsCard.kt                |   109 +
+ app/src/main/java/com/kusl/myweather/ui/settings/SettingsScreen.kt                 |   434 ++-
+ app/src/main/java/com/kusl/myweather/ui/settings/SettingsViewModel.kt              |    48 +-
+ app/src/main/java/com/kusl/myweather/ui/theme/Color.kt                             |    92 +-
+ app/src/main/java/com/kusl/myweather/ui/theme/Sky.kt                               |    66 +
+ app/src/main/java/com/kusl/myweather/ui/theme/Theme.kt                             |   124 +-
+ app/src/main/java/com/kusl/myweather/ui/theme/Thermal.kt                           |    26 +
+ app/src/main/java/com/kusl/myweather/ui/theme/Tokens.kt                            |    82 +
+ app/src/main/java/com/kusl/myweather/ui/theme/Type.kt                              |    33 +-
+ app/src/main/res/{mipmap-anydpi-v26 => mipmap-anydpi}/ic_launcher.xml              |     0
+ app/src/main/res/{mipmap-anydpi-v26 => mipmap-anydpi}/ic_launcher_round.xml        |     0
+ app/src/main/res/values-night/colors.xml                                           |     4 +
+ app/src/main/res/values-night/themes.xml                                           |    11 +-
+ app/src/main/res/values/colors.xml                                                 |     4 +
+ app/src/main/res/values/strings.xml                                                |    24 +-
+ app/src/main/res/values/themes.xml                                                 |    19 +-
+ app/src/main/res/xml/backup_rules.xml                                              |     5 -
+ app/src/main/res/xml/data_extraction_rules.xml                                     |     5 -
+ app/src/test/java/com/kusl/myweather/core/ChartGeometryTest.kt                     |    50 +
+ app/src/test/java/com/kusl/myweather/core/ComfortTest.kt                           |    32 +
+ app/src/test/java/com/kusl/myweather/core/GeoPointTest.kt                          |    27 +-
+ app/src/test/java/com/kusl/myweather/core/TelemetryTest.kt                         |    79 +-
+ app/src/test/java/com/kusl/myweather/core/UnitFormatterTest.kt                     |    71 +
+ app/src/test/java/com/kusl/myweather/core/UtcTimestampTest.kt                      |    48 +
+ app/src/test/java/com/kusl/myweather/core/Uuid7GeneratorTest.kt                    |    69 +
+ app/src/test/java/com/kusl/myweather/core/WeatherConditionTest.kt                  |    95 +
+ app/src/test/java/com/kusl/myweather/core/WeatherTimeFormatterTest.kt              |   120 +
+ app/src/test/java/com/kusl/myweather/data/SavedLocationRepositoryTest.kt           |    77 +-
+ app/src/test/java/com/kusl/myweather/data/WeatherRepositoryTest.kt                 |   417 ++-
+ app/src/test/java/com/kusl/myweather/data/backup/SavedLocationBackupServiceTest.kt |   139 +
+ app/src/test/java/com/kusl/myweather/data/location/ProviderRaceTest.kt             |    62 +
+ app/src/test/java/com/kusl/myweather/data/mapper/NwsMapperTest.kt                  |   127 +-
+ app/src/test/java/com/kusl/myweather/data/remote/HttpCacheInterceptorTest.kt       |   232 ++
+ app/src/test/java/com/kusl/myweather/data/remote/UserAgentRulesTest.kt             |    39 +
+ app/src/test/java/com/kusl/myweather/domain/AreaWeatherTest.kt                     |   123 +
+ app/src/test/java/com/kusl/myweather/testing/FakeLocationSource.kt                 |    12 +
+ app/src/test/java/com/kusl/myweather/testing/FakeSavedLocationDao.kt               |    31 +
+ app/src/test/java/com/kusl/myweather/testing/FakeSettingsRepository.kt             |    23 +
+ app/src/test/java/com/kusl/myweather/testing/FakeWeatherRepository.kt              |    44 +
+ app/src/test/java/com/kusl/myweather/testing/MutableTimeSource.kt                  |    11 +
+ app/src/test/java/com/kusl/myweather/testing/Samples.kt                            |   119 +
+ app/src/test/java/com/kusl/myweather/ui/backup/BackupOutcomeTextTest.kt            |    31 +
+ app/src/test/java/com/kusl/myweather/ui/dashboard/DashboardViewModelTest.kt        |   467 ++-
+ app/src/test/java/com/kusl/myweather/ui/feedback/ToneSynthesizerTest.kt            |    77 +
+ app/src/test/java/com/kusl/myweather/ui/locations/LocationsViewModelTest.kt        |   131 +
+ build.gradle.kts                                                                   |     4 -
+ docs/ARCHITECTURE.md                                                               |   192 +-
+ docs/CACHING.md                                                                    |   276 +-
+ docs/PRIVACY.md                                                                    |    62 +-
+ docs/llm/dump.txt                                                                  | 21484 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----------------------------------
+ docs/llm/vendor/build.txt                                                          |   256 ++
+ docs/llm/vendor/claude/prompts/1.md                                                |   236 ++
+ docs/llm/vendor/output.txt                                                         | 21484 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----------------------------------
+ docs/llm/vendor/terminal.txt                                                       |   272 +-
+ gradle.properties                                                                  |    23 +-
+ gradle/libs.versions.toml                                                          |    34 +-
+ 145 files changed, 41740 insertions(+), 15910 deletions(-)
+ create mode 100644 app/schemas/com.kusl.myweather.data.local.WeatherDatabase/3.json
+ create mode 100644 app/src/androidTest/java/com/kusl/myweather/data/local/MigrationTest.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/core/Attempt.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/core/ChartGeometry.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/core/Comfort.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/core/Units.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/core/UtcTimestamp.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/core/Uuid7.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/core/WeatherCondition.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/core/WeatherTimeFormatter.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/data/backup/BackupFileGateway.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/data/backup/SavedLocationBackupService.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/data/cache/CacheManager.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/data/local/Migrations.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/data/location/ProviderRace.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/data/network/ConnectivityObserver.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/data/remote/CacheMetadata.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/data/settings/AppSettings.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/domain/model/AreaWeather.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/domain/model/BackupOutcome.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/domain/model/CurrentObservation.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/domain/model/WeatherAlert.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/backup/BackupLaunchers.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/backup/BackupViewModel.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/AmbientSky.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/Clock.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/ConditionsGrid.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/CoordinateField.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/Gauges.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/Glass.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/HourlyChart.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/LocationSourcesCard.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/ReadinessChips.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/ShimmerPlaceholder.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/WeatherAtmosphere.kt
+ delete mode 100644 app/src/main/java/com/kusl/myweather/ui/components/WeatherExtras.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/WeatherGlyphs.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/WeatherIcons.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/components/WeatherToast.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/dashboard/CoordinateSheet.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardContent.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardTopBar.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/dashboard/WelcomeHero.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/feedback/AndroidHaptics.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/feedback/ToneSynthesizer.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedback.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedbackController.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedbackPlayer.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/settings/DiagnosticsCard.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/theme/Sky.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/theme/Thermal.kt
+ create mode 100644 app/src/main/java/com/kusl/myweather/ui/theme/Tokens.kt
+ rename app/src/main/res/{mipmap-anydpi-v26 => mipmap-anydpi}/ic_launcher.xml (100%)
+ rename app/src/main/res/{mipmap-anydpi-v26 => mipmap-anydpi}/ic_launcher_round.xml (100%)
+ create mode 100644 app/src/main/res/values-night/colors.xml
+ create mode 100644 app/src/main/res/values/colors.xml
+ create mode 100644 app/src/test/java/com/kusl/myweather/core/ChartGeometryTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/core/ComfortTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/core/UnitFormatterTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/core/UtcTimestampTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/core/Uuid7GeneratorTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/core/WeatherConditionTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/core/WeatherTimeFormatterTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/data/backup/SavedLocationBackupServiceTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/data/location/ProviderRaceTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/data/remote/HttpCacheInterceptorTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/data/remote/UserAgentRulesTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/domain/AreaWeatherTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/testing/FakeLocationSource.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/testing/FakeSavedLocationDao.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/testing/FakeSettingsRepository.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/testing/FakeWeatherRepository.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/testing/MutableTimeSource.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/testing/Samples.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/ui/backup/BackupOutcomeTextTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/ui/feedback/ToneSynthesizerTest.kt
+ create mode 100644 app/src/test/java/com/kusl/myweather/ui/locations/LocationsViewModelTest.kt
+ create mode 100644 docs/llm/vendor/build.txt
+
+real	0m0.618s
+user	0m0.046s
+sys	0m0.036s
+kushal@fedora:~/src/kotlin/myweather$ cd /home/kushal/src/kotlin/myweather && git status && { time ./gradlew :app:testDebugUnitTest; time ./gradlew :app:lintDebug; time ./gradlew :app:assembleDebug; time ./gradlew :app:assembleRelease; grep -H identityHash app/schemas/*/*.json; git status --short; } 2>&1 | tee docs/llm/vendor/build.txt; time bash /home/kushal/src/kotlin/myweather/export.sh > /home/kushal/src/kotlin/myweather/docs/llm/vendor/output.txt
+On branch main
+Your branch is ahead of 'origin/main' by 10 commits.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+Reusing configuration cache.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:compressDebugJavaRes UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:kspDebugUnitTestKotlin UP-TO-DATE
+> Task :app:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:compressDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:extractDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:testDebugUnitTest UP-TO-DATE
+
+BUILD SUCCESSFUL in 644ms
+29 actionable tasks: 29 up-to-date
+Configuration cache entry reused.
+
+real	0m0.730s
+user	0m0.836s
+sys	0m0.093s
+Reusing configuration cache.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:generateDebugUnitTestLintModel UP-TO-DATE
+> Task :app:generateDebugLintReportModel UP-TO-DATE
+> Task :app:generateDebugAndroidTestLintModel UP-TO-DATE
+> Task :app:lintAnalyzeDebugAndroidTest UP-TO-DATE
+> Task :app:lintAnalyzeDebugUnitTest UP-TO-DATE
+> Task :app:lintAnalyzeDebug UP-TO-DATE
+> Task :app:lintReportDebug UP-TO-DATE
+> Task :app:lintDebug
+
+BUILD SUCCESSFUL in 562ms
+30 actionable tasks: 1 executed, 29 up-to-date
+Configuration cache entry reused.
+
+real	0m0.620s
+user	0m0.908s
+sys	0m0.118s
+Calculating task graph as configuration cache cannot be reused because file 'gradle/libs.versions.toml' has changed.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:compressDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:dexBuilderDebug UP-TO-DATE
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:packageDebug UP-TO-DATE
+> Task :app:assembleDebug UP-TO-DATE
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+
+BUILD SUCCESSFUL in 1s
+39 actionable tasks: 39 up-to-date
+Configuration cache entry stored.
+
+real	0m1.150s
+user	0m0.920s
+sys	0m0.116s
+Reusing configuration cache.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :app:writeReleaseAppMetadata UP-TO-DATE
+> Task :app:generateReleaseBuildConfig UP-TO-DATE
+> Task :app:validateSigningRelease UP-TO-DATE
+> Task :app:writeReleaseSigningConfigVersions UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :app:processReleaseNavigationResources UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:mergeReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:compressReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs UP-TO-DATE
+> Task :app:compileReleaseNavigationResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:stripReleaseDebugSymbols UP-TO-DATE
+> Task :app:extractReleaseNativeSymbolTables UP-TO-DATE
+> Task :app:generateReleaseRFile UP-TO-DATE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :app:processReleaseManifest UP-TO-DATE
+> Task :app:collectReleaseDependencies UP-TO-DATE
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :app:sdkReleaseDependencyData UP-TO-DATE
+> Task :app:kspReleaseKotlin UP-TO-DATE
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :app:processReleaseResources UP-TO-DATE
+> Task :app:compileReleaseKotlin UP-TO-DATE
+> Task :app:compressReleaseJavaRes UP-TO-DATE
+> Task :app:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :app:expandReleaseArtProfileWildcards UP-TO-DATE
+> Task :app:mergeReleaseJavaResource UP-TO-DATE
+> Task :app:produceReleaseComposeMapping UP-TO-DATE
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:generateReleaseLintVitalReportModel UP-TO-DATE
+> Task :app:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :app:lintVitalReportRelease UP-TO-DATE
+> Task :app:lintVitalRelease
+> Task :app:minifyReleaseWithR8 UP-TO-DATE
+> Task :app:mergeReleaseComposeMapping UP-TO-DATE
+> Task :app:convertShrunkResourcesToBinaryRelease UP-TO-DATE
+> Task :app:compileReleaseArtProfile UP-TO-DATE
+> Task :app:optimizeReleaseResources UP-TO-DATE
+> Task :app:packageRelease
+> Task :app:assembleRelease
+> Task :app:createReleaseApkListingFileRedirect UP-TO-DATE
+
+BUILD SUCCESSFUL in 596ms
+53 actionable tasks: 4 executed, 49 up-to-date
+Configuration cache entry reused.
+
+real	0m0.660s
+user	0m0.914s
+sys	0m0.125s
+app/schemas/com.kusl.myweather.data.local.WeatherDatabase/1.json:    "identityHash": "939fad4a7f99113cc4a542a45aed1b9a",
+app/schemas/com.kusl.myweather.data.local.WeatherDatabase/2.json:    "identityHash": "91bec278b054fced7108fbf4bae758e4",
+app/schemas/com.kusl.myweather.data.local.WeatherDatabase/3.json:    "identityHash": "432799dc800988903ba75f7d5103d5f4",
+ M docs/llm/vendor/build.txt
+
+real	0m5.290s
+user	0m2.453s
+sys	0m3.555s
 kushal@fedora:~/src/kotlin/myweather$ 

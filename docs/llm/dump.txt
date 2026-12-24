@@ -7,7 +7,7 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-24T03:58:08-05:00
+  Generated at   : 2026-12-24T04:07:20-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
@@ -16,29 +16,19 @@ DUMP METADATA
 REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/kotlin/myweather
-  Branch         : sky-overhaul
-  Commit (full)  : 18ea61c00ea95a3df8f75d1a5d828869b5b92438
-  Commit (short) : 18ea61c
-  Commit date    : 2026-12-24 03:48:18 -0500
-  Commit message : add prompt
+  Branch         : main
+  Commit (full)  : 36655b9a5c34270716d23ddbdb750738a7bbef89
+  Commit (short) : 36655b9
+  Commit date    : 2026-12-24 04:07:05 -0500
+  Commit message : add claude response
   Remote origin  : git@github.com:kusl/myweather.git
   Files included : 163
   Excluded path  : docs/llm/
 
 GIT WORKING TREE STATUS (first 20 lines)
 ═════════════════════════════════════════════════════════════════════════════════
- M app/README.md
- M app/build.gradle.kts
- M app/src/main/AndroidManifest.xml
-D  app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-D  app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
- M build.gradle.kts
  M docs/llm/vendor/build.txt
- M docs/llm/vendor/claude/prompts/1.md
  M docs/llm/vendor/output.txt
- M gradle.properties
- M gradle/libs.versions.toml
-?? app/src/main/res/mipmap-anydpi/
 
 ################################################################################
 # FILE: export.sh  [THIS SCRIPT — included for full context]
@@ -653,14 +643,14 @@ mv -f "$TMP_FILE" "$OUTPUT_FILE"
   Relative path:         app/build.gradle.kts
   Absolute path:         /home/kushal/src/kotlin/myweather/app/build.gradle.kts
   Size:                  5.3 KiB (5472 bytes)
-  Last modified:         2026-12-24 03:51:50.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.737630635 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122740540
+  Inode:                 122759593
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               3efb041fef5ccfc70a08d044b6be77c5b897d8060d2e9ddc29c086ddac5543b5
-  Last git commit:       d630b86 2026-12-24 03:41:53 -0500 add claude response
+  Last git commit:       d9867d5 2026-12-24 04:01:01 -0500 add claude response
 
 --- CONTENT ---
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -900,14 +890,14 @@ dependencies {
   Relative path:         app/README.md
   Absolute path:         /home/kushal/src/kotlin/myweather/app/README.md
   Size:                  3.4 KiB (3487 bytes)
-  Last modified:         2026-12-24 03:52:12.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.737524285 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122740539
+  Inode:                 122759592
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               187bec42840ffc01c46f226c3c974febd65bb2974f57f8044be61e5a0fbcba9e
-  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
+  Last git commit:       d9867d5 2026-12-24 04:01:01 -0500 add claude response
 
 --- CONTENT ---
 # `:app` module
@@ -1185,10 +1175,10 @@ by package structure and interface seams rather than by module boundaries.
   Relative path:         app/schemas/com.kusl.myweather.data.local.WeatherDatabase/2.json
   Absolute path:         /home/kushal/src/kotlin/myweather/app/schemas/com.kusl.myweather.data.local.WeatherDatabase/2.json
   Size:                  7.6 KiB (7883 bytes)
-  Last modified:         2026-12-23 22:41:32.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.737763546 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718987
+  Inode:                 122759594
   Hard links:            1
   MIME type:             application/json
   SHA-256:               fe4171133068a011f11ec45d4cf30988629bd5474d615c485fff0acce2655045
@@ -1464,10 +1454,10 @@ by package structure and interface seams rather than by module boundaries.
   Relative path:         app/schemas/com.kusl.myweather.data.local.WeatherDatabase/3.json
   Absolute path:         /home/kushal/src/kotlin/myweather/app/schemas/com.kusl.myweather.data.local.WeatherDatabase/3.json
   Size:                  8.3 KiB (8548 bytes)
-  Last modified:         2026-12-23 22:41:32.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.737824671 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718988
+  Inode:                 122759595
   Hard links:            1
   MIME type:             application/json
   SHA-256:               e0235d8bdafe6794349b269affb664fbbb3ddd2eb6fdb6dd431842283463e406
@@ -1765,10 +1755,10 @@ by package structure and interface seams rather than by module boundaries.
   Relative path:         app/src/androidTest/java/com/kusl/myweather/data/local/MigrationTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/androidTest/java/com/kusl/myweather/data/local/MigrationTest.kt
   Size:                  4.5 KiB (4688 bytes)
-  Last modified:         2026-12-23 22:54:38.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.737937213 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718989
+  Inode:                 122759596
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               b5ba99c5cb99ae9c4038aaa1cee31e220dabcd2eab4253657e01ae9ca77d77c3
@@ -1898,10 +1888,10 @@ class MigrationTest {
   Relative path:         app/src/androidTest/java/com/kusl/myweather/data/local/WeatherDaoTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/androidTest/java/com/kusl/myweather/data/local/WeatherDaoTest.kt
   Size:                  5.8 KiB (6004 bytes)
-  Last modified:         2026-12-23 22:54:38.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738056267 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718990
+  Inode:                 122759597
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               fa5e430dc49c8836903836437cf5894fe13fa691a9566dedf4d9c0022463cb03
@@ -2087,14 +2077,14 @@ class WeatherDaoTest {
   Relative path:         app/src/main/AndroidManifest.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/AndroidManifest.xml
   Size:                  1.3 KiB (1391 bytes)
-  Last modified:         2026-12-24 03:51:50.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738165793 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122740541
+  Inode:                 122759598
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               494392923685f5a9da6e5b9574fecf070e96d3a8dc9c03518a95c8612325cf5d
-  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
+  Last git commit:       d9867d5 2026-12-24 04:01:01 -0500 add claude response
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -2144,10 +2134,10 @@ class WeatherDaoTest {
   Relative path:         app/src/main/java/com/kusl/myweather/core/Attempt.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/core/Attempt.kt
   Size:                  322 B (322 bytes)
-  Last modified:         2026-12-23 21:57:28.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738363907 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718993
+  Inode:                 122759600
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4ae92f29e6a3e0e6655cedc8a7917c0b1c8fa738e54857d0bfdbbb1e5ed650ac
@@ -2177,10 +2167,10 @@ inline fun <T> attempt(block: () -> T): Result<T> =
   Relative path:         app/src/main/java/com/kusl/myweather/core/ChartGeometry.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/core/ChartGeometry.kt
   Size:                  1.3 KiB (1390 bytes)
-  Last modified:         2026-12-23 22:53:27.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738418439 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718994
+  Inode:                 122759601
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               700a6f655127667f4b0e4146fbd6e0bfefa3629be9be69d0f617044970837f13
@@ -2236,10 +2226,10 @@ class ChartGeometry(
   Relative path:         app/src/main/java/com/kusl/myweather/core/Comfort.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/core/Comfort.kt
   Size:                  1.1 KiB (1170 bytes)
-  Last modified:         2026-12-23 21:57:28.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738470337 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718995
+  Inode:                 122759602
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               2c7af12be3c9d221d0aaa6179508f1aa625f21ea2f9594228672d32775261840
@@ -2298,10 +2288,10 @@ object Compass {
   Relative path:         app/src/main/java/com/kusl/myweather/core/GeoPoint.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/core/GeoPoint.kt
   Size:                  2.8 KiB (2919 bytes)
-  Last modified:         2026-12-23 21:57:28.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738549376 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718996
+  Inode:                 122759603
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               87a8dba27dbe46779c578a2157fcaee9405ea63af9068b28eb49c1c17c572730
@@ -2495,10 +2485,10 @@ data class GridPoint(val gridId: String, val gridX: Int, val gridY: Int) {
   Relative path:         app/src/main/java/com/kusl/myweather/core/Telemetry.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/core/Telemetry.kt
   Size:                  3.1 KiB (3239 bytes)
-  Last modified:         2026-12-23 21:57:28.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738621361 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718997
+  Inode:                 122759604
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               969b730790a4a20db7a7fc437df9df8a65d6cf305898f958d8ef3c1f219bdf8e
@@ -2642,10 +2632,10 @@ object SystemTimeSource : TimeSource {
   Relative path:         app/src/main/java/com/kusl/myweather/core/Units.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/core/Units.kt
   Size:                  3.0 KiB (3074 bytes)
-  Last modified:         2026-12-23 21:57:28.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738660776 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718998
+  Inode:                 122759605
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               74517dcb62113c6ab3e2c3c0b83216955d3def998eaab9c72f99ed566a2f8f49
@@ -2737,10 +2727,10 @@ class UnitFormatter(
   Relative path:         app/src/main/java/com/kusl/myweather/core/UtcTimestamp.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/core/UtcTimestamp.kt
   Size:                  1023 B (1023 bytes)
-  Last modified:         2026-12-23 21:57:28.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738732721 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718999
+  Inode:                 122759606
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7dc82d547f5a166d0cbde9273e0d8869cfa867b72c62e6458824aca23254bdea
@@ -2789,10 +2779,10 @@ object UtcTimestamp {
   Relative path:         app/src/main/java/com/kusl/myweather/core/Uuid7.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/core/Uuid7.kt
   Size:                  2.1 KiB (2212 bytes)
-  Last modified:         2026-12-23 21:57:28.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738774370 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719000
+  Inode:                 122759607
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               de260950bf00bee2bd75584922714f40dcbae0a4dafe95e64337fb8f6aab4369
@@ -2881,10 +2871,10 @@ class Uuid7Generator(
   Relative path:         app/src/main/java/com/kusl/myweather/core/WeatherCondition.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/core/WeatherCondition.kt
   Size:                  3.7 KiB (3879 bytes)
-  Last modified:         2026-12-23 23:00:01.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738817701 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719001
+  Inode:                 122759608
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               da654aba6f39e66442df31177ca9d55e47dda0c86d0fe0cb58e5c74f9c1ac5ad
@@ -2998,10 +2988,10 @@ object WeatherConditions {
   Relative path:         app/src/main/java/com/kusl/myweather/core/WeatherTimeFormatter.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/core/WeatherTimeFormatter.kt
   Size:                  5.3 KiB (5497 bytes)
-  Last modified:         2026-12-23 21:57:28.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738876282 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719002
+  Inode:                 122759609
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               0e85dacf9a76f974f6f601a5fcab17abedd58a4ce4c298008318b0931d6ea1a5
@@ -3162,10 +3152,10 @@ class WeatherTimeFormatter(
   Relative path:         app/src/main/java/com/kusl/myweather/data/backup/BackupFileGateway.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/backup/BackupFileGateway.kt
   Size:                  1.9 KiB (2017 bytes)
-  Last modified:         2026-12-23 22:01:51.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739117957 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719006
+  Inode:                 122759613
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               234d2cf1d2dd250ce0f21657bd9dd532e5182c0f52de3ab3bd38962373ac1276
@@ -3234,10 +3224,10 @@ class BackupFileGateway(
   Relative path:         app/src/main/java/com/kusl/myweather/data/backup/SavedLocationBackupService.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/backup/SavedLocationBackupService.kt
   Size:                  5.2 KiB (5386 bytes)
-  Last modified:         2026-12-23 23:02:59.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739165146 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719007
+  Inode:                 122759614
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               e87a580982cb9c80807f39c72c06dceb23b6810b4353146b20d40104cdd37b90
@@ -3377,10 +3367,10 @@ class SavedLocationBackupService(
   Relative path:         app/src/main/java/com/kusl/myweather/data/cache/CacheManager.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/cache/CacheManager.kt
   Size:                  451 B (451 bytes)
-  Last modified:         2026-12-23 22:01:51.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739242071 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719009
+  Inode:                 122759616
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               a04eae5708c0303690d18f8e488c0f91f3a321e8d47b4dfad9a0e04e578f3e06
@@ -3413,10 +3403,10 @@ class CacheManager(private val dao: CacheMaintenanceDao) {
   Relative path:         app/src/main/java/com/kusl/myweather/data/local/dao/Daos.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/local/dao/Daos.kt
   Size:                  3.0 KiB (3118 bytes)
-  Last modified:         2026-12-23 21:58:30.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739475851 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719012
+  Inode:                 122759619
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               d4f1820de0a59a597dd6e394fac27911a4e24c464a0f2f15d06cef9a78bfd139
@@ -3532,10 +3522,10 @@ interface SavedLocationDao {
   Relative path:         app/src/main/java/com/kusl/myweather/data/local/entity/Entities.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/local/entity/Entities.kt
   Size:                  1.5 KiB (1566 bytes)
-  Last modified:         2026-12-23 21:58:30.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739550922 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719013
+  Inode:                 122759620
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               d1ac252f0972d68bfb13627b63c9fff3b9b5506d8ba1d78aa7a1f52e914b6f80
@@ -3612,10 +3602,10 @@ data class CacheStats(val entries: Int = 0, val approxBytes: Long = 0L)
   Relative path:         app/src/main/java/com/kusl/myweather/data/local/Migrations.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/local/Migrations.kt
   Size:                  3.4 KiB (3522 bytes)
-  Last modified:         2026-12-23 21:58:30.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739327562 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719010
+  Inode:                 122759617
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               5a1aae03144eff438957a9acc9afccc367e1e1c18182845240c843026ccc6377
@@ -3715,10 +3705,10 @@ object Migrations {
   Relative path:         app/src/main/java/com/kusl/myweather/data/local/WeatherDatabase.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/local/WeatherDatabase.kt
   Size:                  1.2 KiB (1254 bytes)
-  Last modified:         2026-12-23 21:58:30.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739400329 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719011
+  Inode:                 122759618
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4fe79d96685578eef0c952ace5dbc3c48034dc755a438f4e7109947dbb79335e
@@ -3771,10 +3761,10 @@ abstract class WeatherDatabase : RoomDatabase() {
   Relative path:         app/src/main/java/com/kusl/myweather/data/location/LocationProvider.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/location/LocationProvider.kt
   Size:                  4.8 KiB (4966 bytes)
-  Last modified:         2026-12-23 22:02:32.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739644879 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719014
+  Inode:                 122759621
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7540159cfc2fe4a63a4e270f55e7f84c76ebcd4eae026f93fc479521cb01de77
@@ -3905,10 +3895,10 @@ class LocationProvider(private val context: Context) : LocationSource {
   Relative path:         app/src/main/java/com/kusl/myweather/data/location/LocationResult.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/location/LocationResult.kt
   Size:                  686 B (686 bytes)
-  Last modified:         2026-12-23 22:01:51.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739717867 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719015
+  Inode:                 122759622
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               a1ea4b82bb4fe3a75246b67a1c61f384da477c7cac620ae3334bce4b350e3d0b
@@ -3947,10 +3937,10 @@ enum class LocationReadiness { Ready, NotAsked, Denied, ServicesOff, Unavailable
   Relative path:         app/src/main/java/com/kusl/myweather/data/location/LocationSource.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/location/LocationSource.kt
   Size:                  376 B (376 bytes)
-  Last modified:         2026-12-23 22:01:51.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739786687 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719016
+  Inode:                 122759623
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               cd84f3ca18341c49605f1cae0f8325c7c378cebbe550a8a00f6858cd2a3a2504
@@ -3979,10 +3969,10 @@ interface LocationSource {
   Relative path:         app/src/main/java/com/kusl/myweather/data/location/ProviderRace.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/location/ProviderRace.kt
   Size:                  1.2 KiB (1269 bytes)
-  Last modified:         2026-12-23 22:02:32.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739828085 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719017
+  Inode:                 122759624
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               36c2b468f0dc0a20e6246021dc69e99d11e4642b43b6868066b8da48ff922756
@@ -4033,10 +4023,10 @@ private suspend fun <P, T : Any> firstAnswer(providers: List<P>, attempt: suspen
   Relative path:         app/src/main/java/com/kusl/myweather/data/mapper/NwsMappers.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/mapper/NwsMappers.kt
   Size:                  7.3 KiB (7482 bytes)
-  Last modified:         2026-12-23 21:59:40.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739906913 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719018
+  Inode:                 122759625
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4890fd604ee2f0a2380416286aae200086547d168c35f4d66bc9e2aaa2eb12c4
@@ -4230,10 +4220,10 @@ object NwsMappers {
   Relative path:         app/src/main/java/com/kusl/myweather/data/network/ConnectivityObserver.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/network/ConnectivityObserver.kt
   Size:                  1.8 KiB (1870 bytes)
-  Last modified:         2026-12-23 23:03:15.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739959242 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719020
+  Inode:                 122759627
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f3b176b97e89339425f5ba93a268a185f4b273c69aa3306e5e5b62a105a5cd05
@@ -4299,10 +4289,10 @@ class ConnectivityObserver(context: Context) {
   Relative path:         app/src/main/java/com/kusl/myweather/data/remote/CacheMetadata.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/remote/CacheMetadata.kt
   Size:                  814 B (814 bytes)
-  Last modified:         2026-12-23 21:59:40.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740057246 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719021
+  Inode:                 122759628
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               77001edc25dda177d407c5ec99634d37718efcc8ec44a5881d3b26a6d28157a2
@@ -4532,10 +4522,10 @@ data class ObservationPropertiesDto(
   Relative path:         app/src/main/java/com/kusl/myweather/data/remote/HttpCacheInterceptor.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/remote/HttpCacheInterceptor.kt
   Size:                  9.7 KiB (9974 bytes)
-  Last modified:         2026-12-24 03:36:29.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740134883 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122736807
+  Inode:                 122759629
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               353a2668098e8294bc6e35aad39fd3b66ac0b4cf61653b30caf39685d350ea01
@@ -4869,10 +4859,10 @@ object NetworkModule {
   Relative path:         app/src/main/java/com/kusl/myweather/data/remote/NwsApi.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/remote/NwsApi.kt
   Size:                  2.0 KiB (2077 bytes)
-  Last modified:         2026-12-23 21:59:40.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740203682 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719023
+  Inode:                 122759630
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c23dcd189031acf12a72c56be997eee90c8a8e45733b623d277bea0e561f8f42
@@ -4991,10 +4981,10 @@ class NwsHeaderInterceptor(
   Relative path:         app/src/main/java/com/kusl/myweather/data/remote/UserAgentProvider.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/remote/UserAgentProvider.kt
   Size:                  1.6 KiB (1659 bytes)
-  Last modified:         2026-12-23 21:59:40.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740267052 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719024
+  Inode:                 122759631
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               8e1356823f4fe163d8739dd6b380532167857ac6e1630dcd0d6635cca726f593
@@ -5094,10 +5084,10 @@ val WeatherJson: Json = Json {
   Relative path:         app/src/main/java/com/kusl/myweather/data/SavedLocationRepository.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/SavedLocationRepository.kt
   Size:                  2.3 KiB (2448 bytes)
-  Last modified:         2026-12-23 22:00:56.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738955641 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719003
+  Inode:                 122759610
   Hard links:            1
   MIME type:             text/x-c
   SHA-256:               67edd75f3e5a0c38701926ef130d231ee4e717aacd722d2de3ecd44541eec7e5
@@ -5180,10 +5170,10 @@ class SavedLocationRepository(
   Relative path:         app/src/main/java/com/kusl/myweather/data/settings/AppSettings.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/settings/AppSettings.kt
   Size:                  579 B (579 bytes)
-  Last modified:         2026-12-23 22:01:51.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740315353 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719025
+  Inode:                 122759632
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7713e36e6147e0d6b880b8ce05c605b33fd175829ea9825ea4779a802b34e291
@@ -5218,10 +5208,10 @@ data class AppSettings(
   Relative path:         app/src/main/java/com/kusl/myweather/data/settings/SettingsRepositoryImpl.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/settings/SettingsRepositoryImpl.kt
   Size:                  5.2 KiB (5426 bytes)
-  Last modified:         2026-12-23 23:00:01.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740463542 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719027
+  Inode:                 122759634
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f356d30c3ec78ddd50bf31d018a0fce7d951f56090398bcc89bdf3f7a7e1a365
@@ -5353,10 +5343,10 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
   Relative path:         app/src/main/java/com/kusl/myweather/data/settings/SettingsRepository.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/settings/SettingsRepository.kt
   Size:                  513 B (513 bytes)
-  Last modified:         2026-12-23 22:01:51.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740394041 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719026
+  Inode:                 122759633
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               bb4e5c8466bccee6a8584d1e9eb18246e3e5dfde2b03a8c0c461e78aa7533066
@@ -5393,10 +5383,10 @@ interface SettingsRepository {
   Relative path:         app/src/main/java/com/kusl/myweather/data/WeatherRepositoryImpl.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/WeatherRepositoryImpl.kt
   Size:                  17.3 KiB (17799 bytes)
-  Last modified:         2026-12-23 22:01:51.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.739054247 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719004
+  Inode:                 122759611
   Hard links:            1
   MIME type:             text/x-java
   SHA-256:               49ce713b61c099e8f9044f6f3c709fc6f7ad3db66204760cfde84189e4a264b2
@@ -5819,10 +5809,10 @@ private fun ForecastCacheEntity.decode(): Forecast? =
   Relative path:         app/src/main/java/com/kusl/myweather/di/AppContainer.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/di/AppContainer.kt
   Size:                  3.8 KiB (3907 bytes)
-  Last modified:         2026-12-23 22:15:26.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740534796 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719028
+  Inode:                 122759635
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               8e1359d8660896f9e6a11cd5534d1e23c728f2fb8b3c55d3ea5e85c31a131883
@@ -5922,10 +5912,10 @@ class AppContainer(context: Context) {
   Relative path:         app/src/main/java/com/kusl/myweather/domain/model/AreaWeather.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/domain/model/AreaWeather.kt
   Size:                  3.4 KiB (3501 bytes)
-  Last modified:         2026-12-23 21:59:40.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740640896 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719030
+  Inode:                 122759637
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               37ae8e67d3c962e61dc6e67019c50beaa7f7fab4fa2cca9661012f308fa17667
@@ -6039,10 +6029,10 @@ val ForecastPeriod.sky: Sky
   Relative path:         app/src/main/java/com/kusl/myweather/domain/model/BackupOutcome.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/domain/model/BackupOutcome.kt
   Size:                  555 B (555 bytes)
-  Last modified:         2026-12-23 21:58:30.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740677906 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719031
+  Inode:                 122759638
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b55d02a14614a22f99e5d60c425924f5809061126672e3ccd4c237993a10b615
@@ -6075,10 +6065,10 @@ sealed interface ImportOutcome : BackupOutcome {
   Relative path:         app/src/main/java/com/kusl/myweather/domain/model/CurrentObservation.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/domain/model/CurrentObservation.kt
   Size:                  1.3 KiB (1424 bytes)
-  Last modified:         2026-12-24 03:36:29.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740713783 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122736808
+  Inode:                 122759639
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b822a9e5281af60b52bd52761d9d5f6ac4777c66bad810bff3183d3576731470
@@ -6136,10 +6126,10 @@ data class CurrentObservation(
   Relative path:         app/src/main/java/com/kusl/myweather/domain/model/Forecast.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/domain/model/Forecast.kt
   Size:                  2.4 KiB (2472 bytes)
-  Last modified:         2026-12-23 21:58:30.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740777744 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719033
+  Inode:                 122759640
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               9f0f22c76cff17266459897917bb1185dad90eea4b51228df83a48beb613c4aa
@@ -6244,10 +6234,10 @@ data class WeatherTile(
   Relative path:         app/src/main/java/com/kusl/myweather/domain/model/SavedLocation.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/domain/model/SavedLocation.kt
   Size:                  428 B (428 bytes)
-  Last modified:         2026-12-23 21:58:30.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740835462 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719034
+  Inode:                 122759641
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4c8df2683e42c07efcdb11bf7ccafb42b6a1be572521af4bfeab135b04adefb0
@@ -6281,10 +6271,10 @@ data class SavedLocation(
   Relative path:         app/src/main/java/com/kusl/myweather/domain/model/WeatherAlert.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/domain/model/WeatherAlert.kt
   Size:                  1.6 KiB (1726 bytes)
-  Last modified:         2026-12-23 21:58:30.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740872282 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719035
+  Inode:                 122759642
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b6093c2180aa961d7a865cf538b4648384be548d0b809f1ee61731832b050387
@@ -6359,10 +6349,10 @@ data class WeatherAlert(
   Relative path:         app/src/main/java/com/kusl/myweather/domain/WeatherRepository.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/domain/WeatherRepository.kt
   Size:                  924 B (924 bytes)
-  Last modified:         2026-12-23 21:58:30.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740598696 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719029
+  Inode:                 122759636
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               321aa8f336007ecb8be630a723b56bc2926c9716aa479c7c96ae294b080fbd2e
@@ -6408,10 +6398,10 @@ interface WeatherRepository {
   Relative path:         app/src/main/java/com/kusl/myweather/MainActivity.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/MainActivity.kt
   Size:                  1.8 KiB (1934 bytes)
-  Last modified:         2026-12-23 22:15:26.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.738281872 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718992
+  Inode:                 122759599
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               add481afd15a9401f7e62a4460fb73d48798ce4d1f46f89bd6126767c0f22d22
@@ -6523,10 +6513,10 @@ class MyWeatherApp : Application() {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/AppIcons.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/AppIcons.kt
   Size:                  3.9 KiB (4063 bytes)
-  Last modified:         2026-12-23 23:02:22.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.740941282 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719036
+  Inode:                 122759643
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f75dcd54ebd6e365c7dc94b5bfa67f49d882db0285f001d72bfbf73fa0a948a6
@@ -6631,10 +6621,10 @@ object AppIcons {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/backup/BackupLaunchers.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/backup/BackupLaunchers.kt
   Size:                  1.6 KiB (1740 bytes)
-  Last modified:         2026-12-23 22:15:26.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741101954 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719039
+  Inode:                 122759646
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               6a8a1a13a82310f26dd26c59d1948f83caebaac2b2bd7856955341a1f786d028
@@ -6691,10 +6681,10 @@ fun rememberBackupLaunchers(viewModel: BackupViewModel, toasts: SnackbarHostStat
   Relative path:         app/src/main/java/com/kusl/myweather/ui/backup/BackupViewModel.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/backup/BackupViewModel.kt
   Size:                  1.8 KiB (1925 bytes)
-  Last modified:         2026-12-23 22:15:26.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741148492 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719040
+  Inode:                 122759647
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c8f3a50d3986d4d63a6b84fce0050f110259460fcbc783823c63c7b63592752b
@@ -6759,10 +6749,10 @@ private fun places(count: Int) = if (count == 1) "1 location" else "$count locat
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/AlertsBanner.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/AlertsBanner.kt
   Size:                  12.4 KiB (12717 bytes)
-  Last modified:         2026-12-23 22:40:21.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741252628 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719041
+  Inode:                 122759648
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               635c84c060320135a64865fdd662472786b0502b94cc78992e90852f5e1a579d
@@ -7068,10 +7058,10 @@ private fun footer(alert: WeatherAlert, times: WeatherTimeFormatter): String = l
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/AmbientSky.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/AmbientSky.kt
   Size:                  10.4 KiB (10688 bytes)
-  Last modified:         2026-12-23 22:53:27.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741311860 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719042
+  Inode:                 122759649
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               bcc43cc7532738eaadae652cf1bf5288054692ee8c362e8c83306efb1e288403
@@ -7345,10 +7335,10 @@ internal class AmbientSky(private val scene: SkyScene, private val isDaytime: Bo
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/Clock.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/Clock.kt
   Size:                  791 B (791 bytes)
-  Last modified:         2026-12-23 22:12:57.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741359439 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719043
+  Inode:                 122759650
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7a172d561e96d2f08539ba4e6a496d5974b14b519ae5b08cc174bd5106d0b63e
@@ -7392,10 +7382,10 @@ fun rememberNow(): Long {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/ConditionsGrid.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/ConditionsGrid.kt
   Size:                  8.6 KiB (8896 bytes)
-  Last modified:         2026-12-23 22:53:27.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741406708 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719044
+  Inode:                 122759651
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               792081eaf1c90479f0ca94837bfb4d611ea764979843013b72cad113a179721d
@@ -7613,10 +7603,10 @@ private fun VisibilityTile(miles: Double, units: UnitFormatter, modifier: Modifi
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/CoordinateField.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/CoordinateField.kt
   Size:                  1.5 KiB (1604 bytes)
-  Last modified:         2026-12-23 22:12:57.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741452214 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719045
+  Inode:                 122759652
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7cccb65f10537fb2294b9463c4008634cb4df2812562a4c6d9042991760f11d6
@@ -7676,10 +7666,10 @@ fun CoordinateField(
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/ForecastCard.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/ForecastCard.kt
   Size:                  8.4 KiB (8641 bytes)
-  Last modified:         2026-12-23 22:09:32.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741527847 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719046
+  Inode:                 122759653
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               bff7d6b7cf8ce117444cd9c8a8a8750efdd103043cc515017932775d18c4da1c
@@ -7902,10 +7892,10 @@ fun PeriodRow(title: String, period: ForecastPeriod, units: UnitFormatter, onCli
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/Gauges.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/Gauges.kt
   Size:                  3.8 KiB (3926 bytes)
-  Last modified:         2026-12-23 22:06:56.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741580416 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719047
+  Inode:                 122759654
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               bad09d71ec539149f2e05ab0ad8f0db69955571961f8864b9ec14ce3c50ae36e
@@ -8022,10 +8012,10 @@ internal fun DrawScope.drawRangeBar(fraction: Float, track: Color, colors: List<
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/Glass.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/Glass.kt
   Size:                  4.2 KiB (4385 bytes)
-  Last modified:         2026-12-23 22:05:43.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741647532 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719048
+  Inode:                 122759655
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b51e16f74de6a38c0eb8314934ad92de5f6d808742920b08fb976b8113065ffc
@@ -8163,10 +8153,10 @@ fun Pill(
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/HourlyChart.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/HourlyChart.kt
   Size:                  13.7 KiB (14044 bytes)
-  Last modified:         2026-12-23 22:53:27.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741708036 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719049
+  Inode:                 122759656
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               09250e557e7c92ff34493232d8368164887b4eee46a7835d52937e23515ceaf4
@@ -8520,10 +8510,10 @@ private fun describe(periods: List<ForecastPeriod>, times: WeatherTimeFormatter,
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/LocationSourcesCard.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/LocationSourcesCard.kt
   Size:                  4.0 KiB (4159 bytes)
-  Last modified:         2026-12-23 22:09:32.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741761376 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719050
+  Inode:                 122759657
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               dfa7ef3ee83612c8b3a4cd99cfafcb2703a0359c062a32c16fa655eb189c1d0b
@@ -8629,10 +8619,10 @@ private fun sourceRows(sources: LocationSources): List<Pair<String, String>> = l
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/PeriodDetailSheet.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/PeriodDetailSheet.kt
   Size:                  7.5 KiB (7709 bytes)
-  Last modified:         2026-12-23 22:53:27.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741840656 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719051
+  Inode:                 122759658
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               2be9df76fb3d17f597b20058eb9e7bab6604c1895cb1b5b26124344dbc06e000
@@ -8835,10 +8825,10 @@ internal fun SourceLine(label: String, value: String) {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/ReadinessChips.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/ReadinessChips.kt
   Size:                  2.2 KiB (2316 bytes)
-  Last modified:         2026-12-23 22:09:32.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741887804 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719052
+  Inode:                 122759659
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b3f81d8c36d72ba13e632d55d3688ebb0c1d56fdf70633b78816aba85da91113
@@ -8908,10 +8898,10 @@ private fun StatusPill(text: String, signal: Signal) {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/ShimmerPlaceholder.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/ShimmerPlaceholder.kt
   Size:                  3.2 KiB (3344 bytes)
-  Last modified:         2026-12-23 22:09:32.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741929513 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719053
+  Inode:                 122759660
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f50656e7211ff70c8f53a145ee8794c3a990dfcc0daa3d7dbd9c6cd60aef54a5
@@ -9009,10 +8999,10 @@ private fun rememberSweep(): State<Float> {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/TileGrid.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/TileGrid.kt
   Size:                  8.9 KiB (9191 bytes)
-  Last modified:         2026-12-23 22:40:21.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742010185 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719054
+  Inode:                 122759661
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               ea0b7df4b06fc50a301d9011c213ca85c4da74c21e9fc7e705c5561b4ab01f9c
@@ -9268,10 +9258,10 @@ private fun directionFrom(center: GridPoint, cell: GridPoint): String {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/WeatherAtmosphere.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/WeatherAtmosphere.kt
   Size:                  4.7 KiB (4886 bytes)
-  Last modified:         2026-12-23 22:04:49.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742065329 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719055
+  Inode:                 122759662
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               718d358ffb05bc21b88949ac6fe9bb9847db0d4c3b70e80026b7cd275e23ae4e
@@ -9409,10 +9399,10 @@ private const val LOOP_SECONDS = 3_600f
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/WeatherGlyphs.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/WeatherGlyphs.kt
   Size:                  7.9 KiB (8140 bytes)
-  Last modified:         2026-12-23 22:04:49.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742118128 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719056
+  Inode:                 122759663
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               32c69d454da05b0be15c3ccb50c4f229bb7d15698ca782ce4983b0122f80f122
@@ -9641,10 +9631,10 @@ internal fun cloudPath(center: Offset, unit: Float): Path = Path().apply {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/WeatherIcons.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/WeatherIcons.kt
   Size:                  1.0 KiB (1046 bytes)
-  Last modified:         2026-12-23 22:04:49.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742164175 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719057
+  Inode:                 122759664
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               1bb0e8aebc19272141a989e902b852bddeeea39ceb249ce219b50e0124f635dd
@@ -9692,10 +9682,10 @@ fun WeatherGlyph(sky: Sky, size: Dp, modifier: Modifier = Modifier, description:
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/WeatherToast.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/WeatherToast.kt
   Size:                  2.5 KiB (2588 bytes)
-  Last modified:         2026-12-23 22:09:32.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742209370 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719058
+  Inode:                 122759665
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               262e5119917b83f7eb0a9968f4ef31b42a460afb303f85983d1621978576fe42
@@ -9773,10 +9763,10 @@ suspend fun SnackbarHostState.showToast(message: String, action: String? = null)
   Relative path:         app/src/main/java/com/kusl/myweather/ui/dashboard/CoordinateSheet.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/dashboard/CoordinateSheet.kt
   Size:                  2.1 KiB (2220 bytes)
-  Last modified:         2026-12-23 22:12:57.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742258012 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719059
+  Inode:                 122759666
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               35f1a8692b66558b5788eba510bb2348809d513762608f380967a8533dc4a453
@@ -9846,10 +9836,10 @@ fun CoordinateSheet(onDismiss: () -> Unit, onPicked: (GeoPoint) -> Unit) {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardContent.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardContent.kt
   Size:                  6.7 KiB (6920 bytes)
-  Last modified:         2026-12-23 22:40:21.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742302786 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719060
+  Inode:                 122759667
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               d0e6cf5252b4d79fc372b500ec923edb8e55ef289058ec4bde657c294cf17329
@@ -10049,10 +10039,10 @@ private fun Modifier.blurUnderHeader(active: Boolean, headerHeight: Dp): Modifie
   Relative path:         app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardScreen.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardScreen.kt
   Size:                  10.9 KiB (11205 bytes)
-  Last modified:         2026-12-23 22:40:21.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742411641 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719061
+  Inode:                 122759668
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f8d2af865310b2db52f2f32a1fdbe1377d176448d96b6784caac2f32e5f2d97b
@@ -10344,10 +10334,10 @@ private fun Context.shareAlert(alert: WeatherAlert) {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardTopBar.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardTopBar.kt
   Size:                  9.8 KiB (10088 bytes)
-  Last modified:         2026-12-23 23:00:01.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742461094 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719062
+  Inode:                 122759669
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4ff6ba54c28526fb1406535bcc69a2010d36da263863b0e1d0411446bda58428
@@ -10619,10 +10609,10 @@ internal fun DashboardUiState.titleOf(page: DashboardPage): String {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardUiState.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardUiState.kt
   Size:                  1.4 KiB (1518 bytes)
-  Last modified:         2026-12-23 22:10:47.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742524233 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719063
+  Inode:                 122759670
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c90faaea679d1e8475bf90af763d4486ceb1fe2d0f7331b38251a4e83db52658
@@ -10679,10 +10669,10 @@ sealed interface DashboardEvent {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardViewModel.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/dashboard/DashboardViewModel.kt
   Size:                  15.0 KiB (15425 bytes)
-  Last modified:         2026-12-23 22:40:21.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742600186 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719064
+  Inode:                 122759671
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c5ee166c8bb90c757b1191e9b8850d867426f2605ebdb27010d42de2db2049a8
@@ -11037,10 +11027,10 @@ class DashboardViewModel(
   Relative path:         app/src/main/java/com/kusl/myweather/ui/dashboard/WelcomeHero.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/dashboard/WelcomeHero.kt
   Size:                  4.4 KiB (4530 bytes)
-  Last modified:         2026-12-23 22:12:57.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742647726 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719065
+  Inode:                 122759672
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               6aff5b890b2854c54bb2789e20cd61921e58e46e7cc108c0bdd023f2302c86ee
@@ -11171,10 +11161,10 @@ private fun floating(): State<Float> {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/feedback/AndroidHaptics.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/feedback/AndroidHaptics.kt
   Size:                  2.5 KiB (2598 bytes)
-  Last modified:         2026-12-24 03:36:29.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742694033 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122736809
+  Inode:                 122759674
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f9c4757a61ad8e7b763226b0371ce19464018fe33ed58139e7aae0a9873da2ee
@@ -11249,10 +11239,10 @@ class AndroidHaptics(context: Context) {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/feedback/ToneSynthesizer.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/feedback/ToneSynthesizer.kt
   Size:                  3.8 KiB (3993 bytes)
-  Last modified:         2026-12-23 22:05:43.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742734169 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719068
+  Inode:                 122759675
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               be4364a4a536c88bc324c6a79c9a27fda714dfe7bb86b8b30ec4bf19fbcb9c4b
@@ -11374,10 +11364,10 @@ object ToneSynthesizer {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedbackController.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedbackController.kt
   Size:                  1.2 KiB (1311 bytes)
-  Last modified:         2026-12-23 22:05:43.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742823577 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719070
+  Inode:                 122759677
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7e5c38a1c66c0a8c9222bb4e3c0ee72c6e3c1759809e9b230bae68792d76151c
@@ -11436,10 +11426,10 @@ class WeatherFeedbackController(
   Relative path:         app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedback.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedback.kt
   Size:                  339 B (339 bytes)
-  Last modified:         2026-12-23 22:05:43.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742787028 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719069
+  Inode:                 122759676
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c5c3e2e12164c046292b339e11a17e262f6b277fafa4278930c329a51cb11ed2
@@ -11468,10 +11458,10 @@ val LocalWeatherFeedback = staticCompositionLocalOf { WeatherFeedback { } }
   Relative path:         app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedbackPlayer.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/feedback/WeatherFeedbackPlayer.kt
   Size:                  2.4 KiB (2476 bytes)
-  Last modified:         2026-12-23 22:06:56.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742861489 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719071
+  Inode:                 122759678
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               eb17ceacfd0bd1480a01aeb1e8bad2e62e0e2afbaa9a3e53b4e67a3c3b0e0774
@@ -11560,10 +11550,10 @@ class WeatherFeedbackPlayer(
   Relative path:         app/src/main/java/com/kusl/myweather/ui/locations/LocationsScreen.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/locations/LocationsScreen.kt
   Size:                  13.6 KiB (14017 bytes)
-  Last modified:         2026-12-23 22:40:21.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.742943092 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719072
+  Inode:                 122759679
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               984ae50478b5215dd17d14ab73cac92d90426953f730cd5dd8d400a4092b82e7
@@ -11919,10 +11909,10 @@ private fun AddLocationDialog(
   Relative path:         app/src/main/java/com/kusl/myweather/ui/locations/LocationsViewModel.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/locations/LocationsViewModel.kt
   Size:                  4.2 KiB (4391 bytes)
-  Last modified:         2026-12-23 22:15:26.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743022843 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719073
+  Inode:                 122759680
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               62de50e30b26b048e922767e0da6f1f2f040475260f943c148d4e7a6d18a78df
@@ -12049,10 +12039,10 @@ class LocationsViewModel(
   Relative path:         app/src/main/java/com/kusl/myweather/ui/MyWeatherRoot.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/MyWeatherRoot.kt
   Size:                  5.5 KiB (5728 bytes)
-  Last modified:         2026-12-23 22:40:21.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.741013858 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719037
+  Inode:                 122759644
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               cf2a0a63572f335ddee48b9dc5f574a03ad6358c6bbc259f2d03189e085f199a
@@ -12196,10 +12186,10 @@ private fun NavHostController.switchTo(destination: Destination) = navigate(dest
   Relative path:         app/src/main/java/com/kusl/myweather/ui/settings/DiagnosticsCard.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/settings/DiagnosticsCard.kt
   Size:                  4.5 KiB (4652 bytes)
-  Last modified:         2026-12-23 22:15:26.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743074690 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719074
+  Inode:                 122759681
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               61f226ea986484352d841bfeef4d0784442d314282bcd0f0e9c6927a37c56a74
@@ -12326,10 +12316,10 @@ private fun LogRow(entry: LogEntry, localTime: DateTimeFormatter) {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/settings/SettingsScreen.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/settings/SettingsScreen.kt
   Size:                  14.2 KiB (14556 bytes)
-  Last modified:         2026-12-23 22:15:26.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743151976 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719075
+  Inode:                 122759682
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4f0bee7f17bc92a0a60614cb535400b154b9a9d151cf6177ff0ea1bf1a875764
@@ -12685,10 +12675,10 @@ private fun size(bytes: Long): String = when {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/settings/SettingsViewModel.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/settings/SettingsViewModel.kt
   Size:                  2.3 KiB (2453 bytes)
-  Last modified:         2026-12-23 22:15:26.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743218081 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719076
+  Inode:                 122759683
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               5d59747d2c5a86c3a2072b658b90a821f9891be6882b6f8dd9474ba055fde63f
@@ -12769,10 +12759,10 @@ class SettingsViewModel(
   Relative path:         app/src/main/java/com/kusl/myweather/ui/theme/Color.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/theme/Color.kt
   Size:                  3.1 KiB (3221 bytes)
-  Last modified:         2026-12-23 22:10:47.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743284265 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719077
+  Inode:                 122759684
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               31191dd4e7e45ffeba939a08b774037b3ea607845f0f7dcb8dd483de7b185b0c
@@ -12880,10 +12870,10 @@ val DarkSkyScheme: ColorScheme = darkColorScheme(
   Relative path:         app/src/main/java/com/kusl/myweather/ui/theme/Sky.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/theme/Sky.kt
   Size:                  3.1 KiB (3193 bytes)
-  Last modified:         2026-12-23 22:03:44.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743324160 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719078
+  Inode:                 122759685
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               2897dad58679c77f649b2c71eb2eea75274b4f2fb4546b3e5d61e408c55b1d5c
@@ -12967,10 +12957,10 @@ object SkyPalettes {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/theme/Theme.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/theme/Theme.kt
   Size:                  4.2 KiB (4331 bytes)
-  Last modified:         2026-12-23 23:06:07.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743386788 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719079
+  Inode:                 122759686
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               8532c9be91e9dfc46e15a2e8a1738b87ec9774a69fe311b77a351e58f8155902
@@ -13099,10 +13089,10 @@ private fun animationsDisabledBySystem(context: Context): Boolean {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/theme/Thermal.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/theme/Thermal.kt
   Size:                  837 B (837 bytes)
-  Last modified:         2026-12-23 22:06:56.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743459836 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719080
+  Inode:                 122759687
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4d8000ad0d283893a9cf1ee05da0a8b91f78e6a4331f9c1ed35112b9d5a11f04
@@ -13146,10 +13136,10 @@ object Thermal {
   Relative path:         app/src/main/java/com/kusl/myweather/ui/theme/Tokens.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/theme/Tokens.kt
   Size:                  2.6 KiB (2749 bytes)
-  Last modified:         2026-12-23 22:53:27.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743505472 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719081
+  Inode:                 122759688
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4a05dbb035973cf0c747424b8b700fa133ae6b07125ee65b63d9281c9e2b19da
@@ -13249,10 +13239,10 @@ val LocalDarkSky = staticCompositionLocalOf { false }
   Relative path:         app/src/main/java/com/kusl/myweather/ui/theme/Type.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/theme/Type.kt
   Size:                  1.4 KiB (1468 bytes)
-  Last modified:         2026-12-23 22:03:44.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743570484 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719082
+  Inode:                 122759689
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               9d4cc1ba1aa8fd3b3002dfa993a1cfdc2ef6ebcea24c7442e1472f45e95df2c7
@@ -13339,14 +13329,14 @@ val MyWeatherTypography = Typography(
   Relative path:         app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
   Size:                  341 B (341 bytes)
-  Last modified:         2026-12-23 21:57:28.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743671064 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122740544
+  Inode:                 122759692
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               678da6560d837e905ba0c82a15a11918714729de283138721e85ccc1eb1ee9ff
-  Last git commit:       
+  Last git commit:       d9867d5 2026-12-24 04:01:01 -0500 add claude response
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -13366,14 +13356,14 @@ val MyWeatherTypography = Typography(
   Relative path:         app/src/main/res/mipmap-anydpi/ic_launcher.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/mipmap-anydpi/ic_launcher.xml
   Size:                  341 B (341 bytes)
-  Last modified:         2026-12-23 21:57:28.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743621260 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122740543
+  Inode:                 122759691
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               678da6560d837e905ba0c82a15a11918714729de283138721e85ccc1eb1ee9ff
-  Last git commit:       
+  Last git commit:       d9867d5 2026-12-24 04:01:01 -0500 add claude response
 
 --- CONTENT ---
 <?xml version="1.0" encoding="utf-8"?>
@@ -13393,10 +13383,10 @@ val MyWeatherTypography = Typography(
   Relative path:         app/src/main/res/values/colors.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/values/colors.xml
   Size:                  118 B (118 bytes)
-  Last modified:         2026-12-23 22:42:08.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743849350 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719085
+  Inode:                 122759695
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               69eb0af5f69506788e78d0edd49b17fca6b26dc693d8e703d245d4e1669e5439
@@ -13443,10 +13433,10 @@ val MyWeatherTypography = Typography(
   Relative path:         app/src/main/res/values-night/colors.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/values-night/colors.xml
   Size:                  118 B (118 bytes)
-  Last modified:         2026-12-23 22:42:08.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743740354 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719083
+  Inode:                 122759693
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               2e76c36928c630cb90bbf8b001a4b8a7460bb5af1e8c04caf0f435fb56d97260
@@ -13468,10 +13458,10 @@ val MyWeatherTypography = Typography(
   Relative path:         app/src/main/res/values-night/themes.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/values-night/themes.xml
   Size:                  241 B (241 bytes)
-  Last modified:         2026-12-23 22:42:08.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743803944 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719084
+  Inode:                 122759694
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               dc88c5eca56ebb77c40f10049c5db90306b348eb62a02b31cd20793b892065cf
@@ -13495,10 +13485,10 @@ val MyWeatherTypography = Typography(
   Relative path:         app/src/main/res/values/strings.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/values/strings.xml
   Size:                  1.7 KiB (1782 bytes)
-  Last modified:         2026-12-23 22:15:26.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743918871 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719086
+  Inode:                 122759696
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               66316fd8c9ae9d1069b441108a64fb77b10f1ec463316ff7ab0996efc35e1f7e
@@ -13543,10 +13533,10 @@ val MyWeatherTypography = Typography(
   Relative path:         app/src/main/res/values/themes.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/values/themes.xml
   Size:                  247 B (247 bytes)
-  Last modified:         2026-12-23 22:42:08.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.743981118 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719087
+  Inode:                 122759697
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               84c53e4eaad3b1ed9bbb274d1120da93961caac1f2d90009149913f6e0317a23
@@ -13570,10 +13560,10 @@ val MyWeatherTypography = Typography(
   Relative path:         app/src/main/res/xml/backup_rules.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/xml/backup_rules.xml
   Size:                  254 B (254 bytes)
-  Last modified:         2026-12-23 22:42:08.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744057923 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719088
+  Inode:                 122759698
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               0bc91cd06c3a2ee4405794ecb7aea9b0398a09b35368f3cfcbaee530a0807ccc
@@ -13597,10 +13587,10 @@ val MyWeatherTypography = Typography(
   Relative path:         app/src/main/res/xml/data_extraction_rules.xml
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/res/xml/data_extraction_rules.xml
   Size:                  536 B (536 bytes)
-  Last modified:         2026-12-23 22:42:08.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744119669 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719089
+  Inode:                 122759699
   Hard links:            1
   MIME type:             text/xml
   SHA-256:               5c1410f8604c2caebd825ae27d7f8349285e805b4e42cc8196e71f532e290eba
@@ -13631,10 +13621,10 @@ val MyWeatherTypography = Typography(
   Relative path:         app/src/test/java/com/kusl/myweather/core/ChartGeometryTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/core/ChartGeometryTest.kt
   Size:                  1.7 KiB (1760 bytes)
-  Last modified:         2026-12-23 22:53:27.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744216802 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719090
+  Inode:                 122759700
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               5afc83ae9ec6b54e30d922b47f847b4402b1b930506f8d89e43fe404153006e9
@@ -13702,10 +13692,10 @@ class ChartGeometryTest {
   Relative path:         app/src/test/java/com/kusl/myweather/core/ComfortTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/core/ComfortTest.kt
   Size:                  973 B (973 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744258661 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719091
+  Inode:                 122759701
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               c6f7728365f6b99d8ac31f3a58a76f75b10eddf5a6cd4211a5948d96154390be
@@ -13755,10 +13745,10 @@ class ComfortTest {
   Relative path:         app/src/test/java/com/kusl/myweather/core/GeoPointTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/core/GeoPointTest.kt
   Size:                  3.0 KiB (3106 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744324335 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719092
+  Inode:                 122759702
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               c8c70752bab611badeffd2ea785296175c0a3fa1e009e1a439f3bf9aa77f5ae8
@@ -13947,10 +13937,10 @@ class GridMathTest {
   Relative path:         app/src/test/java/com/kusl/myweather/core/TelemetryTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/core/TelemetryTest.kt
   Size:                  2.7 KiB (2858 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744389567 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719093
+  Inode:                 122759703
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               c7dd1eb8011caf8c16c05bf1f86cc86333f2c6249cb4ae5f0676b1db16043e6a
@@ -14043,10 +14033,10 @@ class TelemetryTest {
   Relative path:         app/src/test/java/com/kusl/myweather/core/UnitFormatterTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/core/UnitFormatterTest.kt
   Size:                  2.2 KiB (2354 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744432298 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719094
+  Inode:                 122759704
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               671d9ca1a7dcbfd5986bc1c1fc1a28d0a8f650ece1a70bb9f4d218ceeadcaa64
@@ -14135,10 +14125,10 @@ class UnitFormatterTest {
   Relative path:         app/src/test/java/com/kusl/myweather/core/UtcTimestampTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/core/UtcTimestampTest.kt
   Size:                  1.5 KiB (1602 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744472904 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719095
+  Inode:                 122759705
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               1d2f5125034f096e83752118846954d128dd151318cae4c2e11c8035fb32d6e4
@@ -14204,10 +14194,10 @@ class UtcTimestampTest {
   Relative path:         app/src/test/java/com/kusl/myweather/core/Uuid7GeneratorTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/core/Uuid7GeneratorTest.kt
   Size:                  2.3 KiB (2361 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744514543 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719096
+  Inode:                 122759706
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               4b3c10b5d3635fdde0d2c7253b5b27d81579d66fed847f6a57d5854d09f79331
@@ -14294,10 +14284,10 @@ class Uuid7GeneratorTest {
   Relative path:         app/src/test/java/com/kusl/myweather/core/WeatherConditionTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/core/WeatherConditionTest.kt
   Size:                  4.1 KiB (4252 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744558175 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719097
+  Inode:                 122759707
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               82d4fa7deccbc838d81a8b7cf7463332bc19f142ff76a8d03acaa9179b52d002
@@ -14410,10 +14400,10 @@ class WeatherConditionTest {
   Relative path:         app/src/test/java/com/kusl/myweather/core/WeatherTimeFormatterTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/core/WeatherTimeFormatterTest.kt
   Size:                  5.0 KiB (5187 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744610534 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719098
+  Inode:                 122759708
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               36cf994b3847b1df5f63661ce79de40885f25f7edbb2191d26ab17bcd1f84a8a
@@ -14551,10 +14541,10 @@ class WeatherTimeFormatterTest {
   Relative path:         app/src/test/java/com/kusl/myweather/data/backup/SavedLocationBackupServiceTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/data/backup/SavedLocationBackupServiceTest.kt
   Size:                  5.5 KiB (5719 bytes)
-  Last modified:         2026-12-23 22:49:19.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744852189 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719102
+  Inode:                 122759712
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               b2ab0f9127074031ad087eb7187f11fe978c36cf5a58748e87baa77bd8b480a4
@@ -14779,10 +14769,10 @@ class CacheFreshnessTest {
   Relative path:         app/src/test/java/com/kusl/myweather/data/location/ProviderRaceTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/data/location/ProviderRaceTest.kt
   Size:                  2.0 KiB (2105 bytes)
-  Last modified:         2026-12-23 22:45:11.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744921429 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719104
+  Inode:                 122759714
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               d4f4b75bb6db53f6da9b1838b032e4b9a4c0aad8733118b5ef497fd06506f3d2
@@ -14862,10 +14852,10 @@ class ProviderRaceTest {
   Relative path:         app/src/test/java/com/kusl/myweather/data/mapper/NwsMapperTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/data/mapper/NwsMapperTest.kt
   Size:                  9.6 KiB (9906 bytes)
-  Last modified:         2026-12-23 22:47:33.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745015747 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719105
+  Inode:                 122759715
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               10f4a6e456624d455991ec913e70ce831a14f708db55efd35924aefd2cb100d0
@@ -15089,10 +15079,10 @@ class NwsMapperTest {
   Relative path:         app/src/test/java/com/kusl/myweather/data/remote/HttpCacheInterceptorTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/data/remote/HttpCacheInterceptorTest.kt
   Size:                  8.2 KiB (8414 bytes)
-  Last modified:         2026-12-23 22:45:11.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745067034 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719107
+  Inode:                 122759717
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               a0ddd7f77aa788d9a67c7096adc8d5ba8330460085630bc2f259face86201dd5
@@ -15342,10 +15332,10 @@ private class FakeHttpCacheDao : HttpCacheDao {
   Relative path:         app/src/test/java/com/kusl/myweather/data/remote/UserAgentRulesTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/data/remote/UserAgentRulesTest.kt
   Size:                  1.6 KiB (1654 bytes)
-  Last modified:         2026-12-23 22:45:11.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745121055 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719108
+  Inode:                 122759718
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               11a7be61cdcce7ed07a157a5c0297376a48c37376cb10d7f9192b8f47ba58f6a
@@ -15402,10 +15392,10 @@ class UserAgentRulesTest {
   Relative path:         app/src/test/java/com/kusl/myweather/data/SavedLocationRepositoryTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/data/SavedLocationRepositoryTest.kt
   Size:                  2.7 KiB (2837 bytes)
-  Last modified:         2026-12-23 22:45:11.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744689703 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719099
+  Inode:                 122759709
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               594571697e153911ba22161fd3ade82dab5455b3ae25a402d42e66651e1ad8a0
@@ -15592,10 +15582,10 @@ class UserAgentInterceptorTest {
   Relative path:         app/src/test/java/com/kusl/myweather/data/WeatherRepositoryTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/data/WeatherRepositoryTest.kt
   Size:                  17.9 KiB (18380 bytes)
-  Last modified:         2026-12-23 22:47:42.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.744797336 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719100
+  Inode:                 122759710
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               4439670610d15c0671aa89fe7c51b247115adef370a23b65b80d8a5e4f02ecfe
@@ -16071,10 +16061,10 @@ private class FakeForecastCacheDao : ForecastCacheDao {
   Relative path:         app/src/test/java/com/kusl/myweather/domain/AreaWeatherTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/domain/AreaWeatherTest.kt
   Size:                  5.1 KiB (5277 bytes)
-  Last modified:         2026-12-23 22:45:11.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745177812 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719110
+  Inode:                 122759720
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               ae3a9151d2c1f8c51e0b0320cce20fc6986ffb14900936ecbd7dca7307326a41
@@ -16215,10 +16205,10 @@ class AreaWeatherTest {
   Relative path:         app/src/test/java/com/kusl/myweather/testing/FakeLocationSource.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/testing/FakeLocationSource.kt
   Size:                  433 B (433 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745240530 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719112
+  Inode:                 122759722
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               0788370d942c1354affbf68c60ceca0364c7982d9b7975447a9516d2a5d8dcd4
@@ -16248,10 +16238,10 @@ class FakeLocationSource(
   Relative path:         app/src/test/java/com/kusl/myweather/testing/FakeSavedLocationDao.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/testing/FakeSavedLocationDao.kt
   Size:                  1.2 KiB (1289 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745277590 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719113
+  Inode:                 122759723
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               3d2ea62ea01b97f9ce4da69f9628b5c37923dfa77a0b40cb2121dc1b02ce577f
@@ -16300,10 +16290,10 @@ class FakeSavedLocationDao : SavedLocationDao {
   Relative path:         app/src/test/java/com/kusl/myweather/testing/FakeSettingsRepository.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/testing/FakeSettingsRepository.kt
   Size:                  833 B (833 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745333536 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719114
+  Inode:                 122759724
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               c867ad2e8fbcd53fb5ec69ded99f8afbb812e68e13fd8f934c13111a19591dfc
@@ -16344,10 +16334,10 @@ class FakeSettingsRepository(radius: Int = 1, settings: AppSettings = AppSetting
   Relative path:         app/src/test/java/com/kusl/myweather/testing/FakeWeatherRepository.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/testing/FakeWeatherRepository.kt
   Size:                  1.4 KiB (1529 bytes)
-  Last modified:         2026-12-23 22:47:33.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745370615 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719115
+  Inode:                 122759725
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               fb7e2013ccf9c97c00565c17cb6115defc53c85b1684c7e369b5eee2537423b0
@@ -16409,10 +16399,10 @@ class FakeWeatherRepository(var result: AreaWeatherResult) : WeatherRepository {
   Relative path:         app/src/test/java/com/kusl/myweather/testing/MutableTimeSource.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/testing/MutableTimeSource.kt
   Size:                  227 B (227 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745404720 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719116
+  Inode:                 122759726
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               ffb914d9666f04142cc9d7350cab3e1cff3c7ceafa259f482f7dec64b8023f4f
@@ -16441,10 +16431,10 @@ class MutableTimeSource(var now: Long) : TimeSource {
   Relative path:         app/src/test/java/com/kusl/myweather/testing/Samples.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/testing/Samples.kt
   Size:                  3.9 KiB (4095 bytes)
-  Last modified:         2026-12-23 22:44:00.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745443964 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719117
+  Inode:                 122759727
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               076ba6fccc6cf63599b744b0ded9601c59a9c9b991e7ad8d03e0e0457d57f8fc
@@ -16581,10 +16571,10 @@ object Samples {
   Relative path:         app/src/test/java/com/kusl/myweather/ui/backup/BackupOutcomeTextTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/ui/backup/BackupOutcomeTextTest.kt
   Size:                  1.1 KiB (1192 bytes)
-  Last modified:         2026-12-23 22:47:33.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745490932 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719119
+  Inode:                 122759729
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               b720bd2ce2909b2b9dda43bcd12c28ff58086bfab0b76c28caf0f667c6c51f9f
@@ -16633,10 +16623,10 @@ class BackupOutcomeTextTest {
   Relative path:         app/src/test/java/com/kusl/myweather/ui/dashboard/DashboardViewModelTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/ui/dashboard/DashboardViewModelTest.kt
   Size:                  16.2 KiB (16630 bytes)
-  Last modified:         2026-12-23 22:49:19.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745629052 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719120
+  Inode:                 122759730
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               af3c64d50b8a96f86fd89992268cd20a983e7fc62faaf3cce82eafeac225870b
@@ -17095,10 +17085,10 @@ class DashboardViewModelTest {
   Relative path:         app/src/test/java/com/kusl/myweather/ui/feedback/ToneSynthesizerTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/ui/feedback/ToneSynthesizerTest.kt
   Size:                  3.1 KiB (3252 bytes)
-  Last modified:         2026-12-23 22:47:33.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745702571 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719122
+  Inode:                 122759732
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               ca001e407a9ac75f6f1f244a0a853b24ef6104835367b8cd998aedadb1b22490
@@ -17193,10 +17183,10 @@ class ToneSynthesizerTest {
   Relative path:         app/src/test/java/com/kusl/myweather/ui/locations/LocationsViewModelTest.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/ui/locations/LocationsViewModelTest.kt
   Size:                  5.0 KiB (5184 bytes)
-  Last modified:         2026-12-23 22:49:19.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745768154 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719124
+  Inode:                 122759734
   Hard links:            1
   MIME type:             text/x-c++
   SHA-256:               db0ec4e3818733d91fab6f2bf9489e441af7409bd8dc92a8ccada9a0e9524d84
@@ -17345,14 +17335,14 @@ class LocationsViewModelTest {
   Relative path:         build.gradle.kts
   Absolute path:         /home/kushal/src/kotlin/myweather/build.gradle.kts
   Size:                  216 B (216 bytes)
-  Last modified:         2026-12-24 03:51:50.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745883441 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122740545
+  Inode:                 122759735
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               b97199086be98dcd25de584c91daac2eee778048f66ad5d4cb4e7ccd645febe5
-  Last git commit:       0386d8e 2026-06-20 08:06:03 -0400 move one folder up
+  Last git commit:       d9867d5 2026-12-24 04:01:01 -0500 add claude response
 
 --- CONTENT ---
 plugins {
@@ -17372,10 +17362,10 @@ plugins {
   Relative path:         docs/ARCHITECTURE.md
   Absolute path:         /home/kushal/src/kotlin/myweather/docs/ARCHITECTURE.md
   Size:                  6.9 KiB (7129 bytes)
-  Last modified:         2026-12-23 22:59:38.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.745965526 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719125
+  Inode:                 122759736
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               7c365bf9034e7395524336fee5d7def8ae157eb45a7c661a36933222613319e8
@@ -17530,10 +17520,10 @@ happens to be committed, so let the build write them.
   Relative path:         docs/CACHING.md
   Absolute path:         /home/kushal/src/kotlin/myweather/docs/CACHING.md
   Size:                  5.8 KiB (5993 bytes)
-  Last modified:         2026-12-23 22:59:38.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.746058752 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719126
+  Inode:                 122759737
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               e447a305d5b64293cd1d76cf3842011cbd32896df19b54758160b554067fb740
@@ -17682,10 +17672,10 @@ and `MigrationTest` run on a device.
   Relative path:         docs/PRIVACY.md
   Absolute path:         /home/kushal/src/kotlin/myweather/docs/PRIVACY.md
   Size:                  3.2 KiB (3314 bytes)
-  Last modified:         2026-12-23 22:59:38.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.746135085 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719127
+  Inode:                 122759738
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               4b54b5054cd649af0b639270f0f0e43ea93f3bc3d904df374c8d09ce21a05673
@@ -18179,10 +18169,10 @@ updates:
   Relative path:         .github/workflows/build_apk.yml
   Absolute path:         /home/kushal/src/kotlin/myweather/.github/workflows/build_apk.yml
   Size:                  3.1 KiB (3180 bytes)
-  Last modified:         2026-12-23 22:42:19.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.736891762 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718981
+  Inode:                 122759588
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               f69c6c6eb6338a4b4ad58b55369d369fdabe1f8ffdf0083b8eb3dcb2cbd081e7
@@ -18299,10 +18289,10 @@ jobs:
   Relative path:         .github/workflows/ci.yml
   Absolute path:         /home/kushal/src/kotlin/myweather/.github/workflows/ci.yml
   Size:                  1.4 KiB (1482 bytes)
-  Last modified:         2026-12-23 22:42:19.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.736891762 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718982
+  Inode:                 122759589
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               d86a3ded25792c5baeaab79549be5b84ec04d57f2eda11a88caf292f20ce020e
@@ -18379,10 +18369,10 @@ jobs:
   Relative path:         .github/workflows/instrumented-tests.yml
   Absolute path:         /home/kushal/src/kotlin/myweather/.github/workflows/instrumented-tests.yml
   Size:                  1.0 KiB (1091 bytes)
-  Last modified:         2026-12-23 22:42:19.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.736891762 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718983
+  Inode:                 122759590
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               ecdee72c7883964ef3f66de3bb1621b1be90bc557cd1e4a37be354dfe1e0601c
@@ -18531,14 +18521,14 @@ toolchainVersion=21
   Relative path:         gradle/libs.versions.toml
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle/libs.versions.toml
   Size:                  3.9 KiB (4013 bytes)
-  Last modified:         2026-12-24 03:51:50.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.749129607 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122740547
+  Inode:                 122759745
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               383994ed5e52ff8d0bda44ae2033522cc27b203e22bc1963a06cd4f420ee579a
-  Last git commit:       8fba7de 2026-12-19 20:53:03 +0000 Bump com.google.devtools.ksp from 2.3.14 to 2.3.16
+  Last git commit:       d9867d5 2026-12-24 04:01:01 -0500 add claude response
 
 --- CONTENT ---
 [versions]
@@ -18620,14 +18610,14 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
   Relative path:         gradle.properties
   Absolute path:         /home/kushal/src/kotlin/myweather/gradle.properties
   Size:                  333 B (333 bytes)
-  Last modified:         2026-12-24 03:51:50.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.749054515 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122740546
+  Inode:                 122759744
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               59ca822067be8ddb81b9d010bdf5b5b32af51ba3eba8b8b7d348534e0e404699
-  Last git commit:       70a25ad 2026-10-01 09:36:44 -0400 make parallel
+  Last git commit:       d9867d5 2026-12-24 04:01:01 -0500 add claude response
 
 --- CONTENT ---
 org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
@@ -19106,10 +19096,10 @@ zipStorePath=wrapper/dists
   Relative path:         README.md
   Absolute path:         /home/kushal/src/kotlin/myweather/README.md
   Size:                  11.0 KiB (11327 bytes)
-  Last modified:         2026-12-24 03:36:29.000000000 -0500
+  Last modified:         2026-12-24 04:05:54.737405892 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122736805
+  Inode:                 122759591
   Hard links:            1
   MIME type:             text/plain
   SHA-256:               89a3e0756971143eab6c0436ae79cc041ecc7f4a5826e8865da8fa58863569fd
@@ -19440,7 +19430,7 @@ include(":app")
   Files dumped   : 163
   Total size     : 645.1 KiB (660677 bytes)
   Output file    : /home/kushal/src/kotlin/myweather/docs/llm/dump.txt
-  Completed at   : 2026-12-24T03:58:13-05:00
+  Completed at   : 2026-12-24T04:07:25-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
