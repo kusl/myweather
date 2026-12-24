@@ -3,6 +3,7 @@ package com.kusl.myweather.ui.feedback
 import android.content.Context
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
+import android.os.Vibrator
 import android.os.VibratorManager
 
 class AndroidHaptics(context: Context) {
@@ -16,14 +17,13 @@ class AndroidHaptics(context: Context) {
 
     fun perform(cue: FeedbackCue) {
         val target = vibrator ?: return
-        val effect = effects.getOrPut(cue) { effectFor(cue) }
+        val effect = effects.getOrPut(cue) { effectFor(target, cue) }
         target.vibrate(effect, attributes)
     }
 
-    private fun effectFor(cue: FeedbackCue): VibrationEffect {
+    private fun effectFor(target: Vibrator, cue: FeedbackCue): VibrationEffect {
         val beats = composed(cue)
-        val primitives = beats.map { it.primitive }.toIntArray()
-        if (vibrator?.areAllPrimitivesSupported(*primitives) != true) {
+        if (beats.any { !target.areAllPrimitivesSupported(it.primitive) }) {
             return VibrationEffect.createPredefined(predefined(cue))
         }
         val composition = VibrationEffect.startComposition()

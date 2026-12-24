@@ -88,7 +88,7 @@ class HttpCacheInterceptor(
             retrievedAtEpochMs = now,
             expiresAtEpochMs = now + ttlMsFor(request, response),
         )
-        runCatching { cacheDao.upsert(renewed) }
+        bestEffort { cacheDao.upsert(renewed) }
         if (callerIsConditional) {
             return response.newBuilder()
                 .header(CACHE_HEADER, CACHE_REVALIDATED)
@@ -131,7 +131,7 @@ class HttpCacheInterceptor(
                 retrievedAtEpochMs = now,
                 expiresAtEpochMs = expiresAt,
             )
-            runCatching { cacheDao.upsert(entity) }
+            bestEffort { cacheDao.upsert(entity) }
         }
         Telemetry.d(TAG, "NETWORK ${request.url} -> ${response.code}")
         return response.newBuilder()
@@ -162,7 +162,15 @@ class HttpCacheInterceptor(
     private fun maybePrune() {
         if (callsSincePrune.incrementAndGet() < PRUNE_EVERY) return
         callsSincePrune.set(0)
-        runCatching { cacheDao.deleteExpiredBefore(time.nowMs() - STALE_RETENTION_MS) }
+        bestEffort { cacheDao.deleteExpiredBefore(time.nowMs() - STALE_RETENTION_MS) }
+    }
+
+    private inline fun bestEffort(write: () -> Unit) {
+        try {
+            write()
+        } catch (failure: Exception) {
+            Telemetry.w(TAG, "cache write failed: ${failure.javaClass.simpleName}")
+        }
     }
 
     private fun ttlMsFor(request: Request, response: Response): Long {

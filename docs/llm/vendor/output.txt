@@ -7,7 +7,7 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-24T03:32:42-05:00
+  Generated at   : 2026-12-24T03:40:37-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
@@ -17,17 +17,23 @@ REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/kotlin/myweather
   Branch         : sky-overhaul
-  Commit (full)  : 25079788f9e067f9e0026839d2534d9eb6b75396
-  Commit (short) : 2507978
-  Commit date    : 2026-12-24 03:32:27 -0500
-  Commit message : run scripts
+  Commit (full)  : 0b82088878427cba6bfeb8ef31b5bc814ea850b1
+  Commit (short) : 0b82088
+  Commit date    : 2026-12-24 03:33:48 -0500
+  Commit message : add prompt
   Remote origin  : git@github.com:kusl/myweather.git
   Files included : 163
   Excluded path  : docs/llm/
 
 GIT WORKING TREE STATUS (first 20 lines)
 ═════════════════════════════════════════════════════════════════════════════════
+ M README.md
+ M app/build.gradle.kts
+ M app/src/main/java/com/kusl/myweather/data/remote/HttpCacheInterceptor.kt
+ M app/src/main/java/com/kusl/myweather/domain/model/CurrentObservation.kt
+ M app/src/main/java/com/kusl/myweather/ui/feedback/AndroidHaptics.kt
  M docs/llm/vendor/build.txt
+ M docs/llm/vendor/claude/prompts/1.md
  M docs/llm/vendor/output.txt
 
 ################################################################################
@@ -642,14 +648,14 @@ mv -f "$TMP_FILE" "$OUTPUT_FILE"
   File name:             build.gradle.kts
   Relative path:         app/build.gradle.kts
   Absolute path:         /home/kushal/src/kotlin/myweather/app/build.gradle.kts
-  Size:                  5.1 KiB (5265 bytes)
-  Last modified:         2026-12-23 22:42:08.000000000 -0500
+  Size:                  5.1 KiB (5277 bytes)
+  Last modified:         2026-12-24 03:36:29.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718986
+  Inode:                 122736806
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               17dce17c100255e81a8c0ca8a0d79304ecd7254ad6114c482274987c95c7b9f0
+  SHA-256:               7937e973487a97d1b086bed359bc23a2dfeed716c008e5a4011998431fb174b7
   Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
@@ -718,7 +724,7 @@ android {
     signingConfigs {
         if (releaseSigning != null) {
             create("release") {
-                storeFile = file(releaseSigning.getValue("storeFile"))
+                storeFile = rootProject.file(releaseSigning.getValue("storeFile"))
                 storePassword = releaseSigning["storePassword"]
                 keyAlias = releaseSigning["keyAlias"]
                 keyPassword = releaseSigning["keyPassword"]
@@ -4510,14 +4516,14 @@ data class ObservationPropertiesDto(
   File name:             HttpCacheInterceptor.kt
   Relative path:         app/src/main/java/com/kusl/myweather/data/remote/HttpCacheInterceptor.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/data/remote/HttpCacheInterceptor.kt
-  Size:                  9.5 KiB (9748 bytes)
-  Last modified:         2026-12-23 22:00:56.000000000 -0500
+  Size:                  9.7 KiB (9974 bytes)
+  Last modified:         2026-12-24 03:36:29.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719022
+  Inode:                 122736807
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               536d8925622109bb56e6fad532d7bb1c93f36574543b006014a8979c176d8104
+  SHA-256:               353a2668098e8294bc6e35aad39fd3b66ac0b4cf61653b30caf39685d350ea01
   Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
@@ -4611,7 +4617,7 @@ class HttpCacheInterceptor(
             retrievedAtEpochMs = now,
             expiresAtEpochMs = now + ttlMsFor(request, response),
         )
-        runCatching { cacheDao.upsert(renewed) }
+        bestEffort { cacheDao.upsert(renewed) }
         if (callerIsConditional) {
             return response.newBuilder()
                 .header(CACHE_HEADER, CACHE_REVALIDATED)
@@ -4654,7 +4660,7 @@ class HttpCacheInterceptor(
                 retrievedAtEpochMs = now,
                 expiresAtEpochMs = expiresAt,
             )
-            runCatching { cacheDao.upsert(entity) }
+            bestEffort { cacheDao.upsert(entity) }
         }
         Telemetry.d(TAG, "NETWORK ${request.url} -> ${response.code}")
         return response.newBuilder()
@@ -4685,7 +4691,15 @@ class HttpCacheInterceptor(
     private fun maybePrune() {
         if (callsSincePrune.incrementAndGet() < PRUNE_EVERY) return
         callsSincePrune.set(0)
-        runCatching { cacheDao.deleteExpiredBefore(time.nowMs() - STALE_RETENTION_MS) }
+        bestEffort { cacheDao.deleteExpiredBefore(time.nowMs() - STALE_RETENTION_MS) }
+    }
+
+    private inline fun bestEffort(write: () -> Unit) {
+        try {
+            write()
+        } catch (failure: Exception) {
+            Telemetry.w(TAG, "cache write failed: ${failure.javaClass.simpleName}")
+        }
     }
 
     private fun ttlMsFor(request: Request, response: Response): Long {
@@ -6045,14 +6059,14 @@ sealed interface ImportOutcome : BackupOutcome {
   File name:             CurrentObservation.kt
   Relative path:         app/src/main/java/com/kusl/myweather/domain/model/CurrentObservation.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/domain/model/CurrentObservation.kt
-  Size:                  1.4 KiB (1461 bytes)
-  Last modified:         2026-12-23 21:58:30.000000000 -0500
+  Size:                  1.3 KiB (1424 bytes)
+  Last modified:         2026-12-24 03:36:29.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719032
+  Inode:                 122736808
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               e892086cd86548d3428afe0045c6e6decc31f5fc4f88145d05cddf3a5b888c2a
+  SHA-256:               b822a9e5281af60b52bd52761d9d5f6ac4777c66bad810bff3183d3576731470
   Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
@@ -6060,6 +6074,8 @@ package com.kusl.myweather.domain.model
 
 import com.kusl.myweather.core.UtcTimestamp
 import kotlinx.serialization.Serializable
+
+private const val RECENT_MS = 90L * 60 * 1000
 
 enum class FeelsLikeSource { WindChill, HeatIndex }
 
@@ -6093,10 +6109,6 @@ data class CurrentObservation(
             pressureInHg == null && visibilityMiles == null && windChillF == null && heatIndexF == null
 
     fun isRecent(nowMs: Long): Boolean = observedAtMs?.let { nowMs - it < RECENT_MS } ?: false
-
-    private companion object {
-        const val RECENT_MS = 90L * 60 * 1000
-    }
 }
 
 
@@ -11143,14 +11155,14 @@ private fun floating(): State<Float> {
   File name:             AndroidHaptics.kt
   Relative path:         app/src/main/java/com/kusl/myweather/ui/feedback/AndroidHaptics.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/feedback/AndroidHaptics.kt
-  Size:                  2.5 KiB (2605 bytes)
-  Last modified:         2026-12-23 22:05:43.000000000 -0500
+  Size:                  2.5 KiB (2598 bytes)
+  Last modified:         2026-12-24 03:36:29.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122719067
+  Inode:                 122736809
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               a4ec240f414fdd6a60febc8a4e7883f407889e025cc6d94210a5b06444c10ef7
+  SHA-256:               f9c4757a61ad8e7b763226b0371ce19464018fe33ed58139e7aae0a9873da2ee
   Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
@@ -11159,6 +11171,7 @@ package com.kusl.myweather.ui.feedback
 import android.content.Context
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
+import android.os.Vibrator
 import android.os.VibratorManager
 
 class AndroidHaptics(context: Context) {
@@ -11172,14 +11185,13 @@ class AndroidHaptics(context: Context) {
 
     fun perform(cue: FeedbackCue) {
         val target = vibrator ?: return
-        val effect = effects.getOrPut(cue) { effectFor(cue) }
+        val effect = effects.getOrPut(cue) { effectFor(target, cue) }
         target.vibrate(effect, attributes)
     }
 
-    private fun effectFor(cue: FeedbackCue): VibrationEffect {
+    private fun effectFor(target: Vibrator, cue: FeedbackCue): VibrationEffect {
         val beats = composed(cue)
-        val primitives = beats.map { it.primitive }.toIntArray()
-        if (vibrator?.areAllPrimitivesSupported(*primitives) != true) {
+        if (beats.any { !target.areAllPrimitivesSupported(it.primitive) }) {
             return VibrationEffect.createPredefined(predefined(cue))
         }
         val composition = VibrationEffect.startComposition()
@@ -19123,14 +19135,14 @@ zipStorePath=wrapper/dists
   File name:             README.md
   Relative path:         README.md
   Absolute path:         /home/kushal/src/kotlin/myweather/README.md
-  Size:                  10.8 KiB (11136 bytes)
-  Last modified:         2026-12-23 22:58:51.000000000 -0500
+  Size:                  11.0 KiB (11327 bytes)
+  Last modified:         2026-12-24 03:36:29.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122718984
+  Inode:                 122736805
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               3c67ece06cd6bcc0cb9cfab63a22173a71827290c360ceb666fd0c6a944e32e4
+  SHA-256:               89a3e0756971143eab6c0436ae79cc041ecc7f4a5826e8865da8fa58863569fd
   Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
 
 --- CONTENT ---
@@ -19270,6 +19282,8 @@ package declarations or imports.
 - If you provide signing material, the release APK is signed with your key.
 - If you don't, it transparently falls back to the debug signing config so the
   build still produces an installable APK (useful on forks and in CI).
+- If you name a keystore that isn't there, the build stops instead of signing with
+  the wrong key.
 
 Provide signing material either via environment variables:
 
@@ -19289,6 +19303,9 @@ storePassword=…
 keyAlias=…
 keyPassword=…
 ```
+
+Either way, a relative path such as `release.keystore` is resolved from the
+project root.
 
 The CI build reads four repository secrets:
 
@@ -19451,9 +19468,9 @@ include(":app")
 # DUMP SUMMARY
 ################################################################################
   Files dumped   : 163
-  Total size     : 647.2 KiB (662767 bytes)
+  Total size     : 647.6 KiB (663152 bytes)
   Output file    : /home/kushal/src/kotlin/myweather/docs/llm/dump.txt
-  Completed at   : 2026-12-24T03:32:47-05:00
+  Completed at   : 2026-12-24T03:40:43-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################

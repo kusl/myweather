@@ -3,6 +3,8 @@ package com.kusl.myweather.domain.model
 import com.kusl.myweather.core.UtcTimestamp
 import kotlinx.serialization.Serializable
 
+private const val RECENT_MS = 90L * 60 * 1000
+
 enum class FeelsLikeSource { WindChill, HeatIndex }
 
 data class FeelsLike(val temperatureF: Double, val source: FeelsLikeSource)
@@ -35,8 +37,4 @@ data class CurrentObservation(
             pressureInHg == null && visibilityMiles == null && windChillF == null && heatIndexF == null
 
     fun isRecent(nowMs: Long): Boolean = observedAtMs?.let { nowMs - it < RECENT_MS } ?: false
-
-    private companion object {
-        const val RECENT_MS = 90L * 60 * 1000
-    }
 }

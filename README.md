@@ -134,6 +134,8 @@ package declarations or imports.
 - If you provide signing material, the release APK is signed with your key.
 - If you don't, it transparently falls back to the debug signing config so the
   build still produces an installable APK (useful on forks and in CI).
+- If you name a keystore that isn't there, the build stops instead of signing with
+  the wrong key.
 
 Provide signing material either via environment variables:
 
@@ -153,6 +155,9 @@ storePassword=…
 keyAlias=…
 keyPassword=…
 ```
+
+Either way, a relative path such as `release.keystore` is resolved from the
+project root.
 
 The CI build reads four repository secrets:
 
