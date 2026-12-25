@@ -103,7 +103,7 @@ Android SDK with **platform 37.1**. No local Android Studio is required: the
 Gradle wrapper is committed, so the command line works out of the box.
 
 ```bash
-# Debug build (installs on a device/emulator running Android 14+)
+# Debug build (installs on a device/emulator running Android 13+)
 ./gradlew assembleDebug
 
 # Run the JVM unit tests
@@ -116,7 +116,7 @@ Gradle wrapper is committed, so the command line works out of the box.
 ./gradlew assembleRelease
 ```
 
-**minSdk 34 (Android 14), targetSdk 37, compileSdk 37.1**.
+**minSdk 33 (Android 13), targetSdk 37, compileSdk 37.1**.
 
 ### Application ID
 

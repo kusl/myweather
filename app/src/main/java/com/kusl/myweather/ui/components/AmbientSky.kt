@@ -15,6 +15,11 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
+private val SunCore = Color(0xFFFFF6DC)
+
+// Android rejects a gradient whose colors are in different color spaces, and the sky's glow is Display P3.
+internal fun sunDisc(glow: Color): List<Color> = listOf(SunCore.convert(glow.colorSpace), glow)
+
 internal class AmbientSky(private val scene: SkyScene, private val isDaytime: Boolean, private val darkSky: Boolean) {
 
     private class Particle(random: Random) {
@@ -82,7 +87,7 @@ internal class AmbientSky(private val scene: SkyScene, private val isDaytime: Bo
         }
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFFFF6DC), glow),
+                colors = sunDisc(glow),
                 center = center,
                 radius = radius,
             ),

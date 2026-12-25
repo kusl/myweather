@@ -31,7 +31,7 @@ by package structure and interface seams rather than by module boundaries.
 
 ## Build specifics
 
-- `compileSdk 37.1`, `minSdk 34`, `targetSdk 37`. Gradle runs on JDK 21; Java and
+- `compileSdk 37.1`, `minSdk 33`, `targetSdk 37`. Gradle runs on JDK 21; Java and
   Kotlin bytecode target 17.
 - Kotlin support is built into the Android Gradle plugin, so there is no
   `org.jetbrains.kotlin.android` plugin to apply. The Compose and serialization

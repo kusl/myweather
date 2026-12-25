@@ -49,7 +49,7 @@ android {
 
     defaultConfig {
         applicationId = "com.github.kusl.myweather"
-        minSdk = 34
+        minSdk = 33
         targetSdk = 37
         versionCode = ciVersionCode
         versionName = ciVersionName
