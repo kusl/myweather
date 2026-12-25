@@ -7,7 +7,7 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-25T14:29:44-05:00
+  Generated at   : 2026-12-25T14:46:36-05:00
   Generator      : export.sh
   Host           : fedora
   User           : kushal
@@ -17,12 +17,12 @@ REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/kotlin/myweather
   Branch         : main
-  Commit (full)  : 2b8a64286755d23ee9eb182d6e6d885a00b2737c
-  Commit (short) : 2b8a642
-  Commit date    : 2026-12-25 14:28:21 -0500
-  Commit message : add gemini response
+  Commit (full)  : bbc880ee86aba94c08be5f06957dde16d4eaf2ea
+  Commit (short) : bbc880e
+  Commit date    : 2026-12-25 14:44:03 -0500
+  Commit message : add claude response
   Remote origin  : git@github.com:kusl/myweather.git
-  Files included : 163
+  Files included : 164
   Excluded path  : docs/llm/
 
 GIT WORKING TREE STATUS (first 20 lines)
@@ -396,7 +396,7 @@ FOOTER
 mv -f "$TMP_FILE" "$OUTPUT_FILE"
 
 ################################################################################
-# FILE TREE  (all 163 included files)
+# FILE TREE  (all 164 included files)
 ################################################################################
 .
 .
@@ -602,6 +602,8 @@ mv -f "$TMP_FILE" "$OUTPUT_FILE"
 │                           └── ui
 │                               ├── backup
 │                               │   └── BackupOutcomeTextTest.kt
+│                               ├── components
+│                               │   └── AmbientSkyTest.kt
 │                               ├── dashboard
 │                               │   └── DashboardViewModelTest.kt
 │                               ├── feedback
@@ -643,14 +645,14 @@ mv -f "$TMP_FILE" "$OUTPUT_FILE"
   Relative path:         app/build.gradle.kts
   Absolute path:         /home/kushal/src/kotlin/myweather/app/build.gradle.kts
   Size:                  5.3 KiB (5472 bytes)
-  Last modified:         2026-12-24 04:05:54.737630635 -0500
+  Last modified:         2026-12-25 14:38:54.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122759593
+  Inode:                 123522205
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               3efb041fef5ccfc70a08d044b6be77c5b897d8060d2e9ddc29c086ddac5543b5
-  Last git commit:       d9867d5 2026-12-24 04:01:01 -0500 add claude response
+  SHA-256:               3127f8b877787f5e070f3846a019b2b7687956a3600565f078e1eef60390932a
+  Last git commit:       c8f8a80 2026-12-25 14:43:19 -0500 add claude response
 
 --- CONTENT ---
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -704,7 +706,7 @@ android {
 
     defaultConfig {
         applicationId = "com.github.kusl.myweather"
-        minSdk = 34
+        minSdk = 33
         targetSdk = 37
         versionCode = ciVersionCode
         versionName = ciVersionName
@@ -890,14 +892,14 @@ dependencies {
   Relative path:         app/README.md
   Absolute path:         /home/kushal/src/kotlin/myweather/app/README.md
   Size:                  3.4 KiB (3487 bytes)
-  Last modified:         2026-12-24 04:05:54.737524285 -0500
+  Last modified:         2026-12-25 14:38:54.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122759592
+  Inode:                 123522204
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               187bec42840ffc01c46f226c3c974febd65bb2974f57f8044be61e5a0fbcba9e
-  Last git commit:       d9867d5 2026-12-24 04:01:01 -0500 add claude response
+  SHA-256:               cef927a20c673b5b20039618141d10c86b1664063359cd9dbc09b5323dae7afd
+  Last git commit:       c8f8a80 2026-12-25 14:43:19 -0500 add claude response
 
 --- CONTENT ---
 # `:app` module
@@ -933,7 +935,7 @@ by package structure and interface seams rather than by module boundaries.
 
 ## Build specifics
 
-- `compileSdk 37.1`, `minSdk 34`, `targetSdk 37`. Gradle runs on JDK 21; Java and
+- `compileSdk 37.1`, `minSdk 33`, `targetSdk 37`. Gradle runs on JDK 21; Java and
   Kotlin bytecode target 17.
 - Kotlin support is built into the Android Gradle plugin, so there is no
   `org.jetbrains.kotlin.android` plugin to apply. The Compose and serialization
@@ -7057,15 +7059,15 @@ private fun footer(alert: WeatherAlert, times: WeatherTimeFormatter): String = l
   File name:             AmbientSky.kt
   Relative path:         app/src/main/java/com/kusl/myweather/ui/components/AmbientSky.kt
   Absolute path:         /home/kushal/src/kotlin/myweather/app/src/main/java/com/kusl/myweather/ui/components/AmbientSky.kt
-  Size:                  10.4 KiB (10688 bytes)
-  Last modified:         2026-12-24 04:05:54.741311860 -0500
+  Size:                  10.6 KiB (10916 bytes)
+  Last modified:         2026-12-25 14:38:54.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122759649
+  Inode:                 123522206
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               bcc43cc7532738eaadae652cf1bf5288054692ee8c362e8c83306efb1e288403
-  Last git commit:       b91fa60 2026-12-24 03:31:20 -0500 add claude response
+  SHA-256:               b75a04bd47cbba7e47df81bbddcd7cb06d06292e034553f91c5f92207d285109
+  Last git commit:       c8f8a80 2026-12-25 14:43:19 -0500 add claude response
 
 --- CONTENT ---
 package com.kusl.myweather.ui.components
@@ -7084,6 +7086,11 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+
+private val SunCore = Color(0xFFFFF6DC)
+
+// Android rejects a gradient whose colors are in different color spaces, and the sky's glow is Display P3.
+internal fun sunDisc(glow: Color): List<Color> = listOf(SunCore.convert(glow.colorSpace), glow)
 
 internal class AmbientSky(private val scene: SkyScene, private val isDaytime: Boolean, private val darkSky: Boolean) {
 
@@ -7152,7 +7159,7 @@ internal class AmbientSky(private val scene: SkyScene, private val isDaytime: Bo
         }
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFFFF6DC), glow),
+                colors = sunDisc(glow),
                 center = center,
                 radius = radius,
             ),
@@ -16615,6 +16622,44 @@ class BackupOutcomeTextTest {
 
 
 ################################################################################
+# FILE: app/src/test/java/com/kusl/myweather/ui/components/AmbientSkyTest.kt
+################################################################################
+
+--- METADATA ---
+  File name:             AmbientSkyTest.kt
+  Relative path:         app/src/test/java/com/kusl/myweather/ui/components/AmbientSkyTest.kt
+  Absolute path:         /home/kushal/src/kotlin/myweather/app/src/test/java/com/kusl/myweather/ui/components/AmbientSkyTest.kt
+  Size:                  578 B (578 bytes)
+  Last modified:         2026-12-25 14:38:56.000000000 -0500
+  Permissions:           -rw-r--r--
+  Owner:                 kushal:kushal
+  Inode:                 123522208
+  Hard links:            1
+  MIME type:             text/x-c++
+  SHA-256:               cbc9ac8450f08a6749ca951f9ea909ed9157071f6175cb0bf159a42c9cea4110
+  Last git commit:       c8f8a80 2026-12-25 14:43:19 -0500 add claude response
+
+--- CONTENT ---
+package com.kusl.myweather.ui.components
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class AmbientSkyTest {
+
+    @Test
+    fun `sun disc colors share the color space of the glow`() {
+        listOf(ColorSpaces.DisplayP3, ColorSpaces.Srgb).forEach { space ->
+            val glow = Color(red = 1f, green = 0.82f, blue = 0.48f, alpha = 1f, colorSpace = space)
+            assertEquals(listOf(space, space), sunDisc(glow).map { it.colorSpace })
+        }
+    }
+}
+
+
+################################################################################
 # FILE: app/src/test/java/com/kusl/myweather/ui/dashboard/DashboardViewModelTest.kt
 ################################################################################
 
@@ -19096,14 +19141,14 @@ zipStorePath=wrapper/dists
   Relative path:         README.md
   Absolute path:         /home/kushal/src/kotlin/myweather/README.md
   Size:                  11.0 KiB (11327 bytes)
-  Last modified:         2026-12-24 04:05:54.737405892 -0500
+  Last modified:         2026-12-25 14:38:54.000000000 -0500
   Permissions:           -rw-r--r--
   Owner:                 kushal:kushal
-  Inode:                 122759591
+  Inode:                 123522203
   Hard links:            1
   MIME type:             text/plain
-  SHA-256:               89a3e0756971143eab6c0436ae79cc041ecc7f4a5826e8865da8fa58863569fd
-  Last git commit:       d630b86 2026-12-24 03:41:53 -0500 add claude response
+  SHA-256:               1c5479d40e6a2ef17262fb67544e10498b1ad801b193c6461b90b0acb088b79a
+  Last git commit:       c8f8a80 2026-12-25 14:43:19 -0500 add claude response
 
 --- CONTENT ---
 # MyWeather
@@ -19211,7 +19256,7 @@ Android SDK with **platform 37.1**. No local Android Studio is required: the
 Gradle wrapper is committed, so the command line works out of the box.
 
 ```bash
-# Debug build (installs on a device/emulator running Android 14+)
+# Debug build (installs on a device/emulator running Android 13+)
 ./gradlew assembleDebug
 
 # Run the JVM unit tests
@@ -19224,7 +19269,7 @@ Gradle wrapper is committed, so the command line works out of the box.
 ./gradlew assembleRelease
 ```
 
-**minSdk 34 (Android 14), targetSdk 37, compileSdk 37.1**.
+**minSdk 33 (Android 13), targetSdk 37, compileSdk 37.1**.
 
 ### Application ID
 
@@ -19427,10 +19472,10 @@ include(":app")
 ################################################################################
 # DUMP SUMMARY
 ################################################################################
-  Files dumped   : 163
-  Total size     : 645.1 KiB (660677 bytes)
+  Files dumped   : 164
+  Total size     : 645.9 KiB (661483 bytes)
   Output file    : /home/kushal/src/kotlin/myweather/docs/llm/dump.txt
-  Completed at   : 2026-12-25T14:29:49-05:00
+  Completed at   : 2026-12-25T14:46:41-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
