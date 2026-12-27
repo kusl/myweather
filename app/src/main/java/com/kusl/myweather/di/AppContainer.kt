@@ -1,6 +1,7 @@
 package com.kusl.myweather.di
 
 import android.content.Context
+import android.content.res.AssetManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -13,12 +14,14 @@ import com.kusl.myweather.data.cache.CacheManager
 import com.kusl.myweather.data.local.Migrations
 import com.kusl.myweather.data.local.WeatherDatabase
 import com.kusl.myweather.data.location.LocationProvider
+import com.kusl.myweather.data.map.BundledBasemap
 import com.kusl.myweather.data.network.ConnectivityObserver
 import com.kusl.myweather.data.remote.NetworkModule
 import com.kusl.myweather.data.remote.UserAgentProvider
 import com.kusl.myweather.data.settings.AppSettings
 import com.kusl.myweather.data.settings.SettingsRepository
 import com.kusl.myweather.data.settings.SettingsRepositoryImpl
+import com.kusl.myweather.domain.Basemap
 import com.kusl.myweather.domain.WeatherRepository
 import com.kusl.myweather.ui.backup.BackupViewModel
 import com.kusl.myweather.ui.dashboard.DashboardViewModel
@@ -62,6 +65,8 @@ class AppContainer(context: Context) {
 
     val appSettings: StateFlow<AppSettings?> =
         settingsRepository.appSettings.stateIn(appScope, SharingStarted.Eagerly, null)
+
+    val basemap: Basemap = BundledBasemap { appContext.assets.open(BundledBasemap.FILE, AssetManager.ACCESS_RANDOM) }
 
     val feedback: WeatherFeedback = WeatherFeedbackController(appContext, settingsRepository, appScope)
 

@@ -1,6 +1,7 @@
 package com.kusl.myweather.data.mapper
 
 import com.kusl.myweather.core.GeoPoint
+import com.kusl.myweather.core.GeoPolygon
 import com.kusl.myweather.core.GridPoint
 import com.kusl.myweather.data.remote.dto.AlertsResponseDto
 import com.kusl.myweather.data.remote.dto.ForecastResponseDto
@@ -16,6 +17,12 @@ import com.kusl.myweather.domain.model.ForecastPeriod
 import com.kusl.myweather.domain.model.LocationSources
 import com.kusl.myweather.domain.model.PointMetadata
 import com.kusl.myweather.domain.model.WeatherAlert
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -57,7 +64,23 @@ object NwsMappers {
             generatedAt = props.generatedAt,
             updateTime = props.updateTime,
             periods = props.periods.orEmpty().map { it.toDomain() },
+            cell = toCell(dto.geometry),
         )
+    }
+
+    fun toCell(geometry: JsonElement?): GeoPolygon? {
+        val shape = geometry as? JsonObject ?: return null
+        if ((shape["type"] as? JsonPrimitive)?.contentOrNull != "Polygon") return null
+        val ring = (shape["coordinates"] as? JsonArray)?.firstOrNull() as? JsonArray ?: return null
+        val corners = ring.map { toPoint(it) ?: return null }
+        return GeoPolygon.cellOrNull(corners)
+    }
+
+    private fun toPoint(position: JsonElement): GeoPoint? {
+        val numbers = (position as? JsonArray)?.map { (it as? JsonPrimitive)?.doubleOrNull ?: return null }
+        if (numbers == null || numbers.size < 2) return null
+        val (longitude, latitude) = numbers
+        return if (GeoPoint.isValid(latitude, longitude)) GeoPoint(latitude, longitude) else null
     }
 
     fun toAlerts(dto: AlertsResponseDto?): List<WeatherAlert> =

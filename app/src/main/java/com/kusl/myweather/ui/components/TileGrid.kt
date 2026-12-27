@@ -20,6 +20,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,15 +30,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
+import com.kusl.myweather.core.GeoPoint
 import com.kusl.myweather.core.GridPoint
+import com.kusl.myweather.core.UnitFormatter
+import com.kusl.myweather.core.WeatherTimeFormatter
+import com.kusl.myweather.data.location.LocationResult
 import com.kusl.myweather.domain.model.ForecastPeriod
 import com.kusl.myweather.domain.model.WeatherTile
+import com.kusl.myweather.domain.model.locate
 import com.kusl.myweather.domain.model.sky
 import com.kusl.myweather.domain.model.temperatureF
 import com.kusl.myweather.ui.AppIcons
@@ -47,23 +54,32 @@ import com.kusl.myweather.ui.theme.Thermal
 import kotlin.math.abs
 import kotlin.math.max
 
-private const val CELL_MILES = 1.55
+private const val NOMINAL_CELL_METERS = 2_500.0
+private const val METERS_PER_MILE = 1_609.344
 
 @Composable
 fun TileGrid(
     tiles: List<WeatherTile>,
+    place: GeoPoint,
+    fix: LocationResult.Available?,
+    times: WeatherTimeFormatter,
     nowMs: Long,
     isRecentered: Boolean,
     onTileSelected: (WeatherTile) -> Unit,
     onReturn: () -> Unit,
+    onUsePreciseLocation: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (tiles.none { it.isPrimary }) return
-    val still = LocalMotion.current.reduced
+    val primary = tiles.firstOrNull { it.isPrimary } ?: return
+    val units = LocalUnits.current
+    val scene = remember(tiles) { TileScene.of(tiles) }
+    val live = fix?.takeIf { it.isCurrent(nowMs) }
+    val side = primary.forecast?.cell?.sideMeters ?: NOMINAL_CELL_METERS
     GlassCard(modifier.fillMaxWidth()) {
         SectionTitle("Around you")
         Text(
-            text = "Each square is about ${LocalUnits.current.distance(CELL_MILES)} across. Tap one to see the weather there.",
+            text = "North is up. Each square is about ${units.distance(side / METERS_PER_MILE)} across. " +
+                "Tap one to see the weather there.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp, bottom = 12.dp),
@@ -76,18 +92,68 @@ fun TileGrid(
                 modifier = Modifier.padding(bottom = 8.dp),
             )
         }
-        CompassLabel("N")
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CompassLabel("W", Modifier.padding(end = 6.dp))
-            Crossfade(
-                targetState = tiles,
-                animationSpec = tween(if (still) 120 else 350),
-                modifier = Modifier.weight(1f),
-                label = "neighborhood",
-            ) { shown -> Matrix(shown, nowMs, onTileSelected) }
-            CompassLabel("E", Modifier.padding(start = 6.dp))
+        if (scene == null) {
+            PlainGrid(tiles, nowMs, onTileSelected)
+        } else {
+            Neighborhood(scene, place, live, times, nowMs, onTileSelected, onUsePreciseLocation)
         }
-        CompassLabel("S")
+    }
+}
+
+@Composable
+private fun PlainGrid(tiles: List<WeatherTile>, nowMs: Long, onTileSelected: (WeatherTile) -> Unit) {
+    CompassLabel("N")
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CompassLabel("W", Modifier.padding(end = 6.dp))
+        Crossfade(
+            targetState = tiles,
+            animationSpec = tween(fadeMs()),
+            modifier = Modifier.weight(1f),
+            label = "neighborhood",
+        ) { shown -> Matrix(shown, nowMs, onTileSelected) }
+        CompassLabel("E", Modifier.padding(start = 6.dp))
+    }
+    CompassLabel("S")
+}
+
+@Composable
+private fun fadeMs(): Int = if (LocalMotion.current.reduced) 120 else 350
+
+@Composable
+private fun Neighborhood(
+    scene: TileScene,
+    place: GeoPoint,
+    live: LocationResult.Available?,
+    times: WeatherTimeFormatter,
+    nowMs: Long,
+    onTileSelected: (WeatherTile) -> Unit,
+    onUsePreciseLocation: () -> Unit,
+) {
+    val units = LocalUnits.current
+    val slice = rememberMapSlice(scene.frame)
+    val here = remember(scene, live) { live?.let { scene.tiles.locate(it.point, it.accuracyMeters) } }
+    val pinned = remember(scene, place) { scene.tiles.locate(place) }
+    val position = here ?: pinned
+    Crossfade(targetState = scene, animationSpec = tween(fadeMs()), label = "neighborhood map") { shown ->
+        TileMap(shown, slice, place, live, nowMs, onTileSelected)
+    }
+    if (position != null) {
+        Text(
+            text = describePosition(position, live.takeIf { here != null }, units, times, nowMs),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp),
+        )
+    }
+    if (here != null && live?.isPrecise == false) {
+        TextButton(onClick = onUsePreciseLocation) { Text("Use precise location") }
+    }
+    if (slice != null) {
+        Text(
+            text = "Map: ${slice.title}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+        )
     }
 }
 
@@ -166,11 +232,7 @@ private fun TileCell(
     val tint by animateColorAsState(heat.copy(alpha = if (tile.isPrimary) 0.46f else 0.30f), label = "tile tint")
     val accent = MaterialTheme.colorScheme.primary
     val chance = period.probabilityOfPrecipitation?.takeIf { it > 0 }
-    val spoken = buildString {
-        append(if (tile.isPrimary) "Center" else direction)
-        append(", ").append(units.temperature(period.temperatureF)).append(", ").append(period.shortForecast)
-        if (chance != null) append(", $chance percent chance of precipitation")
-    }
+    val spoken = describeTile(tile, period, direction, units)
     val outline = if (tile.isPrimary) {
         Modifier
             .shadow(10.dp, shape, ambientColor = accent, spotColor = accent)
@@ -192,17 +254,7 @@ private fun TileCell(
                 enabled = !tile.isPrimary,
                 onClick = onSelected,
             )
-            .clearAndSetSemantics {
-                contentDescription = spoken
-                selected = tile.isPrimary
-                if (!tile.isPrimary) {
-                    role = Role.Button
-                    onClick(label = "Center on this square") {
-                        onSelected()
-                        true
-                    }
-                }
-            }
+            .clearAndSetSemantics { tileSemantics(tile, spoken, onSelected) }
             .padding(2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -223,7 +275,27 @@ private fun TileCell(
     }
 }
 
-private fun directionFrom(center: GridPoint, cell: GridPoint): String {
+internal fun describeTile(tile: WeatherTile, period: ForecastPeriod, direction: String, units: UnitFormatter): String =
+    buildString {
+        append(if (tile.isPrimary) "Center" else direction)
+        append(", ").append(units.temperature(period.temperatureF)).append(", ").append(period.shortForecast)
+        val chance = period.probabilityOfPrecipitation ?: 0
+        if (chance > 0) append(", $chance percent chance of precipitation")
+    }
+
+internal fun SemanticsPropertyReceiver.tileSemantics(tile: WeatherTile, spoken: String, onSelected: () -> Unit) {
+    contentDescription = spoken
+    selected = tile.isPrimary
+    if (!tile.isPrimary) {
+        role = Role.Button
+        onClick(label = "Center on this square") {
+            onSelected()
+            true
+        }
+    }
+}
+
+internal fun directionFrom(center: GridPoint, cell: GridPoint): String {
     val vertical = when {
         cell.gridY > center.gridY -> "North"
         cell.gridY < center.gridY -> "South"

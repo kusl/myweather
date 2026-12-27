@@ -58,6 +58,7 @@ fun MyWeatherTheme(settings: AppSettings, content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalGlass provides glass,
         LocalGlyphColors provides if (dark) GlyphColors.Dark else GlyphColors.Light,
+        LocalMapColors provides if (dark) MapColors.Dark else MapColors.Light,
         LocalMotion provides Motion(reduced),
         LocalUnits provides units,
         LocalDarkSky provides dark,

@@ -9,6 +9,7 @@ sealed interface LocationResult {
         val fixTimeMs: Long? = null,
         val provider: String? = null,
         val isLastKnown: Boolean = false,
+        val isPrecise: Boolean = true,
     ) : LocationResult
 
     data object PermissionDenied : LocationResult
@@ -18,4 +19,6 @@ sealed interface LocationResult {
     data class Error(val reason: String) : LocationResult
 }
 
-enum class LocationReadiness { Ready, NotAsked, Denied, ServicesOff, Unavailable }
+enum class LocationAccess { None, Approximate, Precise }
+
+enum class LocationReadiness { Ready, Approximate, NotAsked, Denied, ServicesOff, Unavailable }

@@ -73,10 +73,46 @@ data class GlyphColors(
 }
 
 @Immutable
+data class MapColors(
+    val land: Color,
+    val water: Color,
+    val primaryRoad: Color,
+    val secondaryRoad: Color,
+    val ink: Color,
+    val sign: Color,
+    val plate: Color,
+    val line: Color,
+) {
+    companion object {
+        val Light = MapColors(
+            land = Color(0xFFF5F2EA),
+            water = Color(0xFF8FBEDD),
+            primaryRoad = Color(0xFF7A6A55),
+            secondaryRoad = Color(0xFFB8AC99),
+            ink = Color(0xFF22313D),
+            sign = Color(0xFFFFFFFF),
+            plate = Color(0xE6FFFFFF),
+            line = Color(0x8C0A2239),
+        )
+        val Dark = MapColors(
+            land = Color(0xFF17232D),
+            water = Color(0xFF0A3A5C),
+            primaryRoad = Color(0xFFC2B49C),
+            secondaryRoad = Color(0xFF66707A),
+            ink = Color(0xFFE6EEF5),
+            sign = Color(0xFF26343F),
+            plate = Color(0xE60B1926),
+            line = Color(0x99F5F9FD),
+        )
+    }
+}
+
+@Immutable
 data class Motion(val reduced: Boolean = false)
 
 val LocalGlass = staticCompositionLocalOf { GlassTokens.Light }
 val LocalGlyphColors = staticCompositionLocalOf { GlyphColors.Light }
+val LocalMapColors = staticCompositionLocalOf { MapColors.Light }
 val LocalMotion = staticCompositionLocalOf { Motion() }
 val LocalUnits = staticCompositionLocalOf { UnitFormatter() }
 val LocalDarkSky = staticCompositionLocalOf { false }

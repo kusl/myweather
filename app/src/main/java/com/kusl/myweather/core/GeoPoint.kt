@@ -1,5 +1,6 @@
 package com.kusl.myweather.core
 
+import kotlinx.serialization.Serializable
 import java.util.Locale
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -8,6 +9,7 @@ import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+@Serializable
 data class GeoPoint(val latitude: Double, val longitude: Double) {
 
     init {

@@ -3,6 +3,7 @@ package com.kusl.myweather.ui.dashboard
 import com.kusl.myweather.core.GeoPoint
 import com.kusl.myweather.core.GridPoint
 import com.kusl.myweather.data.SavedLocationRepository
+import com.kusl.myweather.data.location.LocationAccess
 import com.kusl.myweather.data.location.LocationResult
 import com.kusl.myweather.data.location.LocationSource
 import com.kusl.myweather.data.settings.AppSettings
@@ -266,6 +267,89 @@ class DashboardViewModelTest {
         }
         assertEquals(listOf("Norfolk, VA"), saved.getAllOnce().map { it.label })
         assertEquals(1, vm.uiState.value.pages.size)
+    }
+
+    @Test
+    fun `standing at a saved place opens that place and keeps the exact fix`() = runTest(dispatcher) {
+        saved.add("Home", Samples.norfolk)
+        val steps = LocationResult.Available(GeoPoint(36.85021, -76.28013), accuracyMeters = 9f)
+        val repo = FakeWeatherRepository(success())
+        val vm = viewModel(repo, FakeLocationSource(true, steps))
+        vm.requestDeviceLocation()
+        advanceUntilIdle()
+        val state = vm.uiState.value
+        assertEquals(Samples.norfolk, repo.lastPoint)
+        assertEquals(listOf("Home"), state.pages.map { it.title })
+        assertEquals(steps, state.fix)
+        assertEquals(listOf("Home"), saved.getAllOnce().map { it.label })
+    }
+
+    @Test
+    fun `a saved place across a square's edge is not where you are`() = runTest(dispatcher) {
+        val edge = GeoPoint(36.8611, -76.28)
+        val outside = GeoPoint(36.8614, -76.28)
+        saved.add("Home", edge)
+        val repo = FakeWeatherRepository(success()).apply { cached = Samples.area(point = edge) }
+        val vm = viewModel(repo, FakeLocationSource(true, LocationResult.Available(outside)))
+        vm.requestDeviceLocation()
+        advanceUntilIdle()
+        assertEquals(outside, repo.lastPoint)
+        assertEquals(listOf("Home"), saved.getAllOnce().map { it.label })
+    }
+
+    @Test
+    fun `walking around one square does not fill the list`() = runTest(dispatcher) {
+        val source = FakeLocationSource(true)
+        val vm = viewModel(FakeWeatherRepository(success()), source)
+        listOf(36.8450, 36.8475, 36.8500, 36.8525, 36.8550).forEach { latitude ->
+            source.result = LocationResult.Available(GeoPoint(latitude, -76.28))
+            vm.requestDeviceLocation()
+            advanceUntilIdle()
+        }
+        assertEquals(1, saved.getAllOnce().size)
+        assertEquals(2, vm.uiState.value.pages.size)
+        assertEquals(vm.uiState.value.pages.map { it.key }.toSet(), vm.uiState.value.contents.keys)
+    }
+
+    @Test
+    fun `precise location is offered once to people who only gave approximate`() = runTest(dispatcher) {
+        val source = FakeLocationSource()
+        val vm = viewModel(FakeWeatherRepository(success()), source)
+        advanceUntilIdle()
+        assertTrue(vm.shouldAskForLocation())
+        source.granted = LocationAccess.Approximate
+        assertTrue(vm.shouldAskForLocation())
+        vm.onLocationPermissionRequested()
+        advanceUntilIdle()
+        assertTrue(settings.appSettings.value.hasAskedForLocation)
+        assertFalse(vm.shouldAskForLocation())
+        source.granted = LocationAccess.Precise
+        assertFalse(vm.shouldAskForLocation())
+    }
+
+    @Test
+    fun `the answer to the permission question decides what happens next`() = runTest(dispatcher) {
+        val source = FakeLocationSource(result = LocationResult.Available(Samples.norfolk))
+        val vm = viewModel(FakeWeatherRepository(success()), source)
+        val events = eventsOf(vm)
+        vm.onLocationPermissionRequested()
+        vm.onLocationPermissionAnswered()
+        advanceUntilIdle()
+        assertEquals(LocationStatus.PermissionDenied, vm.uiState.value.locationStatus)
+        assertEquals(0, source.requests)
+
+        source.granted = LocationAccess.Approximate
+        vm.onLocationPermissionRequested(isUpgrade = true)
+        vm.onLocationPermissionAnswered()
+        advanceUntilIdle()
+        assertEquals(0, source.requests)
+        assertTrue(events.messages().last().startsWith("Location is still approximate."))
+
+        vm.onLocationPermissionRequested()
+        vm.onLocationPermissionAnswered()
+        advanceUntilIdle()
+        assertEquals(1, source.requests)
+        assertNotNull(vm.uiState.value.area)
     }
 
     @Test

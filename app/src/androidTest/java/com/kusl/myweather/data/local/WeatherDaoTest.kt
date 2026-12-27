@@ -103,6 +103,16 @@ class WeatherDaoTest {
     }
 
     @Test
+    fun oldPointsArePruned() = runBlocking {
+        val dao = db.pointMetadataDao()
+        dao.upsert(point)
+        dao.upsert(point.copy(cacheKey = "42.3600,-71.0600", expiresAtEpochMs = 5_000))
+        dao.deleteExpiredBefore(1_000)
+        assertNull(dao.getByKey(point.cacheKey))
+        assertEquals("42.3600,-71.0600", dao.getByKey("42.3600,-71.0600")!!.cacheKey)
+    }
+
+    @Test
     fun locationSourcesPersistWithTheirPoint() = runBlocking {
         val dao = db.pointMetadataDao()
         val sources = LocationSources(forecastOffice = "https://api.weather.gov/offices/AKQ", radarStation = "KAKQ")

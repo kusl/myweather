@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kusl.myweather.ui.MyWeatherRoot
+import com.kusl.myweather.ui.components.LocalBasemap
 import com.kusl.myweather.ui.feedback.LocalWeatherFeedback
 import com.kusl.myweather.ui.theme.LocalDarkSky
 import com.kusl.myweather.ui.theme.MyWeatherTheme
@@ -30,7 +31,10 @@ class MainActivity : ComponentActivity() {
             MyWeatherTheme(loaded) {
                 val dark = LocalDarkSky.current
                 LaunchedEffect(dark) { matchSystemBars(dark) }
-                CompositionLocalProvider(LocalWeatherFeedback provides container.feedback) {
+                CompositionLocalProvider(
+                    LocalWeatherFeedback provides container.feedback,
+                    LocalBasemap provides container.basemap,
+                ) {
                     MyWeatherRoot(container.viewModelFactory, skyBackdrop = loaded.skyBackdrop)
                 }
             }

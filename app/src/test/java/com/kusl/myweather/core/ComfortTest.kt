@@ -24,6 +24,15 @@ class ComfortTest {
     }
 
     @Test
+    fun `the nearest side ignores the tilt of the grid`() {
+        assertEquals(Cardinal.North, Compass.nearest(349.0))
+        assertEquals(Cardinal.North, Compass.nearest(12.0))
+        assertEquals(Cardinal.East, Compass.nearest(78.0))
+        assertEquals(Cardinal.South, Compass.nearest(192.0))
+        assertEquals(Cardinal.West, Compass.nearest(258.0))
+    }
+
+    @Test
     fun `compass points turn back into degrees`() {
         assertEquals(225f, Compass.degrees("SW"))
         assertEquals(0f, Compass.degrees(" n "))

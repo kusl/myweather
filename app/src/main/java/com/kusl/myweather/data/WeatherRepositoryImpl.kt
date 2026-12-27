@@ -56,7 +56,7 @@ class WeatherRepositoryImpl(
             is MetadataResult.Resolved -> assemble(
                 center = resolved.metadata.grid,
                 radius = radius,
-                metadata = resolved.metadata,
+                metadataFor = { resolved.metadata },
                 forceRefresh = forceRefresh,
                 supplementary = { gatherSupplementary(resolved.metadata.grid, coord, forceRefresh) },
                 sources = resolved.sources,
@@ -72,20 +72,22 @@ class WeatherRepositoryImpl(
         forceRefresh: Boolean,
     ): AreaWeatherResult {
         Telemetry.i(TAG, "recenter on $center r=$radius")
-        val metadata = PointMetadata(
-            queryLatitude = 0.0,
-            queryLongitude = 0.0,
-            gridId = center.gridId,
-            gridX = center.gridX,
-            gridY = center.gridY,
-            city = label,
-            state = null,
-            timeZone = timeZone,
-        )
         return assemble(
             center = center,
             radius = radius,
-            metadata = metadata,
+            metadataFor = { forecast ->
+                val middle = forecast.cell?.center
+                PointMetadata(
+                    queryLatitude = middle?.latitude ?: 0.0,
+                    queryLongitude = middle?.longitude ?: 0.0,
+                    gridId = center.gridId,
+                    gridX = center.gridX,
+                    gridY = center.gridY,
+                    city = label,
+                    state = null,
+                    timeZone = timeZone,
+                )
+            },
             forceRefresh = forceRefresh,
             supplementary = { Supplementary() },
             sources = null,
@@ -121,7 +123,7 @@ class WeatherRepositoryImpl(
     private suspend fun assemble(
         center: GridPoint,
         radius: Int,
-        metadata: PointMetadata,
+        metadataFor: (Forecast) -> PointMetadata,
         forceRefresh: Boolean,
         supplementary: suspend () -> Supplementary,
         sources: LocationSources?,
@@ -142,12 +144,18 @@ class WeatherRepositoryImpl(
         val extras = supplementary()
         val tiles = neighbors.awaitAll().filterNotNull().sortedBy { it.distanceMeters }
 
-        attempt { forecastDao.deleteExpiredBefore(time.nowMs() - STALE_RETENTION_MS) }
-            .onFailure { Telemetry.w(TAG, "prune failed: ${it.message}") }
+        attempt {
+            val cutoff = time.nowMs() - STALE_RETENTION_MS
+            forecastDao.deleteExpiredBefore(cutoff)
+            pointDao.deleteExpiredBefore(cutoff)
+        }.onFailure { Telemetry.w(TAG, "prune failed: ${it.message}") }
 
+        val all = listOf(primaryTile(center, primary.forecast)) + tiles
+        val metadata = metadataFor(primary.forecast)
         Telemetry.i(
             TAG,
-            "assembled $center tiles=${tiles.size + 1} origin=${primary.freshness.origin} " +
+            "assembled $center tiles=${all.size} outlines=${all.count { it.forecast?.cell != null }} " +
+                "origin=${primary.freshness.origin} " +
                 "alerts=${extras.alerts.size} hourly=${extras.hourly.size} obs=${extras.observation != null}",
         )
         AreaWeatherResult.Success(
@@ -155,7 +163,7 @@ class WeatherRepositoryImpl(
                 query = metadata.query,
                 metadata = metadata,
                 primary = primary.forecast,
-                tiles = listOf(primaryTile(center, primary.forecast)) + tiles,
+                tiles = all,
                 fromCache = primary.freshness.isStale,
                 alerts = extras.alerts,
                 hourly = extras.hourly,
@@ -278,7 +286,8 @@ class WeatherRepositoryImpl(
         val now = time.nowMs()
         val cached = forecastDao.getByKey(key)
         val cachedForecast = cached?.decode()
-        if (cached != null && cachedForecast != null && !forceRefresh && now < cached.expiresAtEpochMs) {
+        val hasOutline = cachedForecast?.cell != null
+        if (cached != null && cachedForecast != null && hasOutline && !forceRefresh && now < cached.expiresAtEpochMs) {
             return ForecastResult.Loaded(cachedForecast, Freshness(DataOrigin.Cache, cached.retrievedAtEpochMs))
         }
         val fallback = if (cached != null && cachedForecast != null) {
@@ -291,7 +300,7 @@ class WeatherRepositoryImpl(
             api.getForecast(
                 office = grid.gridId,
                 coords = "${grid.gridX},${grid.gridY}",
-                ifNoneMatch = cached?.etag?.takeIf { cachedForecast != null },
+                ifNoneMatch = cached?.etag?.takeIf { hasOutline },
                 refresh = refreshFlag(forceRefresh),
             )
         }.getOrNull() ?: return fallback

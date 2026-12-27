@@ -23,6 +23,8 @@ object Comfort {
     }
 }
 
+enum class Cardinal { North, East, South, West }
+
 object Compass {
     private val POINTS = listOf(
         "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -33,6 +35,8 @@ object Compass {
         val normalized = ((degrees % 360) + 360) % 360
         return POINTS[(normalized / 22.5).roundToInt() % POINTS.size]
     }
+
+    fun nearest(degrees: Double): Cardinal = Cardinal.entries[(degrees / 90).roundToInt().mod(Cardinal.entries.size)]
 
     fun degrees(cardinal: String): Float? {
         val index = POINTS.indexOf(cardinal.trim().uppercase())

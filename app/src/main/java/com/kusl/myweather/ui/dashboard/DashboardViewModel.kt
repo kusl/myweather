@@ -9,6 +9,7 @@ import com.kusl.myweather.core.Telemetry
 import com.kusl.myweather.core.TimeSource
 import com.kusl.myweather.core.WeatherTimeFormatter
 import com.kusl.myweather.data.SavedLocationRepository
+import com.kusl.myweather.data.location.LocationAccess
 import com.kusl.myweather.data.location.LocationResult
 import com.kusl.myweather.data.location.LocationSource
 import com.kusl.myweather.data.settings.SettingsRepository
@@ -25,12 +26,15 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -51,6 +55,10 @@ class DashboardViewModel(
     private val activePoint = MutableStateFlow<GeoPoint?>(null)
     private val loads = HashMap<String, Job>()
     private var locationJob: Job? = null
+    private var isUpgradingAccess = false
+    private val hasOfferedPrecise = settingsRepository.appSettings
+        .map { it.hasAskedForPreciseLocation }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
     private val announcedAlerts = HashSet<String>()
 
     init {
@@ -58,9 +66,13 @@ class DashboardViewModel(
             combine(savedLocationRepository.observeAll(), activePoint, ::pagesFor).collect { pages ->
                 _uiState.update { state ->
                     val stillThere = state.selectedKey == null || pages.any { it.key == state.selectedKey }
+                    val selectedKey = if (stillThere) state.selectedKey else pages.firstOrNull()?.key
                     state.copy(
                         pages = pages,
-                        selectedKey = if (stillThere) state.selectedKey else pages.firstOrNull()?.key,
+                        selectedKey = selectedKey,
+                        contents = state.contents.filterKeys { key ->
+                            key == selectedKey || pages.any { it.key == key }
+                        },
                     )
                 }
                 ensureLoaded()
@@ -72,16 +84,33 @@ class DashboardViewModel(
         }
     }
 
-    fun hasLocationPermission(): Boolean = locationProvider.hasPermission()
-
-    fun onLocationPermissionRequested() {
-        viewModelScope.launch { settingsRepository.update { it.copy(hasAskedForLocation = true) } }
+    fun shouldAskForLocation(): Boolean = when (locationProvider.access()) {
+        LocationAccess.None -> true
+        LocationAccess.Approximate -> !hasOfferedPrecise.value
+        LocationAccess.Precise -> false
     }
 
-    fun onPermissionDenied() {
-        Telemetry.w(TAG, "location permission denied by user")
-        _uiState.update { it.copy(locationStatus = LocationStatus.PermissionDenied) }
-        say("Location is off for MyWeather. You can still search by coordinates.")
+    fun onLocationPermissionRequested(isUpgrade: Boolean = false) {
+        isUpgradingAccess = isUpgrade
+        Telemetry.i(TAG, "asking for location, has ${locationProvider.access()} access")
+        viewModelScope.launch {
+            settingsRepository.update { it.copy(hasAskedForLocation = true, hasAskedForPreciseLocation = true) }
+        }
+    }
+
+    fun onLocationPermissionAnswered() {
+        val access = locationProvider.access()
+        Telemetry.i(TAG, "location permission answered, has $access access")
+        when {
+            access == LocationAccess.None -> {
+                _uiState.update { it.copy(locationStatus = LocationStatus.PermissionDenied) }
+                say("Location is off for MyWeather. You can still search by coordinates.")
+            }
+            access == LocationAccess.Approximate && isUpgradingAccess ->
+                say("Location is still approximate. You can change that in Android's settings for MyWeather.")
+            else -> requestDeviceLocation()
+        }
+        isUpgradingAccess = false
     }
 
     fun requestDeviceLocation() {
@@ -90,8 +119,8 @@ class DashboardViewModel(
             _uiState.update { it.copy(locationStatus = LocationStatus.Requesting) }
             when (val result = locationProvider.currentLocation()) {
                 is LocationResult.Available -> {
-                    _uiState.update { it.copy(locationStatus = LocationStatus.Idle) }
-                    load(result.point, saveToList = true)
+                    _uiState.update { it.copy(locationStatus = LocationStatus.Idle, fix = result) }
+                    load(savedSpotFor(result.point) ?: result.point, saveToList = true)
                 }
                 LocationResult.PermissionDenied ->
                     locationFailed(LocationStatus.PermissionDenied, "Location permission was declined.")
@@ -207,7 +236,7 @@ class DashboardViewModel(
                     val area = result.area.keepingWhatStillStands(_uiState.value.contents[key]?.area)
                     update(key) { it.copy(isLoading = false, area = area, message = null) }
                     announce(area, force, announce)
-                    if (saveToList) saveCurrentLocation(point, area.metadata.displayName)
+                    if (saveToList) saveCurrentLocation(point, area)
                 }
                 AreaWeatherResult.NoCoverage -> {
                     update(key) { it.copy(isLoading = false, area = null, message = NO_COVERAGE) }
@@ -289,8 +318,20 @@ class DashboardViewModel(
         )
     }
 
-    private suspend fun saveCurrentLocation(point: GeoPoint, displayName: String) {
-        val added = savedLocationRepository.addCurrentIfAbsent(point, displayName) ?: return
+    private suspend fun savedSpotFor(point: GeoPoint): GeoPoint? {
+        val spot = savedLocationRepository.nearest(point)?.point ?: return null
+        val square = weatherRepository.cachedArea(spot, SettingsRepository.MIN_RADIUS)?.primary?.cell
+        val isSameSquare = square == null || point in square
+        Telemetry.i(TAG, "a saved place is right here, same square: $isSameSquare")
+        return spot.takeIf { isSameSquare }
+    }
+
+    private suspend fun saveCurrentLocation(point: GeoPoint, area: AreaWeather) {
+        val added = savedLocationRepository.addCurrentIfAbsent(point, area.metadata.displayName, area.primary.cell)
+        if (added == null) {
+            Telemetry.i(TAG, "not saved again, ${area.metadata.grid} already has a saved place")
+            return
+        }
         say("Saved \u201C${added.label}\u201D to your locations.")
     }
 

@@ -22,6 +22,16 @@ Nothing here needs a device, so it is all unit-tested.
   (NWS itself rounds to 4 dp, ~11 m), always formats with dot decimals, and parses
   what people paste: `36.85, -76.28`, `(36.85, -76.28)` or `36.85° N, 76.28° W`.
 - **`GridPoint`** and **`GridMath`**: an NWS grid cell and the ring around it.
+- **`GeoPolygon`**: the outline of a forecast square as NWS sends it. Squares are
+  tilted, differ in size (about 2.3 km wide in Seattle, 3.1 km in northern Alaska)
+  and don't always start at the same corner, so nothing assumes any of that. It
+  answers whether a point is inside, how far the nearest edge is and which way that
+  edge faces. An outline that isn't a sensible square is ignored.
+- **`LocalPlane`** and **`MapFrame`**: turn coordinates into meters and then into a
+  position on the drawn map. The view is at most about 20 km wide, so a flat
+  projection is accurate enough and no map library is needed.
+- **`MapPack`**: reads the bundled map. The format is described in
+  [scripts/mapdata/README.md](../scripts/mapdata/README.md).
 - **`TimeSource`**: a one-method clock seam, so freshness is testable.
 - **`Uuid7Generator`**: RFC 9562 version 7 ids. Ids made in the same millisecond
   keep increasing, and a clock that steps back never produces a smaller id.
@@ -52,6 +62,10 @@ react to every outcome. `AreaWeather` carries two honest facts alongside the dat
 have already ended are skipped, and the current one is not repeated under
 "Coming up".
 
+`List<WeatherTile>.locate(point, accuracy)` finds the square a point is in, the
+nearest edge, the square across it, and how many squares the accuracy circle
+touches. The UI uses that count to decide whether it may say "you are here".
+
 `WeatherAlert.description` and `instruction` are passed through untouched from the
 network to the screen, the clipboard and the share sheet.
 
@@ -67,10 +81,17 @@ network to the screen, the clipboard and the share sheet.
   fills in the neighbors with at most four requests at a time, and gathers alerts,
   hourly data and an observation at the same time. If the nearest station has no
   temperature it tries the next two.
-- **`data.location`**: `raceProviders` asks every enabled provider at once and
-  takes the first real answer within 10 seconds, then falls back to a last-known
-  fix under 10 minutes old. `LocationResult` has a type for each way it can end.
-  Only coarse permission is ever requested.
+- **`data.location`**: `raceProviders` asks every enabled provider at once. With
+  approximate access the first answer wins. With precise access a quick cell-tower
+  fix must not beat a satellite fix, so a fix within 50 m wins at once, one within
+  250 m waits 5 seconds for something better, and a rougher one is only used when
+  20 seconds run out. Requests ask for high accuracy explicitly, because Android's
+  default is balanced. The last resort is a last-known fix under 10 minutes old.
+  `LocationResult` has a type for each way it can end.
+- **`data.map`**: `BundledBasemap` reads the few map tiles around the squares from
+  `assets/basemap.mwmap` and remembers the last dozen. A build without that file, or
+  with a damaged one, draws the squares on a plain background and says so in the
+  diagnostics.
 - **`data.backup`**: `SavedLocationBackupCodec` is the file format,
   `SavedLocationBackupService` joins it to the repository, and `BackupFileGateway`
   is the only part that touches Android files. Import only appends: a location
@@ -100,6 +121,15 @@ shared sky.
   dashboard is resumed, and holds still when motion is reduced.
 - **Header**: the list blurs progressively as it scrolls under the header, using
   `Modifier.blur` with a gradient radius.
+- **Neighborhood map**: `TileMap` draws the bundled map, then one Compose element
+  per square, clipped to its real outline so taps, ripples and TalkBack follow the
+  tilted shape, then borders, names and your position on top. It always fits the
+  chosen neighborhood, so there is no panning to fight with scrolling and paging. If
+  any square has no outline, `TileGrid` falls back to the plain grid.
+- **Your position**: a fix within 75 m of a saved place, in the same square, opens
+  that place. A new place is only saved when its square has none yet. Without this,
+  every press of the button would add another entry, because precise positions are
+  never quite the same twice. A fix is shown for 10 minutes.
 - **Glyphs, chart and gauges** are `Canvas` drawings. Icons are hand-built
   `ImageVector`s. There are no image assets.
 - **Feedback**: `AndroidHaptics` composes vibration primitives and falls back to a
@@ -123,6 +153,9 @@ gets an id built from its original creation time. Cached weather is cleared once
 because it can be downloaded again. Going back to an older version of the app
 rebuilds the database from scratch.
 
+The outline of a square is stored inside the forecast JSON, so it needed no new
+version.
+
 KSP exports each version to `app/schemas`. Those files are build output that
 happens to be committed, so let the build write them.
 
@@ -130,6 +163,10 @@ happens to be committed, so let the build write them.
 
 - **Manual DI over Hilt**: fewer moving parts, less generated code to trust, a
   smaller APK, and nothing extra to keep version-aligned.
+- **Bundled map over a map library or tile server**: a tile server would learn where
+  you are, and a map library costs more than the map itself. Alerts are not drawn on
+  the map, because only the ones for your own point are requested and an empty
+  neighboring square would look like an all-clear.
 - **Interface seams** (`WeatherRepository`, `SettingsRepository`,
   `LocationSource`): ViewModels and the repository are tested with simple fakes
   and no Android runtime.

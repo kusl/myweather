@@ -1,6 +1,7 @@
 package com.kusl.myweather.data
 
 import com.kusl.myweather.core.GeoPoint
+import com.kusl.myweather.core.GeoPolygon
 import com.kusl.myweather.core.SystemTimeSource
 import com.kusl.myweather.core.TimeSource
 import com.kusl.myweather.core.Uuid7Generator
@@ -31,9 +32,13 @@ class SavedLocationRepository(
         return SavedLocation(id, entity.uid, entity.label, entity.latitude, entity.longitude, entity.createdAtEpochMs)
     }
 
-    suspend fun addCurrentIfAbsent(point: GeoPoint, label: String): SavedLocation? {
-        val key = point.toCacheKey()
-        if (getAllOnce().any { it.point.toCacheKey() == key }) return null
+    suspend fun nearest(point: GeoPoint): SavedLocation? =
+        getAllOnce().minByOrNull { it.point.distanceMetersTo(point) }
+            ?.takeIf { it.point.distanceMetersTo(point) <= SAME_SPOT_METERS }
+
+    suspend fun addCurrentIfAbsent(point: GeoPoint, label: String, square: GeoPolygon? = null): SavedLocation? {
+        if (nearest(point) != null) return null
+        if (square != null && getAllOnce().any { it.point in square }) return null
         return add(label, point)
     }
 
@@ -61,5 +66,6 @@ class SavedLocationRepository(
 
     private companion object {
         const val REJECTED = -1L
+        const val SAME_SPOT_METERS = 75.0
     }
 }

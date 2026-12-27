@@ -53,6 +53,54 @@ class ProviderRaceTest {
         assertTrue(currentTime < 10_000)
     }
 
+    private suspend fun raceForAccuracy(answers: Map<String, Pair<Long, Int>>) = raceProviders(
+        providers = answers.keys.toList(),
+        timeoutMs = 20_000,
+        graceMs = 5_000,
+        isUsable = { meters: Int -> meters <= 250 },
+        isGoodEnough = { it <= 50 },
+        isBetter = { challenger, leader -> challenger < leader },
+    ) { provider ->
+        val (after, meters) = answers.getValue(provider)
+        delay(after)
+        meters
+    }
+
+    @Test
+    fun `a sharp fix ends the race at once`() = runTest {
+        assertEquals(RaceResult.Won(12), raceForAccuracy(mapOf("network" to (900L to 12), "gps" to (9_000L to 4))))
+        assertEquals(900, currentTime)
+    }
+
+    @Test
+    fun `a fair fix waits a little for a better one`() = runTest {
+        assertEquals(RaceResult.Won(8), raceForAccuracy(mapOf("network" to (1_000L to 120), "gps" to (4_000L to 8))))
+        assertEquals(4_000, currentTime)
+    }
+
+    @Test
+    fun `a fair fix is kept when nothing better comes in time`() = runTest {
+        assertEquals(RaceResult.Won(120), raceForAccuracy(mapOf("network" to (1_000L to 120), "gps" to (9_000L to 8))))
+        assertEquals(6_000, currentTime)
+    }
+
+    @Test
+    fun `a cell tower fix does not beat a satellite that needs more time`() = runTest {
+        assertEquals(RaceResult.Won(6), raceForAccuracy(mapOf("network" to (500L to 1_500), "gps" to (14_000L to 6))))
+        assertEquals(14_000, currentTime)
+    }
+
+    @Test
+    fun `a rough fix is better than none when time runs out`() = runTest {
+        assertEquals(RaceResult.Won(1_500), raceForAccuracy(mapOf("network" to (500L to 1_500), "gps" to (60_000L to 6))))
+        assertEquals(20_000, currentTime)
+    }
+
+    @Test
+    fun `a worse answer never replaces a better one`() = runTest {
+        assertEquals(RaceResult.Won(60), raceForAccuracy(mapOf("fused" to (1_000L to 60), "network" to (2_000L to 200))))
+    }
+
     @Test
     fun `silence times out on schedule`() = runTest {
         val result = raceProviders(listOf("fused", "network"), timeoutMs = 10_000) { awaitCancellation() }

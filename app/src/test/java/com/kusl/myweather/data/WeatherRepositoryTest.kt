@@ -1,5 +1,6 @@
 package com.kusl.myweather.data
 
+import com.kusl.myweather.core.GeoPoint
 import com.kusl.myweather.core.GridMath
 import com.kusl.myweather.core.GridPoint
 import com.kusl.myweather.data.local.dao.ForecastCacheDao
@@ -35,6 +36,12 @@ import com.kusl.myweather.testing.MutableTimeSource
 import com.kusl.myweather.testing.Samples
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import okhttp3.Headers
 import okhttp3.Protocol
 import okhttp3.Request
@@ -88,6 +95,42 @@ class WeatherRepositoryTest {
         assertEquals(DataOrigin.Cache, area.freshness.origin)
         assertEquals(0, api.pointCallCount)
         assertTrue(api.forecastCalls.isEmpty())
+    }
+
+    @Test
+    fun `every square arrives with its outline and keeps it on disk`() = runTest {
+        val area = load()
+        assertEquals(Samples.cell(), area.primary.cell)
+        assertTrue(area.tiles.all { it.forecast?.cell == Samples.cell(it.grid) })
+        assertEquals(Samples.cell(), repo.cachedArea(query, 1)!!.primary.cell)
+    }
+
+    @Test
+    fun `a forecast saved before outlines existed is fetched whole, even while fresh`() = runTest {
+        primeMetadata()
+        primeNeighborhood(expiresInMs = HOUR)
+        primeForecast(primaryGrid, expiresInMs = HOUR, etag = "v1", temp = 60, hasOutline = false)
+        assertEquals(Samples.cell(), load().primary.cell)
+        assertEquals(ForecastCall("83,61", ifNoneMatch = null, refresh = null), api.forecastCalls.single())
+    }
+
+    @Test
+    fun `a forecast without an outline still works offline`() = runTest {
+        primeMetadata()
+        primeForecast(primaryGrid, expiresInMs = HOUR, etag = "v1", temp = 60, hasOutline = false)
+        api.throwOnForecast = true
+        val area = load()
+        assertNull(area.primary.cell)
+        assertEquals(60, area.primary.current!!.temperature)
+    }
+
+    @Test
+    fun `places looked up long ago are forgotten`() = runTest {
+        load()
+        time.advanceBy(WeatherRepositoryImpl.METADATA_TTL_MS + 8 * 24 * HOUR)
+        repo.getAreaWeather(GeoPoint(42.36, -71.06), radius = 1)
+        assertNull(pointDao.getByKey(query.toCacheKey()))
+        assertNotNull(pointDao.getByKey("42.3600,-71.0600"))
     }
 
     @Test
@@ -221,6 +264,7 @@ class WeatherRepositoryTest {
         assertEquals(AlertCheck.NotChecked, area.alertCheck)
         assertEquals("Selected grid cell", area.metadata.displayName)
         assertEquals("America/New_York", area.metadata.timeZone)
+        assertTrue(area.query in Samples.cell(center))
     }
 
     @Test
@@ -323,9 +367,17 @@ class WeatherRepositoryTest {
         etag: String?,
         temp: Int,
         retrievedAt: Long = time.now,
+        hasOutline: Boolean = true,
     ) {
-        val forecast =
-            Forecast(grid.gridId, grid.gridX, grid.gridY, null, null, listOf(Samples.period(temperature = temp)))
+        val forecast = Forecast(
+            gridId = grid.gridId,
+            gridX = grid.gridX,
+            gridY = grid.gridY,
+            generatedAt = null,
+            updateTime = null,
+            periods = listOf(Samples.period(temperature = temp)),
+            cell = if (hasOutline) Samples.cell(grid) else null,
+        )
         forecastDao.store[grid.toString()] = ForecastCacheEntity(
             gridKey = grid.toString(),
             gridId = grid.gridId,
@@ -353,6 +405,24 @@ private fun pointDto() = PointResponseDto(
         relativeLocation = RelativeLocationDto(RelativeLocationPropertiesDto("Norfolk", "VA")),
     ),
 )
+
+private fun geometryOf(coords: String): JsonElement {
+    val (x, y) = coords.split(",").map(String::toInt)
+    val corners = Samples.cell(Samples.grid.copy(gridX = x, gridY = y)).corners
+    return buildJsonObject {
+        put("type", "Polygon")
+        putJsonArray("coordinates") {
+            addJsonArray {
+                (corners + corners.first()).forEach { corner ->
+                    addJsonArray {
+                        add(corner.longitude)
+                        add(corner.latitude)
+                    }
+                }
+            }
+        }
+    }
+}
 
 private fun forecastDto(temp: Int) = ForecastResponseDto(
     ForecastPropertiesDto(
@@ -415,7 +485,9 @@ private class FakeNwsApi : NwsApi {
     ): Response<ForecastResponseDto> {
         forecastCalls += ForecastCall(coords, ifNoneMatch, refresh)
         if (throwOnForecast) throw IOException("offline")
-        return forecastResponder()
+        val response = forecastResponder()
+        val body = response.body() ?: return response
+        return Response.success(body.copy(geometry = geometryOf(coords)), response.headers())
     }
 
     override suspend fun getActiveAlerts(point: String, refresh: String?): Response<AlertsResponseDto> {
@@ -443,6 +515,9 @@ private class FakePointMetadataDao : PointMetadataDao {
     override suspend fun getByKey(key: String) = store[key]
     override suspend fun upsert(entity: PointMetadataEntity) {
         store[entity.cacheKey] = entity
+    }
+    override suspend fun deleteExpiredBefore(cutoffEpochMs: Long) {
+        store.values.removeAll { it.expiresAtEpochMs < cutoffEpochMs }
     }
 }
 

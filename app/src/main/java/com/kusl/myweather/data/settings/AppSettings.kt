@@ -14,4 +14,5 @@ data class AppSettings(
     val sound: Boolean = false,
     val defaultLocationUid: String? = null,
     val hasAskedForLocation: Boolean = false,
+    val hasAskedForPreciseLocation: Boolean = false,
 )

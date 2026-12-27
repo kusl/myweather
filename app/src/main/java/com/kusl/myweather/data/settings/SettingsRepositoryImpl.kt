@@ -71,6 +71,7 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
             sound = this[SOUND] ?: defaults.sound,
             defaultLocationUid = this[DEFAULT_LOCATION],
             hasAskedForLocation = this[ASKED_FOR_LOCATION] ?: defaults.hasAskedForLocation,
+            hasAskedForPreciseLocation = this[ASKED_FOR_PRECISE_LOCATION] ?: defaults.hasAskedForPreciseLocation,
         )
     }
 
@@ -86,6 +87,7 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
         this[HAPTICS] = settings.haptics
         this[SOUND] = settings.sound
         this[ASKED_FOR_LOCATION] = settings.hasAskedForLocation
+        this[ASKED_FOR_PRECISE_LOCATION] = settings.hasAskedForPreciseLocation
         val uid = settings.defaultLocationUid
         if (uid == null) remove(DEFAULT_LOCATION) else this[DEFAULT_LOCATION] = uid
     }
@@ -110,5 +112,6 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
         val SOUND = booleanPreferencesKey("sound")
         val DEFAULT_LOCATION = stringPreferencesKey("default_location_uid")
         val ASKED_FOR_LOCATION = booleanPreferencesKey("asked_for_location")
+        val ASKED_FOR_PRECISE_LOCATION = booleanPreferencesKey("asked_for_precise_location")
     }
 }

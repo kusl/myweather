@@ -1,6 +1,7 @@
 package com.kusl.myweather.testing
 
 import com.kusl.myweather.core.GeoPoint
+import com.kusl.myweather.core.GeoPolygon
 import com.kusl.myweather.core.GridPoint
 import com.kusl.myweather.domain.model.AlertCheck
 import com.kusl.myweather.domain.model.AreaWeather
@@ -16,6 +17,34 @@ import com.kusl.myweather.domain.model.WeatherTile
 object Samples {
     val norfolk = GeoPoint(36.85, -76.28)
     val grid = GridPoint("AKQ", 83, 61)
+
+    fun cell(square: GridPoint = grid): GeoPolygon {
+        val west = norfolk.longitude + (square.gridX - grid.gridX - 0.5) * CELL_LONGITUDE
+        val south = norfolk.latitude + (square.gridY - grid.gridY - 0.5) * CELL_LATITUDE
+        return GeoPolygon(
+            listOf(
+                GeoPoint(south, west + CELL_LONGITUDE),
+                GeoPoint(south + CELL_LATITUDE, west + CELL_LONGITUDE),
+                GeoPoint(south + CELL_LATITUDE, west),
+                GeoPoint(south, west),
+            ),
+        )
+    }
+
+    fun tile(square: GridPoint = grid, temperature: Int = 81, summary: String = "Sunny") = WeatherTile(
+        grid = square,
+        forecast = Forecast(
+            gridId = square.gridId,
+            gridX = square.gridX,
+            gridY = square.gridY,
+            generatedAt = null,
+            updateTime = null,
+            periods = listOf(period(temperature = temperature, shortForecast = summary)),
+            cell = cell(square),
+        ),
+        isPrimary = square == grid,
+        distanceMeters = null,
+    )
 
     fun period(
         name: String = "This Afternoon",
@@ -99,7 +128,7 @@ object Samples {
         retrievedAtMs: Long = 0L,
         alertCheck: AlertCheck = AlertCheck.Checked(Freshness(origin, retrievedAtMs)),
     ): AreaWeather {
-        val forecast = Forecast(cell.gridId, cell.gridX, cell.gridY, null, null, periods)
+        val forecast = Forecast(cell.gridId, cell.gridX, cell.gridY, null, null, periods, cell(cell))
         return AreaWeather(
             query = point,
             metadata = PointMetadata(
@@ -116,4 +145,7 @@ object Samples {
             alertCheck = alertCheck,
         )
     }
+
+    private const val CELL_LATITUDE = 0.0225
+    private const val CELL_LONGITUDE = 0.0281
 }

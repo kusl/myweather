@@ -1,0 +1,127 @@
+name: Update map data
+
+on:
+  schedule:
+    - cron: '23 9 4 * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/mapdata/*.py'
+      - 'scripts/mapdata/requirements.txt'
+      - '.github/workflows/update-map-data.yml'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even when Census has nothing new
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-map-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Rebuild the offline map
+    if: ${{ github.repository == 'kusl/myweather' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: scripts/mapdata/requirements.txt
+
+      - name: Install the builder
+        run: pip install -r scripts/mapdata/requirements.txt
+
+      - name: Test the builder
+        working-directory: scripts/mapdata
+        run: python -m unittest
+
+      - name: Look for new data
+        id: check
+        run: python scripts/mapdata/build.py check
+
+      - name: Build the map
+        id: build
+        if: ${{ steps.check.outputs.changed == 'true' || github.event_name == 'push' || inputs.force }}
+        run: python scripts/mapdata/build.py build
+
+      - name: Set up JDK 21
+        if: ${{ steps.build.outcome == 'success' }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        if: ${{ steps.build.outcome == 'success' }}
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Read the map with the app's own code
+        if: ${{ steps.build.outcome == 'success' }}
+        run: ./gradlew testDebugUnitTest assembleRelease --stacktrace
+
+      - name: Open a pull request
+        if: ${{ steps.build.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VINTAGE: ${{ steps.build.outputs.vintage }}
+          PACK: app/src/main/assets/basemap.mwmap
+          MANIFEST: scripts/mapdata/manifest.json
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- "$PACK" "$MANIFEST")" ]; then
+            echo "The map is unchanged." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          megabytes() { awk -v bytes="$1" 'BEGIN { printf "%.2f MiB", bytes / 1048576 }'; }
+          before="$(git cat-file -s "HEAD:$PACK" 2>/dev/null || echo 0)"
+          after="$(stat --format=%s "$PACK")"
+          apk="$(find app/build/outputs/apk/release -name '*.apk' -printf '%s\n' | head -n1)"
+          branch="map-data/tiger-$VINTAGE"
+          title="Update the offline map to TIGER/Line $VINTAGE"
+          body="$(mktemp)"
+          {
+            echo "Built from U.S. Census Bureau data by \`scripts/mapdata/build.py\`."
+            echo
+            echo "| | Size |"
+            echo "| --- | --- |"
+            echo "| Map before | $(megabytes "$before") |"
+            echo "| Map now | $(megabytes "$after") |"
+            echo "| Release APK | $(megabytes "$apk") |"
+            echo
+            echo '```json'
+            jq .pack "$MANIFEST"
+            echo '```'
+          } > "$body"
+          cat "$body" >> "$GITHUB_STEP_SUMMARY"
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "$branch"
+          git add -- "$PACK" "$MANIFEST"
+          git commit --message "$title"
+          git push --force origin "$branch"
+
+          if [ "$(gh pr list --head "$branch" --state open --json number --jq length)" != 0 ]; then
+            gh pr edit "$branch" --title "$title" --body-file "$body"
+          elif ! gh pr create --base main --head "$branch" --title "$title" --body-file "$body"; then
+            link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+            echo "::warning::GitHub Actions isn't allowed to open pull requests here. Open it yourself: $link"
+            echo "Open the pull request: $link" >> "$GITHUB_STEP_SUMMARY"
+          fi

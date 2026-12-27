@@ -1,6 +1,7 @@
 package com.kusl.myweather.ui.dashboard
 
 import com.kusl.myweather.core.GeoPoint
+import com.kusl.myweather.data.location.LocationResult
 import com.kusl.myweather.domain.model.AreaWeather
 import com.kusl.myweather.ui.feedback.FeedbackCue
 
@@ -22,6 +23,7 @@ data class DashboardUiState(
     val selectedKey: String? = null,
     val contents: Map<String, PageContent> = emptyMap(),
     val locationStatus: LocationStatus = LocationStatus.Idle,
+    val fix: LocationResult.Available? = null,
     val isStarting: Boolean = true,
 ) {
     val current: PageContent get() = contents[selectedKey] ?: PageContent()

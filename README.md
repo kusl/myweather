@@ -21,15 +21,17 @@ Kotlin + Jetpack Compose.
   The screen always says which one you are looking at and how old it is.
 - Paints a **living sky** behind the forecast that follows the condition and the
   time of day. Every icon, gradient, raindrop and sound is made in code. No image
-  or audio files ship with the app.
+  or audio files ship with the app. The map is bundled as line data.
 - Draws the next **24 hours** as a curve you can drag across, with a plain list
   for anyone who prefers one or uses a screen reader.
 - Shows **feels like, wind, humidity, pressure and visibility** when the station
   reports them, and leaves out what it doesn't.
 - Pins **severe weather alerts** above everything else. The official description
   and instructions are always shown word for word, and can be copied or shared.
-- Renders a **neighborhood grid**, north up and tinted by temperature. Tap a
-  square to look at the weather there, then go back.
+- Draws the **real NWS forecast squares** around you on an offline map, north up
+  and tinted by temperature. It shows which square you are in, how far the nearest
+  edge is and what the weather is on the other side. Tap a square to look around,
+  then go back.
 - Keeps **saved locations**: swipe between them, star the one to open first, undo
   a delete, and export or import them as a JSON file you control.
 - Works **offline**. The last forecast stays on screen with its real age, and a
@@ -73,23 +75,28 @@ location call **never throws**.
 | Situation | What MyWeather does |
 | --- | --- |
 | Permission granted, fix obtained | Loads the forecast for your position and saves the place once |
-| Several providers enabled | Asks them all at once and takes the first real answer |
-| No answer within 10 seconds | Uses a last-known fix if it is under 10 minutes old, otherwise says so |
+| Precise permission | Asks every provider at once. A fix within 50 m wins immediately. One within 250 m waits up to 5 seconds for a better one |
+| Approximate permission | Takes the first answer, says the square is a best guess, and offers precise location |
+| No answer within 20 seconds (10 when approximate) | Uses a last-known fix if it is under 10 minutes old, otherwise says so |
+| Standing at a saved place | Opens that place instead of adding another |
 | Permission denied | Shows a short message; coordinates and saved places keep working |
 | Location services off / no provider | Shows a short message; coordinates and saved places keep working |
 | Coordinate outside NWS coverage | Explains that NWS only covers the United States |
 | Offline | Keeps the last forecast, marked with its age |
 
-Only **coarse** location is requested (city-level accuracy is plenty for a
-forecast and is the more privacy-respecting choice). There is no background
-location and no fine-location permission.
+Android lets you choose **Precise** or **Approximate**, and the app works with
+either. Forecast squares are about 2.5 km wide and approximate location can be off
+by about that much, so only precise location can tell which one you are in. There
+is no background location, and your position is only read when you press the
+button.
 
 ---
 
 ## Privacy
 
 MyWeather sends **no analytics or telemetry**, bundles **no** Google Play
-Services / Firebase / Google Sign-In, and talks to **only** `api.weather.gov`.
+Services / Firebase / Google Sign-In, and talks to **only** `api.weather.gov`. The
+map comes with the app, so no map server ever sees where you are.
 The database, including saved locations, is excluded from cloud backup and
 device-to-device transfer. To move saved locations to another phone, export them.
 Details: [docs/PRIVACY.md](docs/PRIVACY.md).
@@ -179,7 +186,7 @@ builds fall back to `1` and `1.0.0`.
 
 ## Continuous integration
 
-Three workflows under `.github/workflows/`:
+Four workflows under `.github/workflows/`:
 
 - **`ci.yml`** runs on every push and pull request, or by hand: `assembleDebug`,
   `testDebugUnitTest`, `lintDebug`. It needs no secrets and runs on forks. It also
@@ -190,8 +197,11 @@ Three workflows under `.github/workflows/`:
   **latest**. Publishing is skipped on forks.
 - **`instrumented-tests.yml`** is started by hand: runs the Room and migration
   tests on an AOSP emulator with no Google Play image.
+- **`update-map-data.yml`** looks for new Census map files every month and opens a
+  pull request when there are any. See
+  [scripts/mapdata/README.md](scripts/mapdata/README.md).
 
-All three use JDK 21, matching `gradle/gradle-daemon-jvm.properties`.
+All four use JDK 21, matching `gradle/gradle-daemon-jvm.properties`.
 
 Dependency and action updates are proposed weekly by Dependabot
 (`.github/dependabot.yml`).
@@ -203,14 +213,18 @@ Dependency and action updates are proposed weekly by Dependabot
 - **JVM unit tests** (`app/src/test/…`) cover everything that can be decided
   without a phone: UUIDv7 ids, UTC and human time formatting across daylight
   saving changes, weather classification against real NWS phrases, units, chart
-  geometry, NWS mapping, both cache layers, the location race, backup import and
-  export, tone synthesis, and the dashboard and locations ViewModels.
+  geometry, NWS mapping, forecast square outlines, the map reader, both cache
+  layers, the location race, backup import and export, tone synthesis, and the
+  dashboard and locations ViewModels. When a map is bundled, every tile of it is
+  read too.
 - **Instrumented tests** (`app/src/androidTest/…`) exercise the real SQLite
   layer: every DAO, and upgrades from database versions 1 and 2 to 3.
 
   ```bash
   ./gradlew connectedDebugAndroidTest   # requires a device/emulator
   ```
+- **Map builder tests** (`scripts/mapdata/test_build.py`) run the whole pipeline on
+  a tiny made-up release.
 
 ---
 
@@ -218,13 +232,14 @@ Dependency and action updates are proposed weekly by Dependabot
 
 ```
 app/src/main/java/com/kusl/myweather/
-├─ core/            Pure Kotlin: coordinates, grid math, ids, time, units, conditions, diagnostics
-├─ domain/          Models + the WeatherRepository contract
+├─ core/            Pure Kotlin: coordinates, squares, map reader, ids, time, units, conditions, diagnostics
+├─ domain/          Models + the WeatherRepository and Basemap contracts
 ├─ data/
 │  ├─ remote/       Retrofit NwsApi, DTOs, transport cache, User-Agent, NetworkModule
 │  ├─ local/        Room entities, DAOs, migrations, database
 │  ├─ mapper/       DTO → domain mapping
 │  ├─ location/     LocationSource, the provider race, framework LocationProvider
+│  ├─ map/          The bundled offline map
 │  ├─ backup/       Saved-location JSON format + file access
 │  ├─ cache/        Cache size and clearing
 │  ├─ network/      Online/offline status
@@ -233,7 +248,7 @@ app/src/main/java/com/kusl/myweather/
 ├─ di/              AppContainer (manual DI) + ViewModel factory
 └─ ui/
    ├─ theme/        Colors, sky palettes, glass tokens, type
-   ├─ components/   Sky, glyphs, chart, gauges, cards
+   ├─ components/   Sky, glyphs, chart, gauges, map, cards
    ├─ feedback/     Haptics and synthesized sound
    ├─ backup/       Export/import launchers
    └─ dashboard/ locations/ settings/
@@ -262,6 +277,8 @@ set actually builds.
 ## Attribution
 
 Forecast data comes from the U.S. National Weather Service, a public domain U.S.
-government service. The weather icons are drawn by the app. Please review the
+government service. Map data comes from the U.S. Census Bureau's TIGER/Line and
+Gazetteer files, which are not copyrighted. The weather icons are drawn by the app.
+Please review the
 [NWS API documentation](https://www.weather.gov/documentation/services-web-api)
 and set a descriptive User-Agent (MyWeather lets you do this in Settings).

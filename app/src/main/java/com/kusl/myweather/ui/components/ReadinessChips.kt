@@ -23,7 +23,8 @@ private enum class Signal { Good, Neutral, Attention }
 @Composable
 fun ReadinessChips(location: LocationReadiness, network: NetworkStatus, modifier: Modifier = Modifier) {
     val (locationText, locationSignal) = when (location) {
-        LocationReadiness.Ready -> "Location ready" to Signal.Good
+        LocationReadiness.Ready -> "Precise location ready" to Signal.Good
+        LocationReadiness.Approximate -> "Approximate location ready" to Signal.Good
         LocationReadiness.NotAsked -> "Location not asked" to Signal.Neutral
         LocationReadiness.Denied -> "Location denied" to Signal.Neutral
         LocationReadiness.ServicesOff -> "Location services off" to Signal.Attention
@@ -36,7 +37,7 @@ fun ReadinessChips(location: LocationReadiness, network: NetworkStatus, modifier
     ) {
         StatusPill(locationText, locationSignal)
         StatusPill(network.label, if (network == NetworkStatus.Offline) Signal.Attention else Signal.Good)
-        StatusPill("Coarse only \u00B7 NWS only \u00B7 Zero tracking", Signal.Good)
+        StatusPill("NWS only \u00B7 Zero tracking", Signal.Good)
     }
 }
 

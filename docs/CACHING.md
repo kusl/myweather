@@ -67,7 +67,8 @@ the aim is to make fewer requests.
 `GET /points/{lat},{lon}`, keyed by the coordinate rounded to 4 decimal places and
 kept for **30 days**. The row also stores `LocationSources` as JSON, so *Data
 sources* is available on a cache hit and offline. A `404` or a failure falls back
-to an existing row if there is one.
+to an existing row if there is one. Rows are deleted 7 days after they expire, so
+places you looked up don't pile up on the phone.
 
 ### Grid forecast
 
@@ -80,6 +81,10 @@ to an existing row if there is one.
    - **`STALE` from tier 0, an error, or no network** → return the saved forecast
      marked `Stale` with its original time. **Nothing is written**, so an old copy
      can't become "new" by being replayed.
+
+The saved forecast includes the outline of its square. One saved by an older version
+of the app has none, so it counts as expired and is requested without its `ETag`.
+Tier 0 usually still holds the full response, so this rarely reaches NWS.
 
 Refreshing applies to the place on screen. Its neighbors follow their normal
 lifetimes.
@@ -113,8 +118,13 @@ cache-aside path, with at most **four** requests at a time.
 ## Clearing and bounding
 
 Expired rows are kept on purpose, because they are the offline copy. Rows that
-expired more than a week ago are pruned. **Settings → Data on this phone** shows
+expired more than a week ago are pruned from all three tables. **Settings → Data on this phone** shows
 how much is stored and can clear it. Saved locations and settings are not touched.
+
+## The map
+
+The bundled map is part of the app, not a cache. It is never downloaded, isn't
+counted in **Data on this phone** and can't be cleared.
 
 ## Schema
 

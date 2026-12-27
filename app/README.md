@@ -12,12 +12,13 @@ by package structure and interface seams rather than by module boundaries.
 
 | Package | Responsibility |
 | --- | --- |
-| `core` | Pure Kotlin: `GeoPoint`, `GridPoint`, `GridMath`, `TimeSource`, `Uuid7Generator`, `UtcTimestamp`, `WeatherTimeFormatter`, `UnitFormatter`, `WeatherConditions`, `ChartGeometry`, `Comfort`. `Telemetry` is the one type here that also writes to Logcat. |
-| `domain` | Domain models and the `WeatherRepository` contract + `AreaWeatherResult`. |
+| `core` | Pure Kotlin: `GeoPoint`, `GeoPolygon`, `LocalPlane`, `MapFrame`, `MapPack`, `GridPoint`, `GridMath`, `TimeSource`, `Uuid7Generator`, `UtcTimestamp`, `WeatherTimeFormatter`, `UnitFormatter`, `WeatherConditions`, `ChartGeometry`, `Comfort`. `Telemetry` is the one type here that also writes to Logcat. |
+| `domain` | Domain models, `TilePosition`, and the `WeatherRepository` and `Basemap` contracts. |
 | `data.remote` | Retrofit `NwsApi`, GeoJSON DTOs, `HttpCacheInterceptor`, `UserAgentProvider` + `UserAgentRules`, and `NetworkModule`. |
 | `data.local` | Room entities, DAOs, `Migrations`, and `WeatherDatabase`. |
 | `data.mapper` | Pure DTO → domain mapping. |
 | `data.location` | `LocationSource` seam, `raceProviders`, and the framework-backed `LocationProvider`. |
+| `data.map` | `BundledBasemap`: the offline map in `assets/basemap.mwmap`. |
 | `data.backup` | `SavedLocationBackupCodec`, `SavedLocationBackupService`, and `BackupFileGateway`. |
 | `data.cache` | `CacheManager`: how much is stored, and clearing it. |
 | `data.network` | `ConnectivityObserver` for the status card. |
@@ -25,7 +26,7 @@ by package structure and interface seams rather than by module boundaries.
 | `data` | `WeatherRepositoryImpl` (cache-aside orchestrator) and `SavedLocationRepository`. |
 | `di` | `AppContainer` (manual DI) and the shared `ViewModelProvider.Factory`. |
 | `ui.theme` | Color schemes, sky palettes, glass tokens, type with tabular numerals. |
-| `ui.components` | Sky, weather glyphs, chart, gauges, alert banner, cards. |
+| `ui.components` | Sky, weather glyphs, chart, gauges, neighborhood map, alert banner, cards. |
 | `ui.feedback` | `AndroidHaptics`, `ToneSynthesizer`, `WeatherFeedbackPlayer`. |
 | `ui` | Navigation, icons, and the dashboard, locations and settings screens. |
 
@@ -39,6 +40,9 @@ by package structure and interface seams rather than by module boundaries.
 - Kotlin's `extraWarnings` is on, except for two style checks
   (`REDUNDANT_VISIBILITY_MODIFIER` and `CAN_BE_VAL`) that only fired on the code
   Room generates.
+- `assets/basemap.mwmap` is built by `scripts/mapdata` and stored uncompressed
+  (`noCompress`), because its tiles are already compressed and are read one at a
+  time. The app builds and runs without it.
 - Native libraries from AndroidX are packaged as they are, so no NDK is needed.
 - Application id `com.github.kusl.myweather` (`…debug` for debug builds). The
   Kotlin namespace is `com.kusl.myweather` and is intentionally separate from the

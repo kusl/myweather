@@ -19,6 +19,9 @@ interface PointMetadataDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: PointMetadataEntity)
+
+    @Query("DELETE FROM point_metadata WHERE expiresAtEpochMs < :cutoffEpochMs")
+    suspend fun deleteExpiredBefore(cutoffEpochMs: Long)
 }
 
 @Dao

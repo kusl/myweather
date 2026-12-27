@@ -5,6 +5,7 @@ import com.kusl.myweather.core.Uuid7
 import com.kusl.myweather.data.local.entity.SavedLocationEntity
 import com.kusl.myweather.testing.FakeSavedLocationDao
 import com.kusl.myweather.testing.MutableTimeSource
+import com.kusl.myweather.testing.Samples
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -29,6 +30,24 @@ class SavedLocationRepositoryTest {
 
         assertNotNull(repo.addCurrentIfAbsent(GeoPoint(40.7128, -74.0060), "New York, NY"))
         assertEquals(2, repo.getAllOnce().size)
+    }
+
+    @Test
+    fun `a few steps from a saved place is still that place`() = runTest {
+        repo.add("Home", GeoPoint(36.85, -76.28))
+        assertEquals("Home", repo.nearest(GeoPoint(36.8505, -76.28))?.label)
+        assertNull(repo.nearest(GeoPoint(36.8510, -76.28)))
+        assertNull(repo.addCurrentIfAbsent(GeoPoint(36.8503, -76.2803), "Norfolk, VA"))
+        assertNotNull(repo.addCurrentIfAbsent(GeoPoint(36.8510, -76.28), "Norfolk, VA"))
+    }
+
+    @Test
+    fun `one saved place per square is enough`() = runTest {
+        repo.add("Home", GeoPoint(36.85, -76.28))
+        val acrossTown = GeoPoint(36.8580, -76.2700)
+        val nextSquare = GeoPoint(36.8620, -76.2800)
+        assertNull(repo.addCurrentIfAbsent(acrossTown, "Norfolk, VA", Samples.cell()))
+        assertNotNull(repo.addCurrentIfAbsent(nextSquare, "Norfolk, VA", Samples.cell(Samples.grid.copy(gridY = 62))))
     }
 
     @Test

@@ -1,12 +1,20 @@
 package com.kusl.myweather.testing
 
+import com.kusl.myweather.data.location.LocationAccess
 import com.kusl.myweather.data.location.LocationResult
 import com.kusl.myweather.data.location.LocationSource
 
 class FakeLocationSource(
-    private val permission: Boolean = false,
-    private val result: LocationResult = LocationResult.Unavailable,
+    permission: Boolean = false,
+    var result: LocationResult = LocationResult.Unavailable,
 ) : LocationSource {
-    override fun hasPermission(): Boolean = permission
-    override suspend fun currentLocation(): LocationResult = result
+    var granted = if (permission) LocationAccess.Precise else LocationAccess.None
+    var requests = 0
+
+    override fun access(): LocationAccess = granted
+
+    override suspend fun currentLocation(): LocationResult {
+        requests++
+        return result
+    }
 }

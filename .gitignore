@@ -25,6 +25,7 @@ release.keystore
 
 # OS noise
 .DS_Store
+__pycache__/
 Thumbs.db
 password.log
 release.keystore

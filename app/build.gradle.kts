@@ -99,6 +99,10 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        noCompress += "mwmap"
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

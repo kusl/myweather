@@ -2,6 +2,7 @@ package com.kusl.myweather.data.remote.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /*
  * Wire models for the NWS GeoJSON responses. Every field is nullable and unknown
@@ -58,6 +59,7 @@ data class RelativeLocationPropertiesDto(
 @Serializable
 data class ForecastResponseDto(
     val properties: ForecastPropertiesDto? = null,
+    val geometry: JsonElement? = null,
 )
 
 @Serializable

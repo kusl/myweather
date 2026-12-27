@@ -14,6 +14,7 @@ import com.kusl.myweather.domain.model.FeelsLikeSource
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NwsMapperTest {
@@ -63,6 +64,38 @@ class NwsMapperTest {
         assertEquals(81, p.temperature)
         assertEquals(36, p.probabilityOfPrecipitation)
         assertEquals("SW", p.windDirection)
+    }
+
+    private fun cellFrom(geometry: String) = NwsMappers.toCell(
+        json.decodeFromString<ForecastResponseDto>("""{"type":"Feature","geometry":$geometry,"properties":{}}""").geometry,
+    )
+
+    @Test
+    fun `the outline of a real square is read longitude first`() {
+        val cell = cellFrom(
+            """{"type":"Polygon","coordinates":[[[-71.1852,41.9459],[-71.1801,41.9674],[-71.209,41.9712],
+               [-71.2141,41.9497],[-71.1852,41.9459]]]}""",
+        )!!
+        assertEquals(4, cell.corners.size)
+        assertEquals(GeoPoint(41.9459, -71.1852), cell.corners.first())
+        assertTrue(GeoPoint(41.967, -71.189) in cell)
+        assertEquals(2_427.0, cell.sideMeters, 5.0)
+    }
+
+    @Test
+    fun `anything that isn't a sensible square is no outline, and never an error`() {
+        listOf(
+            "null",
+            """"somewhere"""",
+            """{"type":"Point","coordinates":[-71.1,41.9]}""",
+            """{"type":"Polygon"}""",
+            """{"type":"Polygon","coordinates":[]}""",
+            """{"type":"Polygon","coordinates":[[]]}""",
+            """{"type":"Polygon","coordinates":[[["a","b"],["c","d"],["e","f"]]]}""",
+            """{"type":"Polygon","coordinates":[[[-71.1,941.9],[-71.2,41.9],[-71.2,41.8]]]}""",
+            """{"type":"Polygon","coordinates":[[[0,0],[0,2],[2,0],[2,2],[0,0]]]}""",
+            """{"type":"Polygon","coordinates":[[[-71.20,41.9],[-71.18,41.9],[-71.16,41.9],[-71.20,41.9]]]}""",
+        ).forEach { assertNull(it, cellFrom(it)) }
     }
 
     @Test

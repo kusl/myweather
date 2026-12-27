@@ -1,6 +1,7 @@
 package com.kusl.myweather.domain.model
 
 import com.kusl.myweather.core.GeoPoint
+import com.kusl.myweather.core.GeoPolygon
 import com.kusl.myweather.core.GridPoint
 import com.kusl.myweather.core.UtcTimestamp
 import kotlinx.serialization.Serializable
@@ -32,6 +33,7 @@ data class Forecast(
     val generatedAt: String?,
     val updateTime: String?,
     val periods: List<ForecastPeriod>,
+    val cell: GeoPolygon? = null,
 ) {
     val grid: GridPoint get() = GridPoint(gridId, gridX, gridY)
 

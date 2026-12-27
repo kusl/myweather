@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.kusl.myweather.core.WeatherTimeFormatter
+import com.kusl.myweather.data.location.LocationResult
 import com.kusl.myweather.domain.model.AlertCheck
 import com.kusl.myweather.domain.model.AreaWeather
 import com.kusl.myweather.domain.model.ForecastPeriod
@@ -47,6 +48,7 @@ data class DashboardActions(
     val onPeriodSelected: (ForecastPeriod) -> Unit,
     val onTileSelected: (WeatherTile) -> Unit,
     val onReturnHome: () -> Unit,
+    val onUsePreciseLocation: () -> Unit,
     val onCopyAlert: (WeatherAlert) -> Unit,
     val onShareAlert: (WeatherAlert) -> Unit,
 )
@@ -54,6 +56,7 @@ data class DashboardActions(
 @Composable
 fun DashboardPageBody(
     content: PageContent,
+    fix: LocationResult.Available?,
     times: WeatherTimeFormatter,
     nowMs: Long,
     listState: LazyListState,
@@ -89,7 +92,7 @@ fun DashboardPageBody(
         ) {
             val area = content.area
             when {
-                area != null -> forecastItems(area, content, times, nowMs, actions)
+                area != null -> forecastItems(area, content, fix, times, nowMs, actions)
                 content.message != null -> item(key = "message") { ProblemCard(content.message, actions) }
                 else -> item(key = "skeleton") { ForecastSkeleton() }
             }
@@ -100,6 +103,7 @@ fun DashboardPageBody(
 private fun LazyListScope.forecastItems(
     area: AreaWeather,
     content: PageContent,
+    fix: LocationResult.Available?,
     times: WeatherTimeFormatter,
     nowMs: Long,
     actions: DashboardActions,
@@ -139,10 +143,14 @@ private fun LazyListScope.forecastItems(
     item(key = "neighborhood") {
         TileGrid(
             tiles = area.tiles,
+            place = (content.home ?: area).query,
+            fix = fix,
+            times = times,
             nowMs = nowMs,
             isRecentered = content.isRecentered,
             onTileSelected = actions.onTileSelected,
             onReturn = actions.onReturnHome,
+            onUsePreciseLocation = actions.onUsePreciseLocation,
         )
     }
     item(key = "upcoming") {

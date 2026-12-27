@@ -73,7 +73,7 @@ fun DashboardScreen(
     val toasts = remember { SnackbarHostState() }
     var selectedPeriod by remember { mutableStateOf<ForecastPeriod?>(null) }
     var searching by remember { mutableStateOf(false) }
-    val useLocation = rememberLocationRequest(viewModel)
+    val location = rememberLocationRequests(viewModel)
     val context = LocalContext.current
     val padding = PaddingValues(
         top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + HeaderHeight,
@@ -91,13 +91,14 @@ fun DashboardScreen(
     val reportScene by rememberUpdatedState(onSceneChange)
     LaunchedEffect(sky) { if (sky != null) reportScene(SceneState(sky.condition.scene, sky.isDaytime)) }
 
-    val actions = remember(viewModel, context) {
+    val actions = remember(viewModel, context, location) {
         DashboardActions(
             onRefresh = viewModel::refresh,
             onSearch = { searching = true },
             onPeriodSelected = { selectedPeriod = it },
             onTileSelected = { viewModel.recenterOnGrid(it.grid) },
             onReturnHome = viewModel::returnHome,
+            onUsePreciseLocation = location.askForPrecise,
             onCopyAlert = { context.copyAlert(it) },
             onShareAlert = { context.shareAlert(it) },
         )
@@ -115,7 +116,7 @@ fun DashboardScreen(
                             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
                             bottom = padding.calculateBottomPadding(),
                         ),
-                        onUseLocation = useLocation,
+                        onUseLocation = location.locate,
                         onEnterCoordinates = { searching = true },
                     )
                 }
@@ -133,7 +134,7 @@ fun DashboardScreen(
                     title = headline(state),
                     times = times,
                     isScrolled = isScrolled,
-                    onUseLocation = useLocation,
+                    onUseLocation = location.locate,
                     onSearch = { searching = true },
                     onRefresh = viewModel::refresh,
                     onSelectPage = viewModel::select,
@@ -195,7 +196,7 @@ private fun ForecastPager(
         val scrolled by rememberScrolled(listState)
         val report by rememberUpdatedState(onScrolled)
         if (page.key == state.selectedKey) LaunchedEffect(scrolled) { report(scrolled) }
-        DashboardPageBody(content, times, now, listState, scrolled, padding, actions)
+        DashboardPageBody(content, state.fix, times, now, listState, scrolled, padding, actions)
     }
 }
 
@@ -241,18 +242,31 @@ private fun DashboardEvents(viewModel: DashboardViewModel, toasts: SnackbarHostS
     }
 }
 
+private data class LocationRequests(val locate: () -> Unit, val askForPrecise: () -> Unit)
+
+private val LocationPermissions =
+    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+
 @Composable
-private fun rememberLocationRequest(viewModel: DashboardViewModel): () -> Unit {
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) viewModel.requestDeviceLocation() else viewModel.onPermissionDenied()
+private fun rememberLocationRequests(viewModel: DashboardViewModel): LocationRequests {
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        viewModel.onLocationPermissionAnswered()
     }
-    return {
-        if (viewModel.hasLocationPermission()) {
-            viewModel.requestDeviceLocation()
-        } else {
-            viewModel.onLocationPermissionRequested()
-            launcher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
-        }
+    return remember(viewModel, launcher) {
+        LocationRequests(
+            locate = {
+                if (viewModel.shouldAskForLocation()) {
+                    viewModel.onLocationPermissionRequested()
+                    launcher.launch(LocationPermissions)
+                } else {
+                    viewModel.requestDeviceLocation()
+                }
+            },
+            askForPrecise = {
+                viewModel.onLocationPermissionRequested(isUpgrade = true)
+                launcher.launch(LocationPermissions)
+            },
+        )
     }
 }
 

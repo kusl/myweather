@@ -62,7 +62,22 @@ class UnitFormatter(
         return String.format(locale, pattern, value)
     }
 
+    fun roughly(meters: Double): String {
+        val isMetric = preferences.distance == DistanceUnit.Kilometers
+        val value = if (isMetric) meters else meters * FEET_PER_METER
+        val step = if (isMetric) 10 else 50
+        val symbol = if (isMetric) "m" else "ft"
+        val rounded = (value / step).roundToInt() * step
+        return when {
+            rounded == 0 -> "under $step $symbol"
+            rounded < SHORT_DISTANCE -> "about $rounded $symbol"
+            else -> "about ${distance(meters / (KM_PER_MILE * 1000))}"
+        }
+    }
+
     companion object {
+        private const val FEET_PER_METER = 3.280_84
+        private const val SHORT_DISTANCE = 1_000
         const val HPA_PER_INHG = 33.863_886_667
         const val KM_PER_MILE = 1.609_344
         private val NUMBER = Regex("""\d+(\.\d+)?""")

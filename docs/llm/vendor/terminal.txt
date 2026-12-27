@@ -220,4 +220,9 @@ app/schemas/com.kusl.myweather.data.local.WeatherDatabase/3.json:    "identityHa
 real	0m5.693s
 user	0m2.612s
 sys	0m3.766s
+kushal@fedora:~/src/kotlin/myweather$ cd ~/src/kotlin/myweather/; time git apply ~/Downloads/myweather-precise-tile-map.patch
+
+real	0m0.019s
+user	0m0.004s
+sys	0m0.006s
 kushal@fedora:~/src/kotlin/myweather$ 

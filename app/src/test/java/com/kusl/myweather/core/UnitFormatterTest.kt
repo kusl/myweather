@@ -56,6 +56,18 @@ class UnitFormatterTest {
     }
 
     @Test
+    fun `short distances are only as exact as the grid is`() {
+        assertEquals("under 50 ft", us.roughly(5.0))
+        assertEquals("about 450 ft", us.roughly(140.0))
+        assertEquals("about 950 ft", us.roughly(290.0))
+        assertEquals("about 0.2 mi", us.roughly(304.0))
+        assertEquals("about 1.2 mi", us.roughly(2_000.0))
+        assertEquals("under 10 m", metric.roughly(4.0))
+        assertEquals("about 140 m", metric.roughly(142.0))
+        assertEquals("about 1.2 km", metric.roughly(1_240.0))
+    }
+
+    @Test
     fun `decimals follow the locale it was given`() {
         val german = UnitFormatter(locale = Locale.GERMANY)
         assertEquals("30,02 inHg", german.pressure(30.02))
